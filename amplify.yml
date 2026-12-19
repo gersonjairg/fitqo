@@ -19,6 +19,8 @@ frontend:
         - nvm use 22
     build:
       commands:
+        # Fail the deploy if any unit test fails.
+        - npm test
         - npm run build
   artifacts:
     baseDirectory: .next

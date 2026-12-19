@@ -47,6 +47,8 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 - **Amplify app:** `d24d001swfy0fr` (classic Amplify Hosting console, us-east-1 — NOT the new "Gen 3" console, which ignores `amplify.yml` and doesn't deploy Gen 2 backends).
 - Build status and logs are only in the Amplify console: classic Hosting posts no commit statuses to GitHub. Planned: GitHub Actions check (task 1.9) once `main` is connected.
 - CLI check: `aws amplify list-jobs --region us-east-1 --app-id d24d001swfy0fr --branch-name develop`
+- Pipeline runs `npm test` before `next build`: a failing test blocks the deploy.
+- Every push builds the full pipeline (no path filtering). For docs-only changes, end the commit subject — and the PR title, since the merge commit is what gets built — with `[skip-cd]` to skip the Amplify build.
 - Next.js 16.5 is supported by Amplify Hosting SSR (docs: 15.5.15+ supported, 16.2+ recommended; server runtime Node 24). Verified: first green build 2026-12-19 with `cacheComponents` enabled.
 - Before connecting `main`: promote `develop` → `main` first (main lacks the Lambda memory clamp, `amplify.yml` and the jest-dom fix, so its build would fail).
 - Each environment has its own Cognito user pool: sandbox users don't exist in staging.
