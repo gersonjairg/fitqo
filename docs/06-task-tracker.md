@@ -30,7 +30,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | 1.5 | Configure Auth (Cognito) | ✅ | Email login |
 | 1.6 | Configure Storage (S3) | ✅ | meal-photos, body-photos, share-cards |
 | 1.7 | Define data schema in Amplify | ✅ | 7 models with owner auth |
-| 1.8 | Initial deploy on Amplify Hosting | 🟡 | Sandbox deploying — `npx ampx sandbox` running |
+| 1.8 | Initial deploy on Amplify Hosting | 🟡 | First sandbox deploy failed (account caps Lambda memory at 512 MB); fixed via CDK aspect in `amplify/backend.ts`, redeploy pending |
 
 ---
 
@@ -39,7 +39,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | # | Task | Status | Notes |
 |---|------|--------|-------|
 | 2.1 | Welcome / landing screen | ✅ | Animated landing with feature cards |
-| 2.2 | Email + password login | ✅ | UI ready, Cognito pending sandbox |
+| 2.2 | Email + password login | ✅ | Wired to Cognito: sign-up + email code verification, sign-in, route guard (`AuthGuard`) |
 | 2.3 | Google login | ⬜ | Requires Cognito config |
 | 2.4 | Onboarding form (4 steps) | ✅ | 4 steps with animations |
 | 2.5 | TDEE + macros calculation logic | ✅ | Mifflin-St Jeor formula |

@@ -42,10 +42,11 @@ Git write commands ARE allowed in this project: `git add`, `git commit`, `git pu
 - Phase 3: Dashboard + meals UI (67%) — dashboard, tab bar, meal capture, AI result page
 
 ### What's in progress
-- **Amplify sandbox deployment** — was deploying when session ended. Check if `amplify_outputs.json` exists. If not, run `npx ampx sandbox` again.
+- **Amplify sandbox deployment** — first deploy rolled back: this AWS account caps Lambda memory at 512 MB and Amplify's data construct creates a 1536 MB BucketDeployment Lambda. `amplify/backend.ts` now clamps Lambda memory via a CDK aspect. Redeploy with `npx ampx sandbox --once` (CDK replaces the `ROLLBACK_COMPLETE` stack automatically). Until then `amplify_outputs.json` is a `{}` placeholder and auth calls fail at runtime.
+- **Auth wired to Cognito (frontend)** — branch `feature/auth-cognito`: login, register + email code verification, `AuthGuard` on `(main)` and onboarding. Needs a live sandbox to test end to end.
 
 ### What's next (priority order)
-1. **Connect auth to Cognito** — login/register pages have UI but submit is TODO. Need `amplify_outputs.json` from sandbox to connect.
+1. **Deploy sandbox + test auth end to end** — see "in progress" above.
 2. **Connect onboarding to DynamoDB** — save user profile after onboarding
 3. **Wire up real data** — replace mock data in dashboard with Amplify queries
 4. **Phase 4-8** — remaining UI features (workouts, streaks, body tracking, diet, social)
