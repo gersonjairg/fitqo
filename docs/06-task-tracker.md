@@ -30,7 +30,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | 1.5 | Configure Auth (Cognito) | ✅ | Email login |
 | 1.6 | Configure Storage (S3) | ✅ | meal-photos, body-photos, share-cards |
 | 1.7 | Define data schema in Amplify | ✅ | 7 models with owner auth |
-| 1.8 | Initial deploy on Amplify Hosting | ⬜ | Requires `npx ampx sandbox` |
+| 1.8 | Initial deploy on Amplify Hosting | 🟡 | Sandbox deploying — `npx ampx sandbox` running |
 
 ---
 
