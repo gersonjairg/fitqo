@@ -1,0 +1,158 @@
+import { type ClientSchema, a, defineData } from "@aws-amplify/backend";
+
+const schema = a.schema({
+  UserProfile: a
+    .model({
+      name: a.string().required(),
+      email: a.string().required(),
+      age: a.integer().required(),
+      sex: a.enum(["male", "female"]),
+      weight: a.float().required(),
+      height: a.float().required(),
+      activityLevel: a.enum([
+        "sedentary",
+        "light",
+        "moderate",
+        "active",
+        "very_active",
+      ]),
+      jobType: a.enum(["office", "mixed", "physical"]),
+      goal: a.enum(["deficit", "maintenance", "surplus"]),
+      deficitLevel: a.enum(["light", "moderate"]),
+      surplusLevel: a.enum(["light", "moderate"]),
+      targetCalories: a.integer(),
+      targetProtein: a.float(),
+      targetCarbs: a.float(),
+      targetFat: a.float(),
+      weeklyReviewInterval: a.integer().default(4),
+      streakReminderEnabled: a.boolean().default(true),
+    })
+    .authorization((allow) => [allow.owner()]),
+
+  Meal: a
+    .model({
+      photoKey: a.string(),
+      photoUrl: a.string(),
+      mealType: a.enum(["breakfast", "lunch", "dinner", "snack"]),
+      date: a.date().required(),
+      time: a.time(),
+      detectedFoods: a.json(),
+      totalCalories: a.integer(),
+      totalProtein: a.float(),
+      totalCarbs: a.float(),
+      totalFat: a.float(),
+      wasCorrected: a.boolean().default(false),
+      correctedFoods: a.json(),
+      finalCalories: a.integer(),
+      finalProtein: a.float(),
+      finalCarbs: a.float(),
+      finalFat: a.float(),
+    })
+    .authorization((allow) => [allow.owner()]),
+
+  Workout: a
+    .model({
+      date: a.date().required(),
+      time: a.time(),
+      type: a.enum([
+        "chest",
+        "back",
+        "legs",
+        "shoulders",
+        "arms",
+        "cardio",
+        "full_body",
+        "other",
+      ]),
+      muscleGroups: a.string().array(),
+      duration: a.integer(),
+      notes: a.string(),
+      intensity: a.enum(["light", "moderate", "hard", "extreme"]),
+    })
+    .authorization((allow) => [allow.owner()]),
+
+  BodyRecord: a
+    .model({
+      date: a.date().required(),
+      weight: a.float().required(),
+      chest: a.float(),
+      waist: a.float(),
+      hips: a.float(),
+      armLeft: a.float(),
+      armRight: a.float(),
+      legLeft: a.float(),
+      legRight: a.float(),
+      photoFront: a.string(),
+      photoBack: a.string(),
+      photoLeft: a.string(),
+      photoRight: a.string(),
+      notes: a.string(),
+    })
+    .authorization((allow) => [allow.owner()]),
+
+  WeeklyReview: a
+    .model({
+      weekNumber: a.integer(),
+      startDate: a.date().required(),
+      endDate: a.date().required(),
+      avgCalories: a.integer(),
+      avgProtein: a.float(),
+      avgCarbs: a.float(),
+      avgFat: a.float(),
+      adherencePercent: a.float(),
+      workoutCount: a.integer(),
+      weightStart: a.float(),
+      weightEnd: a.float(),
+      weightChange: a.float(),
+      recommendation: a.enum(["maintain", "reduce", "increase"]),
+      newTargetCalories: a.integer(),
+      newTargetProtein: a.float(),
+      newTargetCarbs: a.float(),
+      newTargetFat: a.float(),
+      recommendationReason: a.string(),
+      accepted: a.boolean(),
+      acceptedAt: a.datetime(),
+    })
+    .authorization((allow) => [allow.owner()]),
+
+  DailyLog: a
+    .model({
+      date: a.date().required(),
+      totalCalories: a.integer(),
+      totalProtein: a.float(),
+      totalCarbs: a.float(),
+      totalFat: a.float(),
+      targetCalories: a.integer(),
+      targetProtein: a.float(),
+      targetCarbs: a.float(),
+      targetFat: a.float(),
+      mealsCount: a.integer(),
+      didWorkout: a.boolean().default(false),
+      macrosOnTarget: a.boolean().default(false),
+      currentWorkoutStreak: a.integer().default(0),
+      currentNutritionStreak: a.integer().default(0),
+      currentCombinedStreak: a.integer().default(0),
+    })
+    .authorization((allow) => [allow.owner()]),
+
+  Streak: a
+    .model({
+      type: a.enum(["workout", "nutrition", "combined"]),
+      currentCount: a.integer().default(0),
+      currentStartDate: a.date(),
+      bestCount: a.integer().default(0),
+      bestStartDate: a.date(),
+      bestEndDate: a.date(),
+      milestones: a.json(),
+    })
+    .authorization((allow) => [allow.owner()]),
+});
+
+export type Schema = ClientSchema<typeof schema>;
+
+export const data = defineData({
+  schema,
+  authorizationModes: {
+    defaultAuthorizationMode: "userPool",
+  },
+});

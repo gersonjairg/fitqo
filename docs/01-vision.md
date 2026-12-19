@@ -1,43 +1,43 @@
-# Fitqo — Vision del Producto
+# Fitqo — Product Vision
 
-## Que es Fitqo?
+## What is Fitqo?
 
-Fitqo es una app de fitness integral que combina **tracking nutricional con IA**, **registro de entrenamientos**, **seguimiento corporal** y **motivacion por rachas/streaks**. El usuario toma una foto de su comida y la IA estima los macronutrientes, puede registrar sus entrenos, seguir su progreso fisico con fotos y medidas, y mantenerse motivado con un sistema de rachas y logros.
+Fitqo is a comprehensive fitness app that combines **AI-powered nutritional tracking**, **workout logging**, **body progress tracking**, and **streak-based motivation**. Users snap a photo of their meal and AI estimates macronutrients, log their workouts, track physical progress with photos and measurements, and stay motivated through a streak and achievement system.
 
-## Problema que resuelve
+## Problem Statement
 
-- Contar macros manualmente es tedioso y la gente lo abandona
-- No hay una app que combine nutricion + entreno + progreso corporal + motivacion en un solo lugar de forma simple
-- Las apps existentes son complejas, caras, o no usan IA para facilitar el tracking
+- Manually counting macros is tedious and most people abandon it
+- No single app combines nutrition + workouts + body progress + motivation in a simple way
+- Existing apps are complex, expensive, or don't leverage AI to simplify tracking
 
-## Publico objetivo
+## Target Audience
 
-- Personas que entrenan en gimnasio (principiantes a intermedios)
-- Personas que quieren mejorar su alimentacion y llevar control de macros
-- Edad: 18-35 anos
-- Perfil: buscan disciplina, les motivan las rachas y el progreso visual
+- Gym-goers (beginners to intermediate)
+- People looking to improve their diet and track macros
+- Age: 18-35
+- Profile: discipline-driven, motivated by streaks and visual progress
 
-## Propuesta de valor
+## Value Proposition
 
-> "Toma una foto de tu comida, registra tu entreno, y Fitqo se encarga del resto. Macros automaticos, rachas que te motivan, y tu progreso corporal en un solo lugar."
+> "Snap your meal, log your workout, and Fitqo handles the rest. Automatic macros, streaks that keep you going, and your body progress all in one place."
 
-## Modelo de negocio (futuro)
+## Business Model (Future)
 
-- **MVP:** Gratuito, sin monetizacion
-- **Fase 2:** Freemium
-  - Gratis: tracking basico, 3 fotos de comida/dia, rachas
-  - Premium: analisis de fotos corporales con IA, rutinas personalizadas, coach IA, estadisticas avanzadas
+- **MVP:** Free, no monetization
+- **Phase 2:** Freemium
+  - Free: basic tracking, 3 meal photos/day, streaks
+  - Premium: AI body photo analysis, personalized routines, AI coach, advanced stats
 
-## Plataforma
+## Platform
 
-- **PWA (Progressive Web App)** con Next.js
-- Instalable desde el navegador en cualquier telefono
-- Sin necesidad de tiendas de apps (App Store / Google Play)
-- Posibilidad de migrar a app nativa en el futuro
+- **PWA (Progressive Web App)** with Next.js
+- Installable from the browser on any phone
+- No app store required (App Store / Google Play)
+- Option to migrate to native app in the future
 
-## Metricas de exito del MVP
+## MVP Success Metrics
 
-- El usuario puede tomar foto y obtener macros en menos de 5 segundos
-- El usuario regresa al menos 3 dias seguidos
-- El usuario completa el onboarding sin abandonar
-- La estimacion de macros es util (el usuario corrige menos del 30% de las veces)
+- User can snap a photo and get macros in under 5 seconds
+- User returns at least 3 consecutive days
+- User completes onboarding without dropping off
+- Macro estimation is useful (user corrects less than 30% of the time)

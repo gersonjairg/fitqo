@@ -1,158 +1,158 @@
 # Fitqo — Task Tracker
 
-## Estado de las tareas
+## Task Status
 
-Leyenda: ⬜ Pendiente | 🟡 En progreso | ✅ Completado | ❌ Bloqueado
-
----
-
-## Fase 0: Planificacion y Specs
-
-| # | Tarea | Estado | Notas |
-|---|-------|--------|-------|
-| 0.1 | Definir vision del producto | ✅ | docs/01-vision.md |
-| 0.2 | Definir features del MVP | ✅ | docs/02-features-mvp.md |
-| 0.3 | Definir arquitectura tecnica | ✅ | docs/03-architecture.md |
-| 0.4 | Definir modelos de datos | ✅ | docs/04-data-models.md |
-| 0.5 | Definir flujos de usuario | ✅ | docs/05-user-flows.md |
-| 0.6 | Definir task tracker | ✅ | docs/06-task-tracker.md |
+Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 
 ---
 
-## Fase 1: Setup del proyecto
+## Phase 0: Planning & Specs
 
-| # | Tarea | Estado | Notas |
-|---|-------|--------|-------|
-| 1.1 | Crear proyecto Next.js + TypeScript | ⬜ | |
-| 1.2 | Configurar Tailwind + shadcn/ui | ⬜ | |
-| 1.3 | Configurar PWA (manifest, service worker) | ⬜ | |
-| 1.4 | Inicializar Amplify Gen 2 | ⬜ | Requiere cuenta AWS |
-| 1.5 | Configurar Auth (Cognito) | ⬜ | |
-| 1.6 | Configurar Storage (S3) | ⬜ | |
-| 1.7 | Definir schema de datos en Amplify | ⬜ | |
-| 1.8 | Deploy inicial en Amplify Hosting | ⬜ | |
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 0.1 | Define product vision | ✅ | docs/01-vision.md |
+| 0.2 | Define MVP features | ✅ | docs/02-features-mvp.md |
+| 0.3 | Define technical architecture | ✅ | docs/03-architecture.md |
+| 0.4 | Define data models | ✅ | docs/04-data-models.md |
+| 0.5 | Define user flows | ✅ | docs/05-user-flows.md |
+| 0.6 | Define task tracker | ✅ | docs/06-task-tracker.md |
 
 ---
 
-## Fase 2: Onboarding y Auth (F1)
+## Phase 1: Project Setup
 
-| # | Tarea | Estado | Notas |
-|---|-------|--------|-------|
-| 2.1 | Pantalla de bienvenida / landing | ⬜ | |
-| 2.2 | Login con email + password | ⬜ | |
-| 2.3 | Login con Google | ⬜ | |
-| 2.4 | Formulario de onboarding (4 pasos) | ⬜ | |
-| 2.5 | Logica de calculo TDEE + macros | ⬜ | Formula Mifflin-St Jeor |
-| 2.6 | Pantalla de resultado (tu plan diario) | ⬜ | |
-| 2.7 | Guardar perfil en DynamoDB | ⬜ | |
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 1.1 | Create Next.js + TypeScript project | ✅ | Next.js 15 + App Router |
+| 1.2 | Configure Tailwind + shadcn/ui | ✅ | Tailwind v4 + shadcn initialized |
+| 1.3 | Configure PWA (manifest, service worker) | ✅ | Manifest + meta tags (icons pending) |
+| 1.4 | Initialize Amplify Gen 2 | ✅ | Backend defined in amplify/ |
+| 1.5 | Configure Auth (Cognito) | ✅ | Email login |
+| 1.6 | Configure Storage (S3) | ✅ | meal-photos, body-photos, share-cards |
+| 1.7 | Define data schema in Amplify | ✅ | 7 models with owner auth |
+| 1.8 | Initial deploy on Amplify Hosting | ⬜ | Requires `npx ampx sandbox` |
 
 ---
 
-## Fase 3: Dashboard + Comidas con IA (F2)
+## Phase 2: Onboarding & Auth (F1)
 
-| # | Tarea | Estado | Notas |
-|---|-------|--------|-------|
-| 3.1 | Layout principal con bottom tab bar | ⬜ | |
-| 3.2 | Dashboard diario (macros del dia) | ⬜ | |
-| 3.3 | Componente de captura de foto (camara) | ⬜ | |
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 2.1 | Welcome / landing screen | ✅ | Animated landing with feature cards |
+| 2.2 | Email + password login | ✅ | UI ready, Cognito pending sandbox |
+| 2.3 | Google login | ⬜ | Requires Cognito config |
+| 2.4 | Onboarding form (4 steps) | ✅ | 4 steps with animations |
+| 2.5 | TDEE + macros calculation logic | ✅ | Mifflin-St Jeor formula |
+| 2.6 | Results screen (your daily plan) | ✅ | Animated count-up macros display |
+| 2.7 | Save profile to DynamoDB | ⬜ | Requires sandbox |
+
+---
+
+## Phase 3: Dashboard + AI Meals (F2)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 3.1 | Main layout with bottom tab bar | ⬜ | |
+| 3.2 | Daily dashboard (day's macros) | ⬜ | |
+| 3.3 | Photo capture component (camera) | ⬜ | |
 | 3.4 | Lambda: analyze-meal (Gemini API) | ⬜ | |
-| 3.5 | Pantalla de resultado IA + correccion | ⬜ | |
-| 3.6 | Guardar meal en DynamoDB + foto en S3 | ⬜ | |
-| 3.7 | Lista de comidas del dia en dashboard | ⬜ | |
-| 3.8 | Barras de progreso de macros | ⬜ | |
-| 3.9 | Registro manual de comida (sin foto) | ⬜ | |
+| 3.5 | AI result screen + correction | ⬜ | |
+| 3.6 | Save meal to DynamoDB + photo to S3 | ⬜ | |
+| 3.7 | Today's meals list on dashboard | ⬜ | |
+| 3.8 | Macro progress bars | ⬜ | |
+| 3.9 | Manual meal entry (no photo) | ⬜ | |
 
 ---
 
-## Fase 4: Registro de entrenos (F3)
+## Phase 4: Workout Logging (F3)
 
-| # | Tarea | Estado | Notas |
-|---|-------|--------|-------|
-| 4.1 | Pantalla de registro de entreno | ⬜ | |
-| 4.2 | Selector visual de grupo muscular | ⬜ | |
-| 4.3 | Campos de duracion, intensidad, notas | ⬜ | |
-| 4.4 | Guardar workout en DynamoDB | ⬜ | |
-| 4.5 | Calendario mensual de entrenos | ⬜ | |
-| 4.6 | Historial de entrenos con filtros | ⬜ | |
-
----
-
-## Fase 5: Rachas y Streaks (F4)
-
-| # | Tarea | Estado | Notas |
-|---|-------|--------|-------|
-| 5.1 | Logica de calculo de rachas | ⬜ | |
-| 5.2 | Componente visual de racha (counter) | ⬜ | |
-| 5.3 | Racha de entreno | ⬜ | |
-| 5.4 | Racha de nutricion | ⬜ | |
-| 5.5 | Racha combinada | ⬜ | |
-| 5.6 | Mejor racha historica | ⬜ | |
-| 5.7 | Mensajes motivacionales en hitos | ⬜ | |
-| 5.8 | Alerta de racha en riesgo | ⬜ | |
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 4.1 | Workout logging screen | ⬜ | |
+| 4.2 | Visual muscle group selector | ⬜ | |
+| 4.3 | Duration, intensity, notes fields | ⬜ | |
+| 4.4 | Save workout to DynamoDB | ⬜ | |
+| 4.5 | Monthly workout calendar | ⬜ | |
+| 4.6 | Workout history with filters | ⬜ | |
 
 ---
 
-## Fase 6: Tracking corporal (F5)
+## Phase 5: Streaks (F4)
 
-| # | Tarea | Estado | Notas |
-|---|-------|--------|-------|
-| 6.1 | Registro de peso | ⬜ | |
-| 6.2 | Registro de medidas corporales | ⬜ | |
-| 6.3 | Captura de fotos (4 angulos) | ⬜ | |
-| 6.4 | Grafica de peso en el tiempo | ⬜ | |
-| 6.5 | Grafica de medidas | ⬜ | |
-| 6.6 | Comparador de fotos lado a lado | ⬜ | |
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 5.1 | Streak calculation logic | ⬜ | |
+| 5.2 | Visual streak component (counter) | ⬜ | |
+| 5.3 | Workout streak | ⬜ | |
+| 5.4 | Nutrition streak | ⬜ | |
+| 5.5 | Combined streak | ⬜ | |
+| 5.6 | All-time best streak | ⬜ | |
+| 5.7 | Motivational messages at milestones | ⬜ | |
+| 5.8 | Streak at risk alert | ⬜ | |
 
 ---
 
-## Fase 7: Ajuste inteligente de dieta (F6)
+## Phase 6: Body Tracking (F5)
 
-| # | Tarea | Estado | Notas |
-|---|-------|--------|-------|
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 6.1 | Weight logging | ⬜ | |
+| 6.2 | Body measurements logging | ⬜ | |
+| 6.3 | Photo capture (4 angles) | ⬜ | |
+| 6.4 | Weight over time chart | ⬜ | |
+| 6.5 | Measurements chart | ⬜ | |
+| 6.6 | Side-by-side photo comparator | ⬜ | |
+
+---
+
+## Phase 7: Smart Diet Adjustment (F6)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
 | 7.1 | Lambda: weekly-review | ⬜ | |
-| 7.2 | Logica de recomendacion de ajuste | ⬜ | |
-| 7.3 | Pantalla de revision semanal | ⬜ | |
-| 7.4 | Aceptar/rechazar nuevo plan | ⬜ | |
-| 7.5 | Historial de ajustes | ⬜ | |
+| 7.2 | Adjustment recommendation logic | ⬜ | |
+| 7.3 | Weekly review screen | ⬜ | |
+| 7.4 | Accept/reject new plan | ⬜ | |
+| 7.5 | Adjustment history | ⬜ | |
 
 ---
 
-## Fase 8: Social basico (F7)
+## Phase 8: Basic Social (F7)
 
-| # | Tarea | Estado | Notas |
-|---|-------|--------|-------|
+| # | Task | Status | Notes |
+|---|------|--------|-------|
 | 8.1 | Lambda: generate-share-card | ⬜ | |
-| 8.2 | Generar imagen de racha para compartir | ⬜ | |
-| 8.3 | Boton de compartir (Web Share API) | ⬜ | |
+| 8.2 | Generate streak image for sharing | ⬜ | |
+| 8.3 | Share button (Web Share API) | ⬜ | |
 
 ---
 
-## Fase 9: Polish y lanzamiento
+## Phase 9: Polish & Launch
 
-| # | Tarea | Estado | Notas |
-|---|-------|--------|-------|
-| 9.1 | Animaciones con Framer Motion | ⬜ | Transiciones entre pantallas |
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 9.1 | Framer Motion animations | ⬜ | Screen transitions |
 | 9.2 | Skeleton loaders | ⬜ | |
 | 9.3 | Optimistic updates | ⬜ | |
-| 9.4 | Offline basico (service worker) | ⬜ | |
-| 9.5 | Testing general | ⬜ | |
+| 9.4 | Basic offline (service worker) | ⬜ | |
+| 9.5 | General testing | ⬜ | |
 | 9.6 | Performance audit (Lighthouse) | ⬜ | |
-| 9.7 | Deploy final | ⬜ | |
+| 9.7 | Final deploy | ⬜ | |
 
 ---
 
-## Resumen de progreso
+## Progress Summary
 
-| Fase | Total tareas | Completadas | % |
-|------|-------------|-------------|---|
-| Fase 0: Planificacion | 6 | 6 | 100% |
-| Fase 1: Setup | 8 | 0 | 0% |
-| Fase 2: Onboarding | 7 | 0 | 0% |
-| Fase 3: Dashboard + IA | 9 | 0 | 0% |
-| Fase 4: Entrenos | 6 | 0 | 0% |
-| Fase 5: Rachas | 8 | 0 | 0% |
-| Fase 6: Tracking | 6 | 0 | 0% |
-| Fase 7: Ajuste dieta | 5 | 0 | 0% |
-| Fase 8: Social | 3 | 0 | 0% |
-| Fase 9: Polish | 7 | 0 | 0% |
-| **Total** | **65** | **6** | **9%** |
+| Phase | Total Tasks | Completed | % |
+|-------|------------|-----------|---|
+| Phase 0: Planning | 6 | 6 | 100% |
+| Phase 1: Setup | 8 | 7 | 88% |
+| Phase 2: Onboarding | 7 | 5 | 71% |
+| Phase 3: Dashboard + AI | 9 | 0 | 0% |
+| Phase 4: Workouts | 6 | 0 | 0% |
+| Phase 5: Streaks | 8 | 0 | 0% |
+| Phase 6: Body Tracking | 6 | 0 | 0% |
+| Phase 7: Diet Adjustment | 5 | 0 | 0% |
+| Phase 8: Social | 3 | 0 | 0% |
+| Phase 9: Polish | 7 | 0 | 0% |
+| **Total** | **65** | **18** | **28%** |

@@ -1,29 +1,29 @@
-# Fitqo — Arquitectura Tecnica
+# Fitqo — Technical Architecture
 
 ## Stack
 
-| Capa | Tecnologia | Justificacion |
-|------|-----------|---------------|
+| Layer | Technology | Justification |
+|-------|-----------|---------------|
 | Frontend | Next.js 15 + TypeScript | PWA-friendly, SSR, App Router |
-| Estilos | Tailwind CSS + shadcn/ui | Rapido, componentes listos, buen diseno |
-| Animaciones | Framer Motion | Transiciones fluidas tipo app nativa |
-| Backend | AWS Amplify Gen 2 | Todo integrado: auth, db, storage, hosting |
-| Base de datos | DynamoDB (via Amplify) | Rapida, serverless, escala automatica |
-| Autenticacion | Amazon Cognito (via Amplify) | Login con email/Google, gratis hasta 50K users |
-| Storage | Amazon S3 (via Amplify) | Fotos de comida y progreso corporal |
-| Funciones | AWS Lambda (via Amplify) | Backend logic, llamadas a IA |
-| IA / Vision | Google Gemini API | Analisis de fotos de comida, tier gratuito generoso |
-| PWA | next-pwa / Serwist | Service worker, instalable, offline basico |
+| Styling | Tailwind CSS + shadcn/ui | Fast, ready-made components, great design |
+| Animations | Framer Motion | Smooth native-like transitions |
+| Backend | AWS Amplify Gen 2 | All-in-one: auth, db, storage, hosting |
+| Database | DynamoDB (via Amplify) | Fast, serverless, auto-scaling |
+| Authentication | Amazon Cognito (via Amplify) | Email/Google login, free up to 50K users |
+| Storage | Amazon S3 (via Amplify) | Meal and body progress photos |
+| Functions | AWS Lambda (via Amplify) | Backend logic, AI API calls |
+| AI / Vision | Google Gemini API | Meal photo analysis, generous free tier |
+| PWA | next-pwa / Serwist | Service worker, installable, basic offline |
 
-## Diagrama de arquitectura
+## Architecture Diagram
 
 ```
 ┌─────────────────────────────────────────┐
-│          Cliente (PWA - Next.js)         │
+│          Client (PWA - Next.js)          │
 │                                         │
 │  ┌──────────┐ ┌──────────┐ ┌─────────┐  │
-│  │ Dashboard│ │ Camara/  │ │ Entreno │  │
-│  │ + Rachas │ │ Fotos    │ │ Log     │  │
+│  │Dashboard │ │ Camera/  │ │Workout  │  │
+│  │+ Streaks │ │ Photos   │ │  Log    │  │
 │  └────┬─────┘ └────┬─────┘ └────┬────┘  │
 │       │             │            │       │
 └───────┼─────────────┼────────────┼───────┘
@@ -34,18 +34,18 @@
 │                                         │
 │  ┌─────────┐  ┌──────────┐  ┌────────┐  │
 │  │ Cognito │  │ AppSync  │  │   S3   │  │
-│  │ (Auth)  │  │ (GraphQL)│  │(Fotos) │  │
+│  │ (Auth)  │  │ (GraphQL)│  │(Photos)│  │
 │  └─────────┘  └────┬─────┘  └────────┘  │
 │                    │                     │
 │               ┌────▼─────┐               │
 │               │ DynamoDB │               │
-│               │ (Datos)  │               │
+│               │  (Data)  │               │
 │               └──────────┘               │
 │                                         │
 │  ┌──────────────────────────────────┐    │
 │  │      Lambda Functions            │    │
 │  │                                  │    │
-│  │  ├── analyze-meal (foto → IA)    │    │
+│  │  ├── analyze-meal (photo → AI)   │    │
 │  │  ├── calculate-tdee              │    │
 │  │  ├── weekly-review               │    │
 │  │  └── generate-share-card         │    │
@@ -55,67 +55,67 @@
                    ▼
         ┌─────────────────┐
         │  Gemini API     │
-        │  (Vision IA)    │
+        │  (Vision AI)    │
         └─────────────────┘
 ```
 
-## Servicios AWS y tier gratuito
+## AWS Services & Free Tier
 
-| Servicio | Uso en Fitqo | Tier gratuito |
-|----------|-------------|---------------|
-| Amplify Hosting | Deploy de la PWA | 5GB almacenamiento, 15GB transferencia/mes |
-| Cognito | Autenticacion de usuarios | 50,000 MAU gratis (siempre) |
-| DynamoDB | Datos de usuarios, comidas, entrenos | 25GB storage, 25 WCU/RCU (siempre) |
-| S3 | Fotos de comida y progreso | 5GB (12 meses) |
-| Lambda | Funciones backend | 1M invocaciones/mes (siempre) |
-| AppSync | API GraphQL | 250K queries/mes (12 meses) |
-| CloudWatch | Logs y monitoreo | 5GB logs (siempre) |
+| Service | Use in Fitqo | Free Tier |
+|---------|-------------|-----------|
+| Amplify Hosting | PWA deployment | 5GB storage, 15GB transfer/month |
+| Cognito | User authentication | 50,000 MAU free (always) |
+| DynamoDB | User, meal, workout data | 25GB storage, 25 WCU/RCU (always) |
+| S3 | Meal and progress photos | 5GB (12 months) |
+| Lambda | Backend functions | 1M invocations/month (always) |
+| AppSync | GraphQL API | 250K queries/month (12 months) |
+| CloudWatch | Logs and monitoring | 5GB logs (always) |
 
-## Estructura del proyecto
+## Project Structure
 
 ```
 fitqo/
-├── docs/                        # Documentacion y specs
+├── docs/                        # Documentation and specs
 ├── src/
 │   ├── app/                     # Next.js App Router
-│   │   ├── (auth)/              # Paginas de login/registro
-│   │   ├── (main)/              # Paginas principales (autenticadas)
-│   │   │   ├── dashboard/       # Home + rachas
-│   │   │   ├── meals/           # Registro de comidas
-│   │   │   ├── workouts/        # Registro de entrenos
-│   │   │   ├── progress/        # Tracking corporal
-│   │   │   ├── diet/            # Plan de dieta + ajustes
-│   │   │   └── profile/         # Perfil y settings
+│   │   ├── (auth)/              # Login/register pages
+│   │   ├── (main)/              # Main pages (authenticated)
+│   │   │   ├── dashboard/       # Home + streaks
+│   │   │   ├── meals/           # Meal logging
+│   │   │   ├── workouts/        # Workout logging
+│   │   │   ├── progress/        # Body tracking
+│   │   │   ├── diet/            # Diet plan + adjustments
+│   │   │   └── profile/         # Profile and settings
 │   │   ├── layout.tsx
 │   │   └── page.tsx             # Landing / redirect
 │   ├── components/
 │   │   ├── ui/                  # shadcn/ui components
-│   │   ├── meals/               # Componentes de comidas
-│   │   ├── workouts/            # Componentes de entrenos
-│   │   ├── progress/            # Componentes de progreso
-│   │   ├── streaks/             # Componentes de rachas
-│   │   └── shared/              # Componentes compartidos
+│   │   ├── meals/               # Meal components
+│   │   ├── workouts/            # Workout components
+│   │   ├── progress/            # Progress components
+│   │   ├── streaks/             # Streak components
+│   │   └── shared/              # Shared components
 │   ├── lib/
-│   │   ├── utils/               # Utilidades (calculos TDEE, etc.)
+│   │   ├── utils/               # Utilities (TDEE calculations, etc.)
 │   │   ├── hooks/               # Custom hooks
 │   │   └── types/               # TypeScript types
 │   └── styles/
 │       └── globals.css
 ├── amplify/
 │   ├── auth/
-│   │   └── resource.ts          # Config de Cognito
+│   │   └── resource.ts          # Cognito config
 │   ├── data/
-│   │   └── resource.ts          # Schema de DynamoDB
+│   │   └── resource.ts          # DynamoDB schema
 │   ├── storage/
-│   │   └── resource.ts          # Config de S3
+│   │   └── resource.ts          # S3 config
 │   └── functions/
-│       ├── analyze-meal/        # Lambda: foto → macros
-│       ├── calculate-tdee/      # Lambda: calculo TDEE
-│       ├── weekly-review/       # Lambda: revision semanal
-│       └── generate-share-card/ # Lambda: imagen para compartir
+│       ├── analyze-meal/        # Lambda: photo → macros
+│       ├── calculate-tdee/      # Lambda: TDEE calculation
+│       ├── weekly-review/       # Lambda: weekly review
+│       └── generate-share-card/ # Lambda: share image
 ├── public/
 │   ├── manifest.json            # PWA manifest
-│   ├── icons/                   # Iconos de la app
+│   ├── icons/                   # App icons
 │   └── sw.js                    # Service worker
 ├── package.json
 ├── next.config.ts
@@ -123,12 +123,12 @@ fitqo/
 └── tsconfig.json
 ```
 
-## Consideraciones de rendimiento (app rapida y amigable)
+## Performance Considerations (Fast & Friendly App)
 
-1. **Optimistic updates** — UI responde al instante, sync con backend en background
-2. **Image optimization** — next/image para fotos, compresion antes de subir a S3
-3. **Skeleton loaders** — mientras carga data, mostrar esqueletos animados
-4. **Prefetch** — precarga de paginas que el usuario probablemente visitara
-5. **Cache** — service worker para offline basico y carga instantanea
-6. **Animaciones** — Framer Motion para transiciones entre pantallas (60fps)
-7. **Code splitting** — solo cargar JS de la pagina actual
+1. **Optimistic updates** — UI responds instantly, syncs with backend in background
+2. **Image optimization** — next/image for photos, compression before uploading to S3
+3. **Skeleton loaders** — animated skeletons while data loads
+4. **Prefetch** — preload pages the user is likely to visit
+5. **Cache** — service worker for basic offline and instant loading
+6. **Animations** — Framer Motion for screen transitions (60fps)
+7. **Code splitting** — only load JS for the current page

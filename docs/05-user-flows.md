@@ -1,277 +1,276 @@
-# Fitqo — Flujos de Usuario
+# Fitqo — User Flows
 
-## Flujo 1: Onboarding (primera vez)
+## Flow 1: Onboarding (First Time)
 
 ```
-[Pantalla bienvenida]
-  "Bienvenido a Fitqo"
-  [Comenzar]
+[Welcome Screen]
+  "Welcome to Fitqo"
+  [Get Started]
        │
        ▼
-[Login / Registro]
+[Login / Register]
   Email + password  /  Google
        │
        ▼
-[Paso 1: Datos basicos]
-  Nombre, edad, sexo
-  [Siguiente]
+[Step 1: Basic Info]
+  Name, age, sex
+  [Next]
        │
        ▼
-[Paso 2: Datos fisicos]
-  Peso (kg), Estatura (cm)
-  [Siguiente]
+[Step 2: Physical Data]
+  Weight (kg), Height (cm)
+  [Next]
        │
        ▼
-[Paso 3: Actividad]
-  Nivel de actividad (selector visual con iconos)
-  Tipo de trabajo (oficina / mixto / fisico)
-  [Siguiente]
+[Step 3: Activity]
+  Activity level (visual selector with icons)
+  Job type (office / mixed / physical)
+  [Next]
        │
        ▼
-[Paso 4: Objetivo]
-  ¿Que quieres lograr?
-  [Perder grasa]  [Mantener]  [Ganar musculo]
-  Si deficit/superavit: ¿Agresivo o moderado?
+[Step 4: Goal]
+  What do you want to achieve?
+  [Lose fat]  [Maintain]  [Build muscle]
+  If deficit/surplus: Aggressive or moderate?
        │
        ▼
-[Pantalla resultado]
-  "Tu plan diario:"
-  🔥 2,200 kcal
-  💪 160g proteina
-  🍚 220g carbohidratos
-  🥑 73g grasa
-  [Comenzar mi journey]
+[Results Screen]
+  "Your daily plan:"
+  2,200 kcal
+  160g protein
+  220g carbs
+  73g fat
+  [Start my journey]
        │
        ▼
-[Dashboard principal]
+[Main Dashboard]
 ```
 
 ---
 
-## Flujo 2: Registrar comida con foto
+## Flow 2: Log Meal with Photo
 
 ```
 [Dashboard]
-  Toca boton "+" o "Registrar comida"
+  Tap "+" or "Log meal" button
        │
        ▼
-[Selector de tipo]
-  Desayuno / Almuerzo / Cena / Snack
+[Meal Type Selector]
+  Breakfast / Lunch / Dinner / Snack
        │
        ▼
-[Camara]
-  Tomar foto  /  Seleccionar de galeria
+[Camera]
+  Take photo  /  Select from gallery
        │
        ▼
-[Loading - Analizando...]
-  Skeleton + animacion mientras la IA procesa
-  (objetivo: < 5 segundos)
+[Loading - Analyzing...]
+  Skeleton + animation while AI processes
+  (target: < 5 seconds)
        │
        ▼
-[Resultado IA]
-  Foto arriba
-  Lista de alimentos detectados:
+[AI Result]
+  Photo at top
+  Detected foods list:
   ┌────────────────────────────────────┐
-  │ Arroz blanco    150g   195 kcal   │ [editar]
-  │ Pechuga pollo   120g   198 kcal   │ [editar]
-  │ Ensalada mixta   80g    15 kcal   │ [editar]
+  │ White rice       150g   195 kcal  │ [edit]
+  │ Chicken breast   120g   198 kcal  │ [edit]
+  │ Mixed salad       80g    15 kcal  │ [edit]
   │                                    │
-  │ + Agregar alimento                 │
+  │ + Add food                         │
   ├────────────────────────────────────┤
   │ Total: 408 kcal                    │
-  │ P: 42g  C: 35g  G: 8g             │
+  │ P: 42g  C: 35g  F: 8g             │
   └────────────────────────────────────┘
-  [Confirmar] [Corregir]
+  [Confirm] [Correct]
        │
-       ├── Si confirma ──▶ Se guarda, vuelve al dashboard
+       ├── If confirms ──▶ Saved, back to dashboard
        │
-       └── Si corrige ──▶ Editar gramos/alimentos
+       └── If corrects ──▶ Edit grams/foods
                               │
                               ▼
-                         [Guardar correccion]
+                         [Save correction]
                               │
                               ▼
-                         [Dashboard actualizado]
+                         [Updated dashboard]
 ```
 
 ---
 
-## Flujo 3: Registrar comida manual (sin foto)
+## Flow 3: Manual Meal Entry (No Photo)
 
 ```
 [Dashboard]
-  Toca "+" → "Registrar sin foto"
+  Tap "+" → "Log without photo"
        │
        ▼
-[Selector de tipo]
-  Desayuno / Almuerzo / Cena / Snack
+[Meal Type Selector]
+  Breakfast / Lunch / Dinner / Snack
        │
        ▼
-[Buscar alimento]
-  Campo de busqueda: "arroz"
-  Resultados de base de datos
+[Search Food]
+  Search field: "rice"
+  Database results
        │
        ▼
-[Seleccionar + porcion]
-  Arroz blanco — ¿Cuantos gramos? [150]
-  [Agregar otro]  [Listo]
+[Select + Portion]
+  White rice — How many grams? [150]
+  [Add another]  [Done]
        │
        ▼
-[Resumen]
+[Summary]
   Total macros
-  [Confirmar]
+  [Confirm]
        │
        ▼
-[Dashboard actualizado]
+[Updated dashboard]
 ```
 
 ---
 
-## Flujo 4: Registrar entrenamiento
+## Flow 4: Log Workout
 
 ```
 [Dashboard]
-  Toca "Registrar entreno"
+  Tap "Log workout"
        │
        ▼
-[Tipo de entreno]
-  Grid visual con iconos:
-  [Pecho] [Espalda] [Pierna] [Hombro]
-  [Brazos] [Cardio] [Full Body] [Otro]
+[Workout Type]
+  Visual grid with icons:
+  [Chest] [Back] [Legs] [Shoulders]
+  [Arms] [Cardio] [Full Body] [Other]
        │
        ▼
-[Detalles]
-  Duracion: [60 min] (slider)
-  Intensidad: Suave / Moderado / Fuerte / Extremo
-  Notas (opcional): "Press banca 80kg x 8..."
-  [Guardar]
+[Details]
+  Duration: [60 min] (slider)
+  Intensity: Light / Moderate / Hard / Extreme
+  Notes (optional): "Bench press 80kg x 8..."
+  [Save]
        │
        ▼
-[Confirmacion con animacion]
-  "Entreno registrado! 🔥"
-  Racha actualizada: "13 dias seguidos"
-  [Ver dashboard]
+[Confirmation with animation]
+  "Workout logged!"
+  Streak updated: "13 days in a row"
+  [View dashboard]
 ```
 
 ---
 
-## Flujo 5: Ver progreso corporal
+## Flow 5: Body Progress
 
 ```
-[Menu → Progreso]
+[Menu → Progress]
        │
        ▼
-[Vista principal]
-  Grafica de peso (linea temporal)
-  Ultimo registro: 78.5 kg (hace 3 dias)
-  [Registrar nuevo peso]  [Ver fotos]  [Ver medidas]
+[Main View]
+  Weight chart (timeline)
+  Last entry: 78.5 kg (3 days ago)
+  [Log new weight]  [View photos]  [View measurements]
        │
-       ├── [Registrar nuevo peso]
+       ├── [Log new weight]
        │        │
        │        ▼
-       │   Peso: [78.2] kg
-       │   Medidas (opcional):
-       │     Pecho [   ] Cintura [   ] Cadera [   ]
-       │     Brazo izq [   ] Brazo der [   ]
-       │   Fotos (opcional):
-       │     [Frente] [Atras] [Izquierda] [Derecha]
-       │   [Guardar]
+       │   Weight: [78.2] kg
+       │   Measurements (optional):
+       │     Chest [   ] Waist [   ] Hips [   ]
+       │     Left arm [   ] Right arm [   ]
+       │   Photos (optional):
+       │     [Front] [Back] [Left] [Right]
+       │   [Save]
        │
-       ├── [Ver fotos]
+       ├── [View photos]
        │        │
        │        ▼
-       │   Comparador lado a lado
-       │   Fecha 1: [Semana 1 ▼]  Fecha 2: [Semana 8 ▼]
-       │   [Foto semana 1]        [Foto semana 8]
+       │   Side-by-side comparator
+       │   Date 1: [Week 1 ▼]  Date 2: [Week 8 ▼]
+       │   [Week 1 photo]       [Week 8 photo]
        │
-       └── [Ver medidas]
+       └── [View measurements]
                 │
                 ▼
-           Graficas por medida
-           Pecho: 95cm → 98cm (+3cm)
-           Cintura: 82cm → 79cm (-3cm)
+           Per-measurement charts
+           Chest: 95cm → 98cm (+3cm)
+           Waist: 82cm → 79cm (-3cm)
 ```
 
 ---
 
-## Flujo 6: Revision semanal (ajuste de dieta)
+## Flow 6: Weekly Review (Diet Adjustment)
 
 ```
-[Notificacion automatica despues de X semanas]
-  "Es hora de revisar tu progreso"
+[Automatic notification after X weeks]
+  "Time to review your progress"
        │
        ▼
-[Pantalla de revision]
-  Periodo: Semana 1-4
+[Review Screen]
+  Period: Weeks 1-4
 
-  📊 Resumen:
-  - Peso: 82kg → 80.5kg (-1.5kg)
-  - Adherencia a macros: 78%
-  - Entrenos: 14 de 16 dias planeados
+  Summary:
+  - Weight: 82kg → 80.5kg (-1.5kg)
+  - Macro adherence: 78%
+  - Workouts: 14 of 16 planned days
 
-  💡 Recomendacion:
-  "Buen progreso! Reducimos 100 kcal para seguir avanzando"
+  Recommendation:
+  "Great progress! Reducing 100 kcal to keep moving forward"
 
-  Nuevos macros sugeridos:
-  2,100 kcal | P: 160g | C: 200g | G: 70g
+  Suggested new macros:
+  2,100 kcal | P: 160g | C: 200g | F: 70g
 
-  [Aceptar nuevo plan]  [Mantener actual]
+  [Accept new plan]  [Keep current]
        │
        ▼
-  [Dashboard con nuevos macros aplicados]
+  [Dashboard with new macros applied]
 ```
 
 ---
 
-## Flujo 7: Dashboard diario
+## Flow 7: Daily Dashboard
 
 ```
-[Dashboard - Vista principal]
+[Dashboard - Main View]
 
 ┌─────────────────────────────────────┐
-│  Hola, Gerson          Dia 13 🔥   │
+│  Hi, Gerson             Day 13     │
 │                                      │
-│  ┌─ Calorias ────────────────────┐  │
+│  ┌─ Calories ────────────────────┐  │
 │  │ 1,450 / 2,200 kcal           │  │
 │  │ [████████░░░░░] 66%           │  │
 │  └───────────────────────────────┘  │
 │                                      │
-│  Proteina    85g / 160g  [█████░░]  │
-│  Carbos     120g / 220g  [█████░░]  │
-│  Grasa       45g / 73g   [█████░░]  │
+│  Protein     85g / 160g  [█████░░]  │
+│  Carbs      120g / 220g  [█████░░]  │
+│  Fat         45g / 73g   [█████░░]  │
 │                                      │
-│  ┌─ Comidas de hoy ─────────────┐  │
-│  │ 🌅 Desayuno    380 kcal      │  │
-│  │ 🌞 Almuerzo    620 kcal      │  │
-│  │ 🍎 Snack       150 kcal      │  │
-│  │ + Registrar comida            │  │
+│  ┌─ Today's Meals ──────────────┐  │
+│  │ Breakfast       380 kcal      │  │
+│  │ Lunch           620 kcal      │  │
+│  │ Snack           150 kcal      │  │
+│  │ + Log meal                    │  │
 │  └───────────────────────────────┘  │
 │                                      │
-│  ┌─ Entreno ────────────────────┐  │
-│  │ ✅ Pecho + Triceps  60 min   │  │
-│  │    o                          │  │
-│  │ [ Registrar entreno ]         │  │
+│  ┌─ Workout ────────────────────┐  │
+│  │ Chest + Triceps  60 min       │  │
+│  │    or                         │  │
+│  │ [ Log workout ]               │  │
 │  └───────────────────────────────┘  │
 │                                      │
-│  ┌─ Rachas ─────────────────────┐  │
-│  │ 🏋️ Entreno:    13 dias       │  │
-│  │ 🥗 Nutricion:   8 dias       │  │
-│  │ ⭐ Combinada:   8 dias       │  │
+│  ┌─ Streaks ────────────────────┐  │
+│  │ Workout:     13 days          │  │
+│  │ Nutrition:    8 days          │  │
+│  │ Combined:     8 days          │  │
 │  └───────────────────────────────┘  │
 │                                      │
-│  [🏠] [📸] [💪] [📊] [👤]          │
-│  Home  Meal  Gym  Stats Profile      │
+│  [Home] [Meal] [Gym] [Stats] [Me]   │
 └─────────────────────────────────────┘
 ```
 
 ---
 
-## Navegacion principal (bottom tab bar)
+## Main Navigation (Bottom Tab Bar)
 
-| Icono | Seccion | Contenido |
-|-------|---------|-----------|
-| 🏠 | Home | Dashboard diario |
-| 📸 | Meal | Registrar comida (abre camara directo) |
-| 💪 | Gym | Registro de entrenos + calendario |
-| 📊 | Stats | Progreso corporal + graficas |
-| 👤 | Profile | Perfil, objetivo, ajustes, compartir |
+| Icon | Section | Content |
+|------|---------|---------|
+| Home | Home | Daily dashboard |
+| Meal | Meal | Log meal (opens camera directly) |
+| Gym | Gym | Workout logging + calendar |
+| Stats | Stats | Body progress + charts |
+| Me | Profile | Profile, goals, settings, share |

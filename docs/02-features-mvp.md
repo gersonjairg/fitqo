@@ -1,144 +1,144 @@
-# Fitqo — Features del MVP
+# Fitqo — MVP Features
 
-## F1: Onboarding y Perfil
+## F1: Onboarding & Profile
 
-### Registro
-- Login con email o Google
-- Datos iniciales: nombre, edad, sexo, peso, estatura
-- Nivel de actividad fisica (sedentario, ligero, moderado, activo, muy activo)
-- Tipo de trabajo (oficina, mixto, fisico)
-- Objetivo: deficit, mantenimiento o superavit
+### Registration
+- Login with email or Google
+- Initial data: name, age, sex, weight, height
+- Physical activity level (sedentary, light, moderate, active, very active)
+- Job type (office, mixed, physical)
+- Goal: deficit, maintenance, or surplus
 
-### Calculo automatico
-- TDEE (calorias de mantenimiento) usando formula Mifflin-St Jeor
-- Ajuste segun objetivo (-300/-500 kcal deficit, +300/+500 superavit)
-- Distribucion de macros en gramos (proteina, carbohidratos, grasa)
-- El usuario puede ajustar manualmente si lo desea
-
----
-
-## F2: Foto de comida → Estimacion de macros con IA
-
-### Flujo
-1. Usuario toca boton "Registrar comida"
-2. Toma foto o selecciona de galeria
-3. La IA analiza la imagen y retorna:
-   - Alimentos detectados (ej: "arroz blanco, pechuga de pollo, ensalada")
-   - Porcion estimada en gramos
-   - Calorias
-   - Proteina (g)
-   - Carbohidratos (g)
-   - Grasa (g)
-4. El usuario puede **corregir**:
-   - Cambiar la porcion (ej: 150g en vez de 100g)
-   - Agregar/quitar alimentos detectados
-   - Editar macros manualmente
-5. Se guarda el registro
-
-### Vista diaria
-- Resumen del dia: meta vs consumido
-- Barra de progreso por macro (ej: "85g / 150g proteina")
-- Lista de comidas registradas con foto miniatura
-
-### Comidas sin foto
-- Opcion de registrar comida manualmente (buscar alimento + porcion)
-- Base de datos basica de alimentos comunes
+### Automatic Calculation
+- TDEE (maintenance calories) using Mifflin-St Jeor formula
+- Adjustment based on goal (-300/-500 kcal deficit, +300/+500 surplus)
+- Macro distribution in grams (protein, carbs, fat)
+- User can manually adjust if desired
 
 ---
 
-## F3: Registro de entrenamientos
+## F2: Meal Photo → AI Macro Estimation
 
-### Flujo
-1. Usuario toca "Registrar entreno"
-2. Selecciona tipo: Pecho, Espalda, Pierna, Hombro, Brazo, Cardio, Full Body, Otro
-3. Opcionalmente agrega notas (ej: "press banca 80kg x 8")
-4. Marca duracion aproximada
-5. Se guarda con fecha y hora
+### Flow
+1. User taps "Log meal" button
+2. Takes a photo or selects from gallery
+3. AI analyzes the image and returns:
+   - Detected foods (e.g., "white rice, chicken breast, salad")
+   - Estimated portion in grams
+   - Calories
+   - Protein (g)
+   - Carbs (g)
+   - Fat (g)
+4. User can **correct**:
+   - Change portion size (e.g., 150g instead of 100g)
+   - Add/remove detected foods
+   - Manually edit macros
+5. Record is saved
 
-### Vista
-- Calendario mensual con dias marcados (entreno / descanso)
-- Historial de entrenos con filtro por grupo muscular
+### Daily View
+- Daily summary: target vs consumed
+- Progress bar per macro (e.g., "85g / 150g protein")
+- List of logged meals with photo thumbnail
 
----
-
-## F4: Rachas y Streaks
-
-### Tipos de rachas
-- **Racha de entreno:** dias consecutivos que fue al gym
-- **Racha de nutricion:** dias consecutivos que cumplio sus macros (dentro de un margen, ej: +-10%)
-- **Racha combinada:** dias que cumplio entreno + nutricion
-
-### Visualizacion
-- Contador grande visible en el dashboard: "12 dias seguidos"
-- Racha maxima historica
-- Semanas completadas (badge semanal)
-- Indicador de si hoy ya cumplio o no
-
-### Motivacion
-- Mensajes motivacionales al alcanzar hitos (7 dias, 14, 30, 60, 90)
-- Alerta si esta a punto de perder la racha ("No pierdas tu racha de 15 dias!")
+### Manual Meal Entry
+- Option to log a meal manually (search food + portion)
+- Basic common food database
 
 ---
 
-## F5: Tracking corporal
+## F3: Workout Logging
 
-### Registro de peso y medidas
-- Peso (kg)
-- Medidas opcionales: pecho, cintura, cadera, brazo, pierna
-- Frecuencia sugerida: semanal
+### Flow
+1. User taps "Log workout"
+2. Selects type: Chest, Back, Legs, Shoulders, Arms, Cardio, Full Body, Other
+3. Optionally adds notes (e.g., "bench press 80kg x 8")
+4. Sets approximate duration
+5. Saved with date and time
 
-### Fotos de progreso
-- 4 angulos: frente, atras, izquierda, derecha
-- Se guardan asociadas a la fecha
-- Comparador visual: seleccionar 2 fechas y ver lado a lado
-
-### Estadisticas
-- Grafica de peso en el tiempo
-- Grafica de medidas en el tiempo
-- Tendencia (subiendo, bajando, estable)
+### View
+- Monthly calendar with marked days (workout / rest)
+- Workout history with muscle group filter
 
 ---
 
-## F6: Ajuste inteligente de dieta
+## F4: Streaks
 
-### Logica
-- Cada X semanas (configurable, default 4), la app analiza:
-  - Peso registrado vs peso anterior
-  - Adherencia a macros (% de dias que cumplio)
-  - Tendencia de peso (promedio semanal)
-- Genera recomendacion:
-  - Si esta en deficit y el peso no baja → reducir calorias 100-200 kcal
-  - Si esta en superavit y sube muy rapido → moderar calorias
-  - Si cumple bien → mantener
-- El usuario decide si acepta la nueva recomendacion o no
+### Streak Types
+- **Workout streak:** consecutive days at the gym
+- **Nutrition streak:** consecutive days hitting macros (within a margin, e.g., +-10%)
+- **Combined streak:** days completing both workout + nutrition
 
-### Vista
-- Notificacion: "Han pasado 4 semanas. Basado en tu progreso, te recomendamos ajustar a X calorias"
-- Historial de ajustes
+### Display
+- Large counter visible on dashboard: "12 days in a row"
+- All-time best streak
+- Completed weeks (weekly badge)
+- Indicator for today's completion status
 
----
-
-## F7: Social basico
-
-### MVP minimo
-- Compartir racha como imagen (para Instagram stories, WhatsApp, etc.)
-- Formato: card con logo Fitqo + "Llevo 30 dias sin fallar" + stats basicos
-
-### Fase 2 (futuro)
-- Feed de amigos
-- Competencia de rachas entre amigos
-- Retos grupales
+### Motivation
+- Motivational messages at milestones (7, 14, 30, 60, 90 days)
+- Alert when streak is at risk ("Don't lose your 15-day streak!")
 
 ---
 
-## Prioridad de desarrollo
+## F5: Body Tracking
 
-| Prioridad | Feature | Razon |
-|-----------|---------|-------|
-| 1 | F1: Onboarding + Perfil | Sin esto no hay app |
-| 2 | F2: Foto → Macros con IA | Feature diferenciador principal |
-| 3 | F3: Registro de entrenos | Core de tracking |
-| 4 | F4: Rachas/Streaks | Retencion del usuario |
-| 5 | F5: Tracking corporal | Valor agregado fuerte |
-| 6 | F6: Ajuste de dieta | Automatizacion inteligente |
-| 7 | F7: Social | Nice to have para MVP |
+### Weight & Measurements
+- Weight (kg)
+- Optional measurements: chest, waist, hips, arms, legs
+- Suggested frequency: weekly
+
+### Progress Photos
+- 4 angles: front, back, left, right
+- Stored with date association
+- Visual comparator: select 2 dates and view side by side
+
+### Statistics
+- Weight over time chart
+- Measurements over time chart
+- Trend indicator (gaining, losing, stable)
+
+---
+
+## F6: Smart Diet Adjustment
+
+### Logic
+- Every X weeks (configurable, default 4), the app analyzes:
+  - Recorded weight vs previous weight
+  - Macro adherence (% of days on target)
+  - Weight trend (weekly average)
+- Generates recommendation:
+  - If in deficit and weight isn't dropping → reduce calories 100-200 kcal
+  - If in surplus and gaining too fast → moderate calories
+  - If on track → maintain
+- User decides whether to accept the new recommendation or not
+
+### View
+- Notification: "It's been 4 weeks. Based on your progress, we recommend adjusting to X calories"
+- Adjustment history
+
+---
+
+## F7: Basic Social
+
+### MVP Minimum
+- Share streak as an image (for Instagram stories, WhatsApp, etc.)
+- Format: card with Fitqo logo + "30 days without missing" + basic stats
+
+### Phase 2 (Future)
+- Friend feed
+- Streak competitions between friends
+- Group challenges
+
+---
+
+## Development Priority
+
+| Priority | Feature | Reason |
+|----------|---------|--------|
+| 1 | F1: Onboarding + Profile | No app without this |
+| 2 | F2: Photo → AI Macros | Main differentiator |
+| 3 | F3: Workout logging | Core tracking |
+| 4 | F4: Streaks | User retention |
+| 5 | F5: Body tracking | Strong added value |
+| 6 | F6: Diet adjustment | Smart automation |
+| 7 | F7: Social | Nice to have for MVP |

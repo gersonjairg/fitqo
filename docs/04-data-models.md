@@ -1,47 +1,47 @@
-# Fitqo — Modelos de Datos
+# Fitqo — Data Models
 
 ## Amplify Gen 2 Schema
 
-Todos los modelos usan autorizacion por owner (cada usuario solo ve sus datos).
+All models use owner-based authorization (each user can only see their own data).
 
 ---
 
 ## UserProfile
 
-Perfil del usuario con datos fisicos y objetivos.
+User profile with physical data and goals.
 
 ```typescript
 UserProfile: a.model({
-  // Datos personales
+  // Personal data
   name: a.string().required(),
   email: a.string().required(),
   age: a.integer().required(),
   sex: a.enum(['male', 'female']),
 
-  // Datos fisicos
+  // Physical data
   weight: a.float().required(),          // kg
   height: a.float().required(),          // cm
 
-  // Actividad
+  // Activity
   activityLevel: a.enum(['sedentary', 'light', 'moderate', 'active', 'very_active']),
   jobType: a.enum(['office', 'mixed', 'physical']),
 
-  // Objetivo
+  // Goal
   goal: a.enum(['deficit', 'maintenance', 'surplus']),
-  deficitLevel: a.enum(['light', 'moderate']),   // -300 o -500 kcal
-  surplusLevel: a.enum(['light', 'moderate']),   // +300 o +500 kcal
+  deficitLevel: a.enum(['light', 'moderate']),   // -300 or -500 kcal
+  surplusLevel: a.enum(['light', 'moderate']),   // +300 or +500 kcal
 
-  // Macros calculados (resultado del TDEE)
+  // Calculated macros (TDEE result)
   targetCalories: a.integer(),
-  targetProtein: a.float(),              // gramos
-  targetCarbs: a.float(),               // gramos
-  targetFat: a.float(),                 // gramos
+  targetProtein: a.float(),              // grams
+  targetCarbs: a.float(),               // grams
+  targetFat: a.float(),                 // grams
 
-  // Configuracion
-  weeklyReviewInterval: a.integer().default(4),  // cada cuantas semanas revisar
+  // Settings
+  weeklyReviewInterval: a.integer().default(4),  // weeks between reviews
   streakReminderEnabled: a.boolean().default(true),
 
-  // Relaciones
+  // Relations
   meals: a.hasMany('Meal', 'userId'),
   workouts: a.hasMany('Workout', 'userId'),
   bodyRecords: a.hasMany('BodyRecord', 'userId'),
@@ -53,36 +53,36 @@ UserProfile: a.model({
 
 ## Meal
 
-Registro de cada comida con foto y macros.
+Record of each meal with photo and macros.
 
 ```typescript
 Meal: a.model({
   userId: a.id().required(),
   user: a.belongsTo('UserProfile', 'userId'),
 
-  // Foto
-  photoKey: a.string(),                  // key en S3
-  photoUrl: a.string(),                  // URL temporal
+  // Photo
+  photoKey: a.string(),                  // S3 key
+  photoUrl: a.string(),                  // temporary URL
 
-  // Datos de la comida
+  // Meal data
   mealType: a.enum(['breakfast', 'lunch', 'dinner', 'snack']),
   date: a.date().required(),
   time: a.time(),
 
-  // Alimentos detectados por IA
+  // AI-detected foods
   detectedFoods: a.json(),               // [{name, grams, calories, protein, carbs, fat}]
 
-  // Macros totales (sumados)
+  // Total macros (summed)
   totalCalories: a.integer(),
   totalProtein: a.float(),
   totalCarbs: a.float(),
   totalFat: a.float(),
 
-  // Correccion del usuario
+  // User correction
   wasCorrected: a.boolean().default(false),
-  correctedFoods: a.json(),              // si corrigio, los alimentos finales
+  correctedFoods: a.json(),              // if corrected, the final foods
 
-  // Macros finales (corregidos o estimados)
+  // Final macros (corrected or estimated)
   finalCalories: a.integer(),
   finalProtein: a.float(),
   finalCarbs: a.float(),
@@ -94,7 +94,7 @@ Meal: a.model({
 
 ## Workout
 
-Registro de cada sesion de entrenamiento.
+Record of each training session.
 
 ```typescript
 Workout: a.model({
@@ -104,24 +104,24 @@ Workout: a.model({
   date: a.date().required(),
   time: a.time(),
 
-  // Tipo de entreno
+  // Workout type
   type: a.enum([
-    'chest',       // pecho
-    'back',        // espalda
-    'legs',        // pierna
-    'shoulders',   // hombro
-    'arms',        // brazos
-    'cardio',      // cardio
-    'full_body',   // cuerpo completo
-    'other'        // otro
+    'chest',
+    'back',
+    'legs',
+    'shoulders',
+    'arms',
+    'cardio',
+    'full_body',
+    'other'
   ]),
 
-  // Detalles
-  muscleGroups: a.string().array(),      // grupos musculares trabajados
-  duration: a.integer(),                  // minutos
-  notes: a.string(),                     // notas libres del usuario
+  // Details
+  muscleGroups: a.string().array(),      // muscle groups worked
+  duration: a.integer(),                  // minutes
+  notes: a.string(),                     // free-form user notes
 
-  // Intensidad percibida
+  // Perceived intensity
   intensity: a.enum(['light', 'moderate', 'hard', 'extreme']),
 }).authorization(allow => [allow.owner()])
 ```
@@ -130,7 +130,7 @@ Workout: a.model({
 
 ## BodyRecord
 
-Registro periodico de peso, medidas y fotos corporales.
+Periodic record of weight, measurements, and body photos.
 
 ```typescript
 BodyRecord: a.model({
@@ -139,10 +139,10 @@ BodyRecord: a.model({
 
   date: a.date().required(),
 
-  // Peso
+  // Weight
   weight: a.float().required(),          // kg
 
-  // Medidas (opcionales, en cm)
+  // Measurements (optional, in cm)
   chest: a.float(),
   waist: a.float(),
   hips: a.float(),
@@ -151,13 +151,13 @@ BodyRecord: a.model({
   legLeft: a.float(),
   legRight: a.float(),
 
-  // Fotos (keys en S3)
+  // Photos (S3 keys)
   photoFront: a.string(),
   photoBack: a.string(),
   photoLeft: a.string(),
   photoRight: a.string(),
 
-  // Notas
+  // Notes
   notes: a.string(),
 }).authorization(allow => [allow.owner()])
 ```
@@ -166,38 +166,38 @@ BodyRecord: a.model({
 
 ## WeeklyReview
 
-Revision periodica automatica con recomendacion de ajuste de dieta.
+Periodic automated review with diet adjustment recommendation.
 
 ```typescript
 WeeklyReview: a.model({
   userId: a.id().required(),
   user: a.belongsTo('UserProfile', 'userId'),
 
-  // Periodo evaluado
+  // Evaluated period
   weekNumber: a.integer(),
   startDate: a.date().required(),
   endDate: a.date().required(),
 
-  // Metricas del periodo
-  avgCalories: a.integer(),              // promedio diario consumido
+  // Period metrics
+  avgCalories: a.integer(),              // daily average consumed
   avgProtein: a.float(),
   avgCarbs: a.float(),
   avgFat: a.float(),
-  adherencePercent: a.float(),           // % de dias que cumplio macros
-  workoutCount: a.integer(),             // entrenos en el periodo
-  weightStart: a.float(),               // peso al inicio del periodo
-  weightEnd: a.float(),                 // peso al final del periodo
-  weightChange: a.float(),              // diferencia
+  adherencePercent: a.float(),           // % of days on target
+  workoutCount: a.integer(),             // workouts in the period
+  weightStart: a.float(),               // weight at period start
+  weightEnd: a.float(),                 // weight at period end
+  weightChange: a.float(),              // difference
 
-  // Recomendacion
+  // Recommendation
   recommendation: a.enum(['maintain', 'reduce', 'increase']),
   newTargetCalories: a.integer(),
   newTargetProtein: a.float(),
   newTargetCarbs: a.float(),
   newTargetFat: a.float(),
-  recommendationReason: a.string(),      // explicacion legible
+  recommendationReason: a.string(),      // human-readable explanation
 
-  // Respuesta del usuario
+  // User response
   accepted: a.boolean(),
   acceptedAt: a.datetime(),
 }).authorization(allow => [allow.owner()])
@@ -207,31 +207,31 @@ WeeklyReview: a.model({
 
 ## DailyLog
 
-Resumen diario calculado (cache para dashboard).
+Computed daily summary (dashboard cache).
 
 ```typescript
 DailyLog: a.model({
   userId: a.id().required(),
   date: a.date().required(),
 
-  // Macros consumidos en el dia
+  // Macros consumed during the day
   totalCalories: a.integer(),
   totalProtein: a.float(),
   totalCarbs: a.float(),
   totalFat: a.float(),
 
-  // Metas del dia
+  // Daily targets
   targetCalories: a.integer(),
   targetProtein: a.float(),
   targetCarbs: a.float(),
   targetFat: a.float(),
 
-  // Estado
+  // Status
   mealsCount: a.integer(),
   didWorkout: a.boolean().default(false),
-  macrosOnTarget: a.boolean().default(false),  // dentro del margen +-10%
+  macrosOnTarget: a.boolean().default(false),  // within +-10% margin
 
-  // Racha
+  // Streaks
   currentWorkoutStreak: a.integer().default(0),
   currentNutritionStreak: a.integer().default(0),
   currentCombinedStreak: a.integer().default(0),
@@ -242,7 +242,7 @@ DailyLog: a.model({
 
 ## Streak
 
-Registro historico de rachas (para records y logros).
+Historical streak record (for records and achievements).
 
 ```typescript
 Streak: a.model({
@@ -250,16 +250,16 @@ Streak: a.model({
 
   type: a.enum(['workout', 'nutrition', 'combined']),
 
-  // Racha actual
+  // Current streak
   currentCount: a.integer().default(0),
   currentStartDate: a.date(),
 
-  // Mejor racha historica
+  // All-time best streak
   bestCount: a.integer().default(0),
   bestStartDate: a.date(),
   bestEndDate: a.date(),
 
-  // Hitos alcanzados
-  milestones: a.json(),                  // [7, 14, 30, 60, 90] dias alcanzados
+  // Milestones reached
+  milestones: a.json(),                  // [7, 14, 30, 60, 90] days reached
 }).authorization(allow => [allow.owner()])
 ```
