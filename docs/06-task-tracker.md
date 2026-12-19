@@ -23,7 +23,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 
 | # | Task | Status | Notes |
 |---|------|--------|-------|
-| 1.1 | Create Next.js + TypeScript project | ✅ | Next.js 15 + App Router |
+| 1.1 | Create Next.js + TypeScript project | ✅ | Next.js 16 + App Router |
 | 1.2 | Configure Tailwind + shadcn/ui | ✅ | Tailwind v4 + shadcn initialized |
 | 1.3 | Configure PWA (manifest, service worker) | ✅ | Manifest + meta tags (icons pending) |
 | 1.4 | Initialize Amplify Gen 2 | ✅ | Backend defined in amplify/ |

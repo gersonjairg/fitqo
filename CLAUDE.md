@@ -17,7 +17,7 @@ Git write commands ARE allowed in this project: `git add`, `git commit`, `git pu
 ## Project Overview
 
 - **What:** PWA that combines AI meal photo analysis, workout logging, body tracking, streaks, and smart diet adjustments
-- **Platform:** Progressive Web App (Next.js 15)
+- **Platform:** Progressive Web App (Next.js 16)
 - **Backend:** AWS Amplify Gen 2 (Cognito, DynamoDB, S3, Lambda, AppSync)
 - **AI:** Google Gemini API for meal photo analysis
 - **Language:** TypeScript (full stack)

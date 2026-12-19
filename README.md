@@ -15,7 +15,7 @@ AI-powered fitness & nutrition tracker. Snap your meals, estimate macros with AI
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | Next.js 15, TypeScript, Tailwind CSS, shadcn/ui, Framer Motion |
+| Frontend | Next.js 16, TypeScript, Tailwind CSS, shadcn/ui, Framer Motion |
 | Backend | AWS Amplify Gen 2 (Cognito, DynamoDB, S3, Lambda, AppSync) |
 | AI | Google Gemini API (Vision) |
 | Platform | PWA (Progressive Web App) |
