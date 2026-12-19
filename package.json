@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "sandbox": "NODE_OPTIONS='--require ./scripts/dns-fallback.cjs' ampx sandbox",
+    "sandbox:once": "NODE_OPTIONS='--require ./scripts/dns-fallback.cjs' ampx sandbox --once"
   },
   "dependencies": {
     "@aws-amplify/backend": "^1.25.1",

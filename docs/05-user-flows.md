@@ -12,6 +12,12 @@
   Email + password  /  Google
        │
        ▼
+[Verify Email]  (register only)
+  6-digit code sent by Cognito
+  [Verify]  /  [Resend code]
+  → auto sign-in
+       │
+       ▼
 [Step 1: Basic Info]
   Name, age, sex
   [Next]
