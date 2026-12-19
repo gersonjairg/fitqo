@@ -52,14 +52,14 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 
 | # | Task | Status | Notes |
 |---|------|--------|-------|
-| 3.1 | Main layout with bottom tab bar | ⬜ | |
-| 3.2 | Daily dashboard (day's macros) | ⬜ | |
-| 3.3 | Photo capture component (camera) | ⬜ | |
+| 3.1 | Main layout with bottom tab bar | ✅ | iOS-style tab bar with 5 tabs |
+| 3.2 | Daily dashboard (day's macros) | ✅ | Circular progress, macro cards, mock data |
+| 3.3 | Photo capture component (camera) | ✅ | Viewfinder UI ready, camera API pending |
 | 3.4 | Lambda: analyze-meal (Gemini API) | ⬜ | |
-| 3.5 | AI result screen + correction | ⬜ | |
-| 3.6 | Save meal to DynamoDB + photo to S3 | ⬜ | |
-| 3.7 | Today's meals list on dashboard | ⬜ | |
-| 3.8 | Macro progress bars | ⬜ | |
+| 3.5 | AI result screen + correction | ✅ | Mock result with food list + edit |
+| 3.6 | Save meal to DynamoDB + photo to S3 | ⬜ | Requires sandbox |
+| 3.7 | Today's meals list on dashboard | ✅ | Mock meals displayed |
+| 3.8 | Macro progress bars | ✅ | Colored bars per macro |
 | 3.9 | Manual meal entry (no photo) | ⬜ | |
 
 ---
@@ -148,11 +148,11 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | Phase 0: Planning | 6 | 6 | 100% |
 | Phase 1: Setup | 8 | 7 | 88% |
 | Phase 2: Onboarding | 7 | 5 | 71% |
-| Phase 3: Dashboard + AI | 9 | 0 | 0% |
+| Phase 3: Dashboard + AI | 9 | 6 | 67% |
 | Phase 4: Workouts | 6 | 0 | 0% |
 | Phase 5: Streaks | 8 | 0 | 0% |
 | Phase 6: Body Tracking | 6 | 0 | 0% |
 | Phase 7: Diet Adjustment | 5 | 0 | 0% |
 | Phase 8: Social | 3 | 0 | 0% |
 | Phase 9: Polish | 7 | 0 | 0% |
-| **Total** | **65** | **18** | **28%** |
+| **Total** | **65** | **24** | **37%** |
