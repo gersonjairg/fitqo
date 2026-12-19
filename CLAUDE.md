@@ -40,35 +40,41 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 
 | Branch | Environment | URL | Deploys |
 |--------|-------------|-----|---------|
-| `develop` | Staging | _pending: connect in Amplify console_ | On push/merge |
-| `main` | Production | _pending: connect in Amplify console_ | On push/merge |
+| `develop` | Staging | https://develop.d24d001swfy0fr.amplifyapp.com | On push/merge |
+| `main` | Production | _not connected yet_ | On push/merge |
 | local | Sandbox | http://localhost:3000 | `npm run sandbox` |
 
-- Build status shows as a check on each GitHub commit; logs per build in the Amplify console.
-- Next.js 16.5 is supported by Amplify Hosting SSR (docs: 15.5.15+ supported, 16.2+ recommended; server runtime Node 24). `cacheComponents` is enabled but unused; not covered by the docs, verify on first build.
-- Connect `develop` first: `main` doesn't yet contain the Lambda memory clamp, so its backend deploy would fail until develop is promoted.
+- **Amplify app:** `d24d001swfy0fr` (classic Amplify Hosting console, us-east-1 — NOT the new "Gen 3" console, which ignores `amplify.yml` and doesn't deploy Gen 2 backends).
+- Build status and logs are only in the Amplify console: classic Hosting posts no commit statuses to GitHub. Planned: GitHub Actions check (task 1.9) once `main` is connected.
+- CLI check: `aws amplify list-jobs --region us-east-1 --app-id d24d001swfy0fr --branch-name develop`
+- Next.js 16.5 is supported by Amplify Hosting SSR (docs: 15.5.15+ supported, 16.2+ recommended; server runtime Node 24). Verified: first green build 2026-12-19 with `cacheComponents` enabled.
+- Before connecting `main`: promote `develop` → `main` first (main lacks the Lambda memory clamp, `amplify.yml` and the jest-dom fix, so its build would fail).
+- Each environment has its own Cognito user pool: sandbox users don't exist in staging.
 
 ## Current State (as of 2026-12-19)
 
 ### What's done
 - Phase 0: Planning & specs (100%) — all docs in `docs/`
-- Phase 1: Project setup (88%) — Next.js, Tailwind, shadcn, PWA, Amplify config
+- Phase 1: Project setup (78%) — Next.js, Tailwind, shadcn, PWA, Amplify config, sandbox + staging (`develop`) deployed via Amplify Hosting
 - Phase 2: Onboarding & auth (56%) — landing, 4-step onboarding, TDEE calc, Cognito auth (register + email code, login, route guard) browser-tested
 - Phase 3: Dashboard + meals UI (67%) — dashboard, tab bar, meal capture, AI result page
 
 ### What's in progress
-- Branch `feature/auth-cognito` (not merged): auth wiring + Lambda memory clamp committed (9d3a5d1); `scripts/dns-fallback.cjs` and the `sandbox` npm scripts are still uncommitted.
+- Nothing in flight. `develop` is clean and green on Amplify (PRs #2–#4 merged 2026-12-19). `main` is 11+ commits behind.
 
 ### What's next (priority order)
-1. **Commit DNS fallback + open PR** `feature/auth-cognito` → `develop`
-2. **Save onboarding profile to DynamoDB** (task 2.7) and **post-login routing** by profile existence (2.8)
-3. **Profile screen + sign out** (2.9) — "Perfil" tab currently 404s
-4. **Wire up real data** — replace mock data in dashboard (still greets a hardcoded "Gerson")
-5. **Phase 3 remaining** — analyze-meal Lambda (Gemini), save meal + photo, manual entry
-6. **Phase 4-8** — workouts, streaks, body tracking, diet, social
+1. **Save onboarding profile to DynamoDB** (task 2.7) and **post-login routing** by profile existence (2.8)
+2. **Profile screen + sign out** (2.9) — "Perfil" tab currently 404s
+3. **Test registration on staging with a real inbox** (email code delivery is still unverified)
+4. **Promote `develop` → `main`**, connect `main` as production in Amplify, then add the GitHub Actions build check (1.9). Later: custom domains for production and staging (9.8, approach TBD)
+5. **Wire up real data** — replace mock data in dashboard (still greets a hardcoded "Gerson")
+6. **Phase 3 remaining** — analyze-meal Lambda (Gemini), save meal + photo, manual entry
+7. **Phase 4-8** — workouts, streaks, body tracking, diet, social
 
 ### Known issues & environment notes
-- **Local DNS is flaky**: the router (192.168.40.1) intermittently fails to resolve regional AWS endpoints (ENOTFOUND on cloudformation/ssm/lambda/appsync…). `scripts/dns-fallback.cjs` retries failed lookups via 1.1.1.1/8.8.8.8 for Node processes only. The `aws` CLI (Python) is not covered — retry it if it fails.
+- **Local DNS is flaky**: the router (192.168.40.1) intermittently fails to resolve regional AWS endpoints (ENOTFOUND on cloudformation/ssm/lambda/appsync…). `scripts/dns-fallback.cjs` retries failed lookups via 1.1.1.1/8.8.8.8 for Node processes only. The `aws` CLI (Python) and `curl` are not covered (it also hits `*.amplifyapp.com`) — retry, or use Node with `NODE_OPTIONS='--require ./scripts/dns-fallback.cjs'`.
+- **CI dependency gotcha**: Amplify runs a clean `npm ci`, which rejects peer conflicts that a local `node_modules` hides. Before merging dependency changes run `rm -rf node_modules && npm ci`. Don't regenerate `package-lock.json` from scratch: an npm bug with bundled deps (`aws-cdk-lib`, Amplify constructs) makes `npm ci` reject it; update it incrementally instead.
+- **Cost guard**: AWS Budget `fitqo-monthly-5usd` ($5/month, alerts at 80% actual and 100% forecasted, emailed to the owner).
 - **Lambda memory cap**: this AWS account allows max 512 MB per Lambda. `amplify/backend.ts` clamps generated Lambdas via a CDK aspect; keep any new function at <= 512 MB.
 - **Test user**: `fitqo.e2e.test@example.com` exists (confirmed) in the sandbox user pool; password in `.env.test.local` (gitignored).
 - **Lint**: 2 pre-existing errors (`react-hooks/set-state-in-effect` in `dashboard/page.tsx` and `meals/page.tsx`) — `npm run build` still passes.
@@ -84,6 +90,7 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 - `src/components/shared/AuthGuard.tsx` — Client route guard for `(main)` and onboarding
 - `src/lib/auth/errors.ts` — Cognito error → Spanish message mapping (tested)
 - `scripts/dns-fallback.cjs` — DNS fallback preload for Amplify CLI
+- `amplify.yml` — Amplify Hosting build spec (backend pipeline-deploy + Next.js build, Node 22)
 - `src/lib/utils/tdee.ts` — TDEE calculation (19 tests passing)
 - `src/lib/types/index.ts` — All TypeScript types
 
@@ -95,7 +102,7 @@ All specs are in `docs/`:
 - `03-architecture.md` — Stack, architecture diagram, project structure
 - `04-data-models.md` — 7 Amplify Gen 2 data models
 - `05-user-flows.md` — 7 user flows with wireframes
-- `06-task-tracker.md` — All tasks organized in 10 phases (36% complete)
+- `06-task-tracker.md` — All tasks organized in 10 phases (35% complete)
 
 ## Development Guidelines
 

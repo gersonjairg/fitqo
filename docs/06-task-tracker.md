@@ -30,7 +30,8 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | 1.5 | Configure Auth (Cognito) | ✅ | Email login, email code verification; deployed to sandbox user pool |
 | 1.6 | Configure Storage (S3) | ✅ | meal-photos, body-photos, share-cards |
 | 1.7 | Define data schema in Amplify | ✅ | 7 models with owner auth |
-| 1.8 | Initial deploy on Amplify Hosting | 🟡 | Sandbox backend deployed 2026-12-19 (needed Lambda memory clamp + DNS fallback, see CLAUDE.md). Amplify Hosting (frontend) pending |
+| 1.8 | Initial deploy on Amplify Hosting | 🟡 | Staging (`develop`) live 2026-12-19, full stack via `amplify.yml`. Production (`main`) not connected yet |
+| 1.9 | GitHub check for Amplify builds | ⬜ | GitHub Actions + OIDC read-only role; do when `main` is connected (classic Amplify posts no commit statuses) |
 
 ---
 
@@ -140,6 +141,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | 9.5 | General testing | ⬜ | |
 | 9.6 | Performance audit (Lighthouse) | ⬜ | |
 | 9.7 | Final deploy | ⬜ | |
+| 9.8 | Custom domains (production + staging) | ⬜ | Replace `*.amplifyapp.com` URLs; approach TBD (Amplify custom domain + DNS/SSL) |
 
 ---
 
@@ -148,7 +150,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | Phase | Total Tasks | Completed | % |
 |-------|------------|-----------|---|
 | Phase 0: Planning | 6 | 6 | 100% |
-| Phase 1: Setup | 8 | 7 | 88% |
+| Phase 1: Setup | 9 | 7 | 78% |
 | Phase 2: Onboarding | 9 | 5 | 56% |
 | Phase 3: Dashboard + AI | 9 | 6 | 67% |
 | Phase 4: Workouts | 6 | 0 | 0% |
@@ -156,5 +158,5 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | Phase 6: Body Tracking | 6 | 0 | 0% |
 | Phase 7: Diet Adjustment | 5 | 0 | 0% |
 | Phase 8: Social | 3 | 0 | 0% |
-| Phase 9: Polish | 7 | 0 | 0% |
-| **Total** | **67** | **24** | **36%** |
+| Phase 9: Polish | 8 | 0 | 0% |
+| **Total** | **69** | **24** | **35%** |
