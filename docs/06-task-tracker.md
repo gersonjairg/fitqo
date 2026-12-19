@@ -23,14 +23,14 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 
 | # | Task | Status | Notes |
 |---|------|--------|-------|
-| 1.1 | Create Next.js + TypeScript project | ✅ | Next.js 15 + App Router |
+| 1.1 | Create Next.js + TypeScript project | ✅ | Next.js 16 + App Router |
 | 1.2 | Configure Tailwind + shadcn/ui | ✅ | Tailwind v4 + shadcn initialized |
 | 1.3 | Configure PWA (manifest, service worker) | ✅ | Manifest + meta tags (icons pending) |
 | 1.4 | Initialize Amplify Gen 2 | ✅ | Backend defined in amplify/ |
-| 1.5 | Configure Auth (Cognito) | ✅ | Email login |
+| 1.5 | Configure Auth (Cognito) | ✅ | Email login, email code verification; deployed to sandbox user pool |
 | 1.6 | Configure Storage (S3) | ✅ | meal-photos, body-photos, share-cards |
 | 1.7 | Define data schema in Amplify | ✅ | 7 models with owner auth |
-| 1.8 | Initial deploy on Amplify Hosting | 🟡 | Sandbox deploying — `npx ampx sandbox` running |
+| 1.8 | Initial deploy on Amplify Hosting | 🟡 | Sandbox backend deployed 2026-12-19 (needed Lambda memory clamp + DNS fallback, see CLAUDE.md). Amplify Hosting (frontend) pending |
 
 ---
 
@@ -39,12 +39,14 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | # | Task | Status | Notes |
 |---|------|--------|-------|
 | 2.1 | Welcome / landing screen | ✅ | Animated landing with feature cards |
-| 2.2 | Email + password login | ✅ | UI ready, Cognito pending sandbox |
+| 2.2 | Email + password login | ✅ | Cognito sign-up + email code verification + sign-in + `AuthGuard`. Browser-tested 2026-12-19 (real email delivery not yet tested) |
 | 2.3 | Google login | ⬜ | Requires Cognito config |
 | 2.4 | Onboarding form (4 steps) | ✅ | 4 steps with animations |
 | 2.5 | TDEE + macros calculation logic | ✅ | Mifflin-St Jeor formula |
 | 2.6 | Results screen (your daily plan) | ✅ | Animated count-up macros display |
-| 2.7 | Save profile to DynamoDB | ⬜ | Requires sandbox |
+| 2.7 | Save profile to DynamoDB | ⬜ | Sandbox ready — next up |
+| 2.8 | Post-login routing (onboarding vs dashboard by profile) | ⬜ | Login currently always goes to /dashboard |
+| 2.9 | Profile screen + sign out | ⬜ | "Perfil" tab links to /profile, which doesn't exist yet; no logout anywhere |
 
 ---
 
@@ -57,7 +59,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | 3.3 | Photo capture component (camera) | ✅ | Viewfinder UI ready, camera API pending |
 | 3.4 | Lambda: analyze-meal (Gemini API) | ⬜ | |
 | 3.5 | AI result screen + correction | ✅ | Mock result with food list + edit |
-| 3.6 | Save meal to DynamoDB + photo to S3 | ⬜ | Requires sandbox |
+| 3.6 | Save meal to DynamoDB + photo to S3 | ⬜ | Sandbox ready |
 | 3.7 | Today's meals list on dashboard | ✅ | Mock meals displayed |
 | 3.8 | Macro progress bars | ✅ | Colored bars per macro |
 | 3.9 | Manual meal entry (no photo) | ⬜ | |
@@ -147,7 +149,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 |-------|------------|-----------|---|
 | Phase 0: Planning | 6 | 6 | 100% |
 | Phase 1: Setup | 8 | 7 | 88% |
-| Phase 2: Onboarding | 7 | 5 | 71% |
+| Phase 2: Onboarding | 9 | 5 | 56% |
 | Phase 3: Dashboard + AI | 9 | 6 | 67% |
 | Phase 4: Workouts | 6 | 0 | 0% |
 | Phase 5: Streaks | 8 | 0 | 0% |
@@ -155,4 +157,4 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | Phase 7: Diet Adjustment | 5 | 0 | 0% |
 | Phase 8: Social | 3 | 0 | 0% |
 | Phase 9: Polish | 7 | 0 | 0% |
-| **Total** | **65** | **24** | **37%** |
+| **Total** | **67** | **24** | **36%** |

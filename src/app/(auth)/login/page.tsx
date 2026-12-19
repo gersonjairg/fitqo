@@ -1,17 +1,61 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
+import { signIn, signOut } from "aws-amplify/auth";
 import { Button } from "@/components/ui/button";
+import { getAuthErrorMessage } from "@/lib/auth/errors";
+import "@/lib/amplify-config";
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
+  const verified = useSearchParams().get("verified") === "1";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // TODO: Connect to Cognito authentication
+    setError(null);
+    setLoading(true);
+    const username = email.trim().toLowerCase();
+
+    try {
+      let result;
+      try {
+        result = await signIn({ username, password });
+      } catch (err) {
+        // A stale session blocks a new sign-in: clear it and retry once.
+        if ((err as { name?: string })?.name !== "UserAlreadyAuthenticatedException") throw err;
+        await signOut();
+        result = await signIn({ username, password });
+      }
+
+      if (result.nextStep.signInStep === "CONFIRM_SIGN_UP") {
+        router.push(`/register?confirm=${encodeURIComponent(username)}`);
+        return;
+      }
+      if (result.isSignedIn) {
+        router.replace("/dashboard");
+        return;
+      }
+      setError("No se pudo completar el inicio de sesión.");
+    } catch (err) {
+      setError(getAuthErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -41,7 +85,7 @@ export default function LoginPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="w-full rounded-2xl bg-zinc-900 border border-zinc-800/60 text-white placeholder-zinc-500 px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition"
-            placeholder="you@example.com"
+            placeholder="tu@correo.com"
           />
         </div>
 
@@ -61,11 +105,24 @@ export default function LoginPage() {
           />
         </div>
 
+        {verified && !error && (
+          <p className="text-sm text-emerald-400 text-center">
+            Correo verificado. Ya puedes iniciar sesión.
+          </p>
+        )}
+
+        {error && (
+          <p role="alert" className="text-sm text-red-400 text-center">
+            {error}
+          </p>
+        )}
+
         <Button
           type="submit"
+          disabled={loading}
           className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium rounded-2xl min-h-[52px] text-sm transition-colors shadow-sm"
         >
-          Iniciar sesión
+          {loading ? "Ingresando…" : "Iniciar sesión"}
         </Button>
       </form>
 

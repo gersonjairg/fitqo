@@ -4,7 +4,7 @@
 
 | Layer | Technology | Justification |
 |-------|-----------|---------------|
-| Frontend | Next.js 15 + TypeScript | PWA-friendly, SSR, App Router |
+| Frontend | Next.js 16 + TypeScript | PWA-friendly, SSR, App Router |
 | Styling | Tailwind CSS + shadcn/ui | Fast, ready-made components, great design |
 | Animations | Framer Motion | Smooth native-like transitions |
 | Backend | AWS Amplify Gen 2 | All-in-one: auth, db, storage, hosting |
