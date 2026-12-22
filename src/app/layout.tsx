@@ -35,7 +35,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="es"
       className={`${montserrat.variable} h-full antialiased bg-zinc-950`}
     >
-      <body className="min-h-full flex flex-col bg-zinc-950 text-zinc-50">
+      {/* Browser extensions (e.g. ColorZilla's cz-shortcut-listen) inject
+          attributes into <body> before hydration. This only silences attribute
+          mismatches on <body> itself, not in its children. */}
+      <body
+        className="min-h-full flex flex-col bg-zinc-950 text-zinc-50"
+        suppressHydrationWarning
+      >
         <ConfigureAmplify />
         {children}
       </body>

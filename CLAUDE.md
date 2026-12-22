@@ -58,14 +58,14 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 ### What's done
 - Phase 0: Planning & specs (100%) — all docs in `docs/`
 - Phase 1: Project setup (78%) — Next.js, Tailwind, shadcn, PWA, Amplify config, sandbox + staging (`develop`) deployed via Amplify Hosting
-- Phase 2: Onboarding & auth (89%) — landing, 4-step onboarding (numeric steppers, name from Cognito), TDEE calc, Cognito auth (register + email code, login, route guard), profile saved to DynamoDB, dashboard → onboarding redirect when no profile, profile screen + edit + sign out
+- Phase 2: Onboarding & auth (100%) — landing; passwordless email code, Google, Facebook and passkeys (Face ID/fingerprint), one Cognito user per email; Duolingo-style onboarding (name asked here, not at sign-up); TDEE calc; profile in DynamoDB; profile screen + edit + sign out
 - Phase 3: Dashboard + meals UI (67%) — dashboard on real profile/meal data, tab bar, meal capture, AI result page (still mock)
 
 ### What's in progress
-- `feature/profile-screen` PR → `develop` (task 2.9). `main` is 13+ commits behind.
+- `feature/passwordless-onboarding` PR → `develop` (passwordless + social + passkeys + new onboarding). Deployed and tested in the sandbox only. **Before merging**: add the 4 OAuth secrets for `develop` in the Amplify console, or the staging build fails. `main` is 13+ commits behind.
 
 ### What's next (priority order)
-1. **Test registration on staging with a real inbox** (email code delivery is still unverified)
+1. **Verify auth on staging** after merging (email code, Google, Facebook, Face ID on iPhone) and re-test the account linking there
 2. **Promote `develop` → `main`**, connect `main` as production in Amplify, then add the GitHub Actions build check (1.9). Later: custom domains for production and staging (9.8, approach TBD)
 3. **Phase 3 remaining** — analyze-meal Lambda (Gemini), save meal + photo, manual entry
 4. **Phase 4-8** — workouts, streaks, body tracking, diet, social
@@ -76,10 +76,13 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 - **CI dependency gotcha**: Amplify runs a clean `npm ci`, which rejects peer conflicts that a local `node_modules` hides. Before merging dependency changes run `rm -rf node_modules && npm ci`. Don't regenerate `package-lock.json` from scratch: an npm bug with bundled deps (`aws-cdk-lib`, Amplify constructs) makes `npm ci` reject it; update it incrementally instead.
 - **Cost guard**: AWS Budget `fitqo-monthly-5usd` ($5/month, alerts at 80% actual and 100% forecasted, emailed to the owner).
 - **Lambda memory cap**: this AWS account allows max 512 MB per Lambda. `amplify/backend.ts` clamps generated Lambdas via a CDK aspect; keep any new function at <= 512 MB.
-- **Test user**: `fitqo.e2e.test@example.com` exists (confirmed) in the sandbox user pool; password in `.env.test.local` (gitignored).
-- **Lint**: run `npx eslint src` (plain `npm run lint` also scans generated `.amplify/` output). 1 pre-existing error (`react-hooks/set-state-in-effect` in `meals/page.tsx`).
+- **Auth (sandbox)**: all users were deleted 2026-12-22 (the old `fitqo.e2e.test@example.com` password user is gone; `.env.test.local` is obsolete). Login is passwordless, so e2e tests need a real inbox; `@example.com` addresses never receive the code.
+- **Auth config**: `amplify/auth/resource.ts` (email OTP, `webAuthn`, Google/Facebook with `secret()`), `amplify/auth/environments.ts` (per-branch Cognito domain prefix + app URLs; add `main`'s URL when it is connected), pre sign-up trigger in `amplify/auth/pre-sign-up/`. OAuth secrets: `GOOGLE_CLIENT_ID/SECRET`, `FACEBOOK_CLIENT_ID/SECRET` (sandbox: `npx ampx sandbox secret set`; branches: Amplify console → Hosting → Secrets). OAuth apps' redirect URI: `https://<prefix>.auth.us-east-1.amazoncognito.com/oauth2/idpresponse`.
+- **`ampx` needs Node 22**: under Node 25 it crashes (`localStorage.getItem is not a function`).
+- **Costs**: no SMS/phone sign-in (it is paid). Cognito Essentials and social sign-in are free up to 10,000 MAU; the default Cognito email sender is free but capped at 50 emails/day (use SES before launch).
+- **Lint**: run `npx eslint src` (plain `npm run lint` also scans generated `.amplify/` output). 1 pre-existing error (`react-hooks/set-state-in-effect` in `meals/meals.tsx`).
 - **TDEE formula**: Mifflin-St Jeor × activity multiplier + job adjustment. Reviewed 2026-12-22 against NASEM 2023 (doubly-labeled-water) equations, which give similar or higher values, so the math was kept; real accuracy comes from the weekly adaptive adjustment (Phase 7).
-- **Dev warning** on `/meals`: Next.js "could not validate instant navigation" for that segment (camera page), unrelated to auth.
+- **Instant-navigation dev warning**: client pages behind the client-side `AuthGuard` can't be validated by Next.js, so each `(main)` route is a server `page.tsx` wrapper with `export const instant = false` rendering the client component (e.g. `dashboard.tsx`). Follow this pattern for new `(main)` pages.
 - `AGENTS.md` is (re)generated by `next dev`.
 
 ### Key files
@@ -103,7 +106,7 @@ All specs are in `docs/`:
 - `03-architecture.md` — Stack, architecture diagram, project structure
 - `04-data-models.md` — 7 Amplify Gen 2 data models
 - `05-user-flows.md` — 7 user flows with wireframes
-- `06-task-tracker.md` — All tasks organized in 10 phases (39% complete)
+- `06-task-tracker.md` — All tasks organized in 10 phases (43% complete)
 
 ## Development Guidelines
 

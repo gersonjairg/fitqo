@@ -23,8 +23,11 @@ interface NumberFieldProps {
   placeholder?: string;
   /** Spanish hint shown when the value is out of range. */
   hint: string;
-  /** "big" = large-number card style (step 2); "compact" = regular input. */
+  /** "big" = large-number card style (onboarding); "compact" = regular input. */
   variant?: "big" | "compact";
+  autoFocus?: boolean;
+  /** Called when the user presses Enter. */
+  onEnter?: () => void;
 }
 
 function StepButton({
@@ -59,6 +62,8 @@ export default function NumberField({
   placeholder,
   hint,
   variant = "compact",
+  autoFocus = false,
+  onEnter,
 }: NumberFieldProps) {
   const [text, setText] = useState(formatNumberText(value));
 
@@ -84,6 +89,13 @@ export default function NumberField({
       pattern={decimal ? "[0-9]*[.,]?[0-9]?" : "[0-9]*"}
       autoComplete="off"
       enterKeyHint="done"
+      autoFocus={autoFocus}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          onEnter?.();
+        }
+      }}
       value={text}
       onChange={(e) => handleText(e.target.value)}
       placeholder={placeholder}
