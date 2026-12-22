@@ -16,6 +16,7 @@ import { MealTypeSelector } from "@/components/meals/MealTypeSelector";
 import { type SavedMeal, deleteMeal, getMeal, updateMeal } from "@/lib/data/meals";
 import { foodsChanged } from "@/lib/meals/foods";
 import { mealTypeInfo, shortTime } from "@/lib/meals/meal-types";
+import { setMealDraft } from "@/lib/meals/draft";
 
 const MEAL_TYPES: readonly MealType[] = ["breakfast", "lunch", "dinner", "snack"];
 
@@ -94,6 +95,7 @@ export default function MealDetailPage() {
 }
 
 function MealDetailForm({ saved, onDone }: { saved: SavedMeal; onDone: () => void }) {
+  const router = useRouter();
   const { meal, photoUrl } = saved;
   const initialType: MealType = MEAL_TYPES.includes(meal.mealType as MealType)
     ? (meal.mealType as MealType)
@@ -190,6 +192,22 @@ function MealDetailForm({ saved, onDone }: { saved: SavedMeal; onDone: () => voi
           >
             {busy === "saving" && <Spinner />}
             {busy === "saving" ? "Guardando…" : dirty ? "Guardar cambios" : "Sin cambios"}
+          </button>
+
+          {/* Log the same foods again today (e.g. the usual breakfast), as a new meal. */}
+          <button
+            type="button"
+            onClick={() => {
+              setMealDraft({ mealType, foods });
+              router.push("/meals/result");
+            }}
+            disabled={foods.length === 0 || busy !== null}
+            className={secondaryButton}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 12a8 8 0 0 1 13.66-5.66L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.66 5.66L4 15.5M4 20v-4.5h4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Registrar de nuevo hoy
           </button>
 
           <AnimatePresence mode="wait" initial={false}>

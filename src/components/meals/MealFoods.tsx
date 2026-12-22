@@ -120,6 +120,10 @@ export function MealFoods({
         open={editor !== null}
         food={typeof editor === "number" ? foods[editor] : null}
         onSave={saveFood}
+        onAddMany={(added) => {
+          onChange([...foods, ...added]);
+          setEditor(null);
+        }}
         onDelete={deleteFood}
         onClose={() => setEditor(null)}
       />

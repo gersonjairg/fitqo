@@ -3,7 +3,8 @@ import type { DetectedFood, MealType } from "@/lib/types";
 import { foodsChanged, parseFoods, sumFoods } from "@/lib/meals/foods";
 import type { PreparedPhoto } from "@/lib/meals/image";
 import { localDateString } from "@/lib/utils/date";
-import { getDataClient } from "./profile";
+import { getDataClient, listAll } from "./profile";
+import { frequentFoods } from "@/lib/meals/frequent";
 import type { Meal } from "./today";
 
 export interface MealAnalysisResult {
@@ -19,12 +20,13 @@ export class AnalysisRateLimitedError extends Error {
   }
 }
 
-/** Send a prepared photo to the analyzeMeal query (Lambda + AI provider). */
-export async function analyzeMealPhoto(photo: PreparedPhoto): Promise<MealAnalysisResult> {
-  const { data, errors } = await getDataClient().queries.analyzeMeal({
-    imageBase64: photo.base64,
-    mimeType: photo.mimeType,
-  });
+type AnalysisResponse = {
+  data?: { isFood: boolean; foods: DetectedFood[] } | null;
+  errors?: readonly { message: string }[];
+};
+
+/** Shared by both AI queries: map errors and keep only the food fields. */
+function toAnalysis({ data, errors }: AnalysisResponse): MealAnalysisResult {
   if (errors?.some((e) => e.message.includes("AI_RATE_LIMITED"))) {
     throw new AnalysisRateLimitedError();
   }
@@ -42,6 +44,51 @@ export async function analyzeMealPhoto(photo: PreparedPhoto): Promise<MealAnalys
       fat: f.fat,
     })),
   };
+}
+
+/** Send a prepared photo to the analyzeMeal query (Lambda + AI provider). */
+export async function analyzeMealPhoto(photo: PreparedPhoto): Promise<MealAnalysisResult> {
+  return toAnalysis(
+    await getDataClient().queries.analyzeMeal({
+      imageBase64: photo.base64,
+      mimeType: photo.mimeType,
+    }),
+  );
+}
+
+/** Estimate foods from what the user typed ("2 tazas de arroz blanco"). */
+export async function estimateFoods(description: string): Promise<MealAnalysisResult> {
+  return toAnalysis(await getDataClient().queries.estimateFoods({ description }));
+}
+
+// ---------------------------------------------------------------------------
+// Frequent foods: the user's own history, for one-tap "add again".
+// ---------------------------------------------------------------------------
+
+const FREQUENT_DAYS = 60;
+let frequentCache: Promise<DetectedFood[]> | null = null;
+
+/** The user's most logged foods in the last two months (cached per session). */
+export function getFrequentFoods(): Promise<DetectedFood[]> {
+  if (!frequentCache) {
+    const since = new Date();
+    since.setDate(since.getDate() - FREQUENT_DAYS);
+    const models = getDataClient().models;
+    frequentCache = listAll((nextToken) =>
+      models.Meal.list({ filter: { date: { ge: localDateString(since) } }, nextToken }),
+    )
+      .then((meals) => frequentFoods(meals))
+      .catch((error) => {
+        frequentCache = null; // retry next time
+        throw error;
+      });
+  }
+  return frequentCache;
+}
+
+/** Call after saving, editing or deleting a meal. */
+function invalidateFrequentFoods() {
+  frequentCache = null;
 }
 
 export interface SaveMealInput {
@@ -98,6 +145,7 @@ export async function saveMeal({ mealType, photo, aiFoods, foods }: SaveMealInpu
     finalFat: finals.fat,
   });
   if (errors?.length) throw new Error(errors[0].message);
+  invalidateFrequentFoods();
 }
 
 /** A saved meal, with its foods parsed and the photo resolved to a URL. */
@@ -167,11 +215,13 @@ export async function updateMeal(
     finalFat: finals.fat,
   });
   if (errors?.length) throw new Error(errors[0].message);
+  invalidateFrequentFoods();
 }
 
 /** Delete the meal record, then its photo (a leftover photo is harmless). */
 export async function deleteMeal(meal: Meal): Promise<void> {
   const { errors } = await getDataClient().models.Meal.delete({ id: meal.id });
   if (errors?.length) throw new Error(errors[0].message);
+  invalidateFrequentFoods();
   if (meal.photoKey) await remove({ path: meal.photoKey }).catch(() => undefined);
 }

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import type { DetectedFood } from "@/lib/types";
 import { scaleFood } from "@/lib/meals/foods";
 import { parseNumberText, sanitizeNumberText } from "@/lib/utils/number-input";
+import { QuickAdd } from "./QuickAdd";
 
 type MacroKey = "calories" | "protein" | "carbs" | "fat";
 
@@ -22,6 +23,8 @@ interface FoodEditorProps {
   food: DetectedFood | null;
   open: boolean;
   onSave: (food: DetectedFood) => void;
+  /** Adding: the quick options (AI estimate, frequent foods) can add several at once. */
+  onAddMany: (foods: DetectedFood[]) => void;
   onDelete?: () => void;
   onClose: () => void;
 }
@@ -44,7 +47,7 @@ const num = (text: string) => {
   return n === "" ? 0 : n;
 };
 
-function EditorBody({ food, onSave, onDelete, onClose }: Omit<FoodEditorProps, "open">) {
+function EditorBody({ food, onSave, onDelete, onClose }: Omit<FoodEditorProps, "open" | "onAddMany">) {
   const isNew = food === null;
   const initial = food ?? EMPTY_FOOD;
   const [name, setName] = useState(initial.name);
@@ -178,7 +181,11 @@ function EditorBody({ food, onSave, onDelete, onClose }: Omit<FoodEditorProps, "
 }
 
 /** iOS-style bottom sheet (a centered dialog on desktop) to edit or add a food. */
-export function FoodEditor({ open, onClose, ...rest }: FoodEditorProps) {
+export function FoodEditor({ open, onClose, onAddMany, ...rest }: FoodEditorProps) {
+  // Adding starts with the quick options; the numeric form is one tap away.
+  const [manual, setManual] = useState(false);
+  const quick = rest.food === null && !manual;
+
   return (
     <AnimatePresence>
       {open && (
@@ -195,14 +202,18 @@ export function FoodEditor({ open, onClose, ...rest }: FoodEditorProps) {
           <motion.div
             role="dialog"
             aria-modal="true"
-            className="w-full max-w-lg rounded-t-3xl border-t border-zinc-800 bg-zinc-900 px-5 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:max-w-md lg:rounded-3xl lg:border lg:pb-6"
+            className="w-full max-w-lg max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-3xl border-t border-zinc-800 bg-zinc-900 px-5 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:max-w-md lg:rounded-3xl lg:border lg:pb-6"
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
             onClick={(e) => e.stopPropagation()}
           >
-            <EditorBody onClose={onClose} {...rest} />
+            {quick ? (
+              <QuickAdd onAdd={onAddMany} onManual={() => setManual(true)} onClose={onClose} />
+            ) : (
+              <EditorBody onClose={onClose} {...rest} />
+            )}
           </motion.div>
         </motion.div>
       )}
