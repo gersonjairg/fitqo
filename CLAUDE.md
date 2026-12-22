@@ -58,18 +58,17 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 ### What's done
 - Phase 0: Planning & specs (100%) — all docs in `docs/`
 - Phase 1: Project setup (78%) — Next.js, Tailwind, shadcn, PWA, Amplify config, sandbox + staging (`develop`) deployed via Amplify Hosting
-- Phase 2: Onboarding & auth (78%) — landing, 4-step onboarding (numeric steppers, name from Cognito), TDEE calc, Cognito auth (register + email code, login, route guard), profile saved to DynamoDB, dashboard → onboarding redirect when no profile
+- Phase 2: Onboarding & auth (89%) — landing, 4-step onboarding (numeric steppers, name from Cognito), TDEE calc, Cognito auth (register + email code, login, route guard), profile saved to DynamoDB, dashboard → onboarding redirect when no profile, profile screen + edit + sign out
 - Phase 3: Dashboard + meals UI (67%) — dashboard on real profile/meal data, tab bar, meal capture, AI result page (still mock)
 
 ### What's in progress
-- `feature/onboarding-improvements` PR → `develop`: user feedback fixes (duplicate name, numeric inputs, mobile scroll, profile save, real dashboard). `main` is 11+ commits behind.
+- `feature/profile-screen` PR → `develop` (task 2.9). `main` is 13+ commits behind.
 
 ### What's next (priority order)
-1. **Profile screen + sign out** (2.9) — "Perfil" tab currently 404s (also lets users edit their data / recalc targets)
-2. **Test registration on staging with a real inbox** (email code delivery is still unverified)
-3. **Promote `develop` → `main`**, connect `main` as production in Amplify, then add the GitHub Actions build check (1.9). Later: custom domains for production and staging (9.8, approach TBD)
-4. **Phase 3 remaining** — analyze-meal Lambda (Gemini), save meal + photo, manual entry
-5. **Phase 4-8** — workouts, streaks, body tracking, diet, social
+1. **Test registration on staging with a real inbox** (email code delivery is still unverified)
+2. **Promote `develop` → `main`**, connect `main` as production in Amplify, then add the GitHub Actions build check (1.9). Later: custom domains for production and staging (9.8, approach TBD)
+3. **Phase 3 remaining** — analyze-meal Lambda (Gemini), save meal + photo, manual entry
+4. **Phase 4-8** — workouts, streaks, body tracking, diet, social
 - Data note: list queries scan + filter per page; `listAll` follows `nextToken`. Add a `date` secondary index to Meal/Workout before data grows.
 
 ### Known issues & environment notes
@@ -104,7 +103,7 @@ All specs are in `docs/`:
 - `03-architecture.md` — Stack, architecture diagram, project structure
 - `04-data-models.md` — 7 Amplify Gen 2 data models
 - `05-user-flows.md` — 7 user flows with wireframes
-- `06-task-tracker.md` — All tasks organized in 10 phases (38% complete)
+- `06-task-tracker.md` — All tasks organized in 10 phases (39% complete)
 
 ## Development Guidelines
 

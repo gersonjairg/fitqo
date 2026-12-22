@@ -14,7 +14,7 @@ interface Step4Props {
   onChange: (updates: Partial<Step4Data>) => void;
 }
 
-const GOAL_OPTIONS: {
+export const GOAL_OPTIONS: {
   value: Exclude<Goal, "">;
   label: string;
   description: string;

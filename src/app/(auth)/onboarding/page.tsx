@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { fetchUserAttributes } from "aws-amplify/auth";
 import "@/lib/amplify-config";
-import { saveMyProfile } from "@/lib/data/profile";
+import { getMyProfile, saveMyProfile } from "@/lib/data/profile";
 import { RANGES, isInRange } from "@/lib/utils/number-input";
 import { calculateTDEE } from "@/lib/utils/tdee";
 import type { TDEEResult } from "@/lib/types";
@@ -72,6 +72,8 @@ export default function OnboardingPage() {
   const [email, setEmail] = useState("");
   const [attrsLoaded, setAttrsLoaded] = useState(false);
   const [cognitoName, setCognitoName] = useState("");
+  const [profileLoaded, setProfileLoaded] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -89,6 +91,40 @@ export default function OnboardingPage() {
       })
       .catch(() => {
         if (!cancelled) setAttrsLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // When a profile already exists (editing from /profile), prefill the form
+  // with it. Steps render only after this attempt finishes so NumberField
+  // (which keeps its own text state) starts from the prefilled values.
+  useEffect(() => {
+    let cancelled = false;
+    getMyProfile()
+      .then((p) => {
+        if (cancelled) return;
+        if (p) {
+          setEditing(true);
+          setFormData((prev) => ({
+            ...prev,
+            name: prev.name || p.name || "",
+            age: p.age ?? "",
+            sex: p.sex ?? "",
+            weight: p.weight ?? "",
+            height: p.height ?? "",
+            activityLevel: p.activityLevel ?? "",
+            jobType: p.jobType ?? "",
+            goal: p.goal ?? "",
+            deficitLevel: p.deficitLevel ?? "light",
+            surplusLevel: p.surplusLevel ?? "light",
+          }));
+        }
+        setProfileLoaded(true);
+      })
+      .catch(() => {
+        if (!cancelled) setProfileLoaded(true);
       });
     return () => {
       cancelled = true;
@@ -120,7 +156,7 @@ export default function OnboardingPage() {
         targetCarbs: result.targetCarbs,
         targetFat: result.targetFat,
       });
-      router.replace("/dashboard");
+      router.replace(editing ? "/profile" : "/dashboard");
     } catch {
       setSaveError("No pudimos guardar tu perfil. Revisa tu conexión e inténtalo de nuevo.");
       setSaving(false);
@@ -166,6 +202,7 @@ export default function OnboardingPage() {
     }
   }
 
+  const ready = attrsLoaded && profileLoaded;
   const canProceed = isStepComplete(step, formData, askName);
 
   const variants = {
@@ -225,6 +262,7 @@ export default function OnboardingPage() {
 
       {/* Step content */}
       <div className="flex-1 min-h-0 relative overflow-hidden px-6">
+        {ready && (
         <AnimatePresence mode="wait" custom={direction}>
           <motion.div
             key={showResults ? "results" : step}
@@ -278,6 +316,7 @@ export default function OnboardingPage() {
             )}
           </motion.div>
         </AnimatePresence>
+        )}
       </div>
 
       {/* Navigation buttons */}
@@ -291,13 +330,21 @@ export default function OnboardingPage() {
             >
               Atrás
             </button>
+          ) : editing ? (
+            <button
+              type="button"
+              onClick={() => router.push("/profile")}
+              className="flex-1 rounded-2xl border border-zinc-800/60 bg-zinc-900 text-zinc-300 font-semibold text-base py-4 active:bg-zinc-800 transition-colors shadow-sm"
+            >
+              Cancelar
+            </button>
           ) : (
             <div className="flex-1" />
           )}
           <button
             type="button"
             onClick={goNext}
-            disabled={!canProceed}
+            disabled={!ready || !canProceed}
             className="flex-[2] rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 disabled:bg-zinc-800 disabled:text-zinc-600 text-white font-bold text-base py-4 transition-colors shadow-sm"
           >
             {step === TOTAL_STEPS ? "Calcular" : "Siguiente"}
