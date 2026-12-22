@@ -110,34 +110,43 @@ export function QuickAdd({
         <label htmlFor="food-description" className="text-xs font-medium text-zinc-500">
           ¿Qué comiste? Escríbelo como lo dirías
         </label>
-        <div className="flex gap-2">
-          <input
-            id="food-description"
-            className="min-w-0 flex-1 rounded-2xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-base text-zinc-100 placeholder:text-zinc-600 focus:border-emerald-500/60 focus:outline-none"
-            value={description}
-            onChange={(e) => {
-              setDescription(e.target.value.slice(0, MAX_DESCRIPTION));
-              if (estimate.status !== "loading") setEstimate({ status: "idle" });
-            }}
-            placeholder="Ej. 2 tazas de arroz y 1 huevo frito"
-            autoFocus
-            enterKeyHint="go"
-          />
+        <textarea
+          id="food-description"
+          rows={3}
+          className="w-full resize-none rounded-2xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-base leading-relaxed text-zinc-100 placeholder:text-zinc-600 focus:border-emerald-500/60 focus:outline-none"
+          value={description}
+          onChange={(e) => {
+            setDescription(e.target.value.slice(0, MAX_DESCRIPTION));
+            if (estimate.status !== "loading") setEstimate({ status: "idle" });
+          }}
+          onKeyDown={(e) => {
+            // Enter adds a line; Ctrl/⌘ + Enter calculates.
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+              e.preventDefault();
+              void calculate();
+            }
+          }}
+          placeholder="Ej. 2 tazas de arroz con 1 huevo frito y medio aguacate"
+          autoFocus
+        />
+        <div className="flex items-center justify-between gap-3">
+          <p className="px-1 text-xs text-zinc-600">
+            Tazas, unidades, cucharadas o marcas.{" "}
+            <span className="tabular-nums">
+              {description.length}/{MAX_DESCRIPTION}
+            </span>
+          </p>
           <button
             type="submit"
             disabled={!description.trim() || estimate.status === "loading"}
-            className="shrink-0 rounded-2xl bg-emerald-500 px-4 text-sm font-bold text-zinc-950 transition-all hover:bg-emerald-400 active:scale-[0.97] disabled:opacity-40"
+            className="flex shrink-0 items-center gap-2 rounded-2xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-zinc-950 transition-all hover:bg-emerald-400 active:scale-[0.97] disabled:opacity-40"
           >
-            {estimate.status === "loading" ? (
+            {estimate.status === "loading" && (
               <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-            ) : (
-              "Calcular"
             )}
+            {estimate.status === "loading" ? "Calculando…" : "Calcular con IA"}
           </button>
         </div>
-        <p className="px-1 text-xs text-zinc-600">
-          La IA estima la porción y los macros: tazas, unidades, cucharadas o marcas.
-        </p>
 
         <AnimatePresence initial={false}>
           {estimate.status === "failed" && (
@@ -175,7 +184,10 @@ export function QuickAdd({
                 Agregar {estimated.length > 1 ? `${estimated.length} alimentos` : "alimento"} ·{" "}
                 {estimatedTotal.calories} kcal
               </button>
-              <p className="text-center text-xs text-zinc-500">Luego puedes ajustar la porción de cada uno.</p>
+              <p className="text-center text-xs leading-relaxed text-zinc-500">
+                Es una estimación de la IA y puede variar. Si es un producto empacado, compárala con la
+                tabla nutricional; luego puedes ajustar cada alimento.
+              </p>
             </motion.div>
           )}
         </AnimatePresence>
