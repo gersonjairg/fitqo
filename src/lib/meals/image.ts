@@ -38,11 +38,14 @@ function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
-/** Resize to at most 1024 px on the long side and re-encode as JPEG. */
-export async function preparePhoto(file: File): Promise<PreparedPhoto> {
+/**
+ * Resize to at most `maxSide` px on the long side and re-encode as JPEG.
+ * Meal photos use 1024 px; nutrition labels need more for the small print.
+ */
+export async function preparePhoto(file: File, { maxSide = MAX_SIDE } = {}): Promise<PreparedPhoto> {
   // createImageBitmap applies the EXIF orientation, so portrait photos stay upright.
   const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);

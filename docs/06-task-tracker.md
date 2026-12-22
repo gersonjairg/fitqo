@@ -70,7 +70,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | 3.10 | View, correct and delete a saved meal | 🟡 | `/meals/[id]` from the dashboard rows: photo, foods, meal type; edits go to `correctedFoods`, delete removes the photo too. Test pending |
 | 3.11 | Describe a food in text, AI estimates it | ✅ | `estimateFoods` query (same Lambda/provider): "2 tazas de arroz" → grams, calories, macros. First option in "Agregar alimento" |
 | 3.12 | Frequent foods + log a meal again | 🟡 | "Tus frecuentes" in "Agregar alimento" (from the last 60 days of meals, one tap); "Registrar de nuevo hoy" on a saved meal. Repeat flow test pending |
-| 3.13 | Nutrition label photo + servings ("comí 2 de 6 galletas") | ⬜ | AI reads the label per serving; editor accepts units, not only grams; product saved for reuse |
+| 3.13 | Nutrition label photo + servings ("comí 2 de 6 galletas") | ✅ | `readNutritionLabel` query (1600 px photo; per-serving values cross-checked against per-100 g). Amount in units / servings / grams. Products saved per user (`Product` model) and matched from the typed text ("2 galletas festival") |
 | 3.14 | Barcode scan (Open Food Facts) | ⬜ | Optional: free, but Latin American coverage uncertain |
 
 ---
@@ -163,11 +163,11 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | Phase 0: Planning | 6 | 6 | 100% |
 | Phase 1: Setup | 9 | 7 | 78% |
 | Phase 2: Onboarding | 12 | 12 | 100% |
-| Phase 3: Dashboard + AI | 14 | 9 | 64% |
+| Phase 3: Dashboard + AI | 14 | 10 | 71% |
 | Phase 4: Workouts | 6 | 0 | 0% |
 | Phase 5: Streaks | 8 | 0 | 0% |
 | Phase 6: Body Tracking | 6 | 0 | 0% |
 | Phase 7: Diet Adjustment | 5 | 0 | 0% |
 | Phase 8: Social | 3 | 0 | 0% |
 | Phase 9: Polish | 11 | 3 | 27% |
-| **Total** | **80** | **37** | **46%** |
+| **Total** | **80** | **38** | **48%** |

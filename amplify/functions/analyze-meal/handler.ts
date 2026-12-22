@@ -4,10 +4,13 @@ import {
   ANALYZE_PROMPT,
   MAX_DESCRIPTION_LENGTH,
   MAX_IMAGE_BASE64_LENGTH,
+  LABEL_PROMPT,
   type MealAnalysis,
+  type NutritionLabel,
   RATE_LIMITED_ERROR,
   describePrompt,
   parseAnalysis,
+  parseLabel,
 } from "./helpers.js";
 import { ProviderRateLimitError, type VisionRequest, getVisionProvider } from "./providers/index.js";
 
@@ -26,7 +29,7 @@ function buildRequest(field: string, args: Args): Omit<VisionRequest, "timeoutMs
     return { prompt: describePrompt(description) };
   }
 
-  // analyzeMeal: the photo travels in the request instead of being read from
+  // analyzeMeal / readNutritionLabel: the photo travels in the request instead of being read from
   // S3, so the function needs no storage access and only sees the caller's photo.
   const { imageBase64 = "", mimeType = "" } = args;
   if (!(ALLOWED_MIME_TYPES as readonly string[]).includes(mimeType)) {
@@ -35,20 +38,24 @@ function buildRequest(field: string, args: Args): Omit<VisionRequest, "timeoutMs
   if (!imageBase64 || imageBase64.length > MAX_IMAGE_BASE64_LENGTH) {
     throw new Error("Image is empty or too large");
   }
-  return { image: { base64: imageBase64, mimeType }, prompt: ANALYZE_PROMPT };
+  return {
+    image: { base64: imageBase64, mimeType },
+    prompt: field === "readNutritionLabel" ? LABEL_PROMPT : ANALYZE_PROMPT,
+  };
 }
 
-/**
- * Serves two queries with the same AI provider and answer format:
- * - analyzeMeal: a meal photo (base64, already resized by the client)
- * - estimateFoods: a text description ("2 tazas de arroz")
- * Both return the foods with estimated grams, calories and macros.
- */
 // Amplify's function resolver puts fieldName at the top level; a plain
 // AppSync Lambda resolver puts it under info. Accept both.
 type Event = Partial<AppSyncResolverEvent<Args>> & { arguments: Args; fieldName?: string };
 
-export const handler = async (event: Event): Promise<MealAnalysis> => {
+/**
+ * Serves three queries with the same AI provider:
+ * - analyzeMeal: a meal photo (base64, already resized by the client)
+ * - estimateFoods: a text description ("2 tazas de arroz")
+ *   → both return the foods with estimated grams, calories and macros
+ * - readNutritionLabel: a photo of a packaged product's label → one serving
+ */
+export const handler = async (event: Event): Promise<MealAnalysis | NutritionLabel> => {
   const field = event.fieldName ?? event.info?.fieldName ?? "analyzeMeal";
   const request = buildRequest(field, event.arguments);
 
@@ -63,6 +70,11 @@ export const handler = async (event: Event): Promise<MealAnalysis> => {
     throw new Error("Meal analysis failed");
   }
 
+  if (field === "readNutritionLabel") {
+    const label = parseLabel(text);
+    console.log(`[${provider.name}] ${field} isLabel=${label.isLabel}`);
+    return label;
+  }
   const analysis = parseAnalysis(text);
   console.log(`[${provider.name}] ${field} isFood=${analysis.isFood} foods=${analysis.foods.length}`);
   return analysis;
