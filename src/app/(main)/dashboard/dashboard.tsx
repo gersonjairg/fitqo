@@ -7,6 +7,8 @@ import { motion } from "framer-motion";
 import { getMyProfile, type UserProfile } from "@/lib/data/profile";
 import { listMealsForDate, listWorkoutsForDate, type Meal, type Workout } from "@/lib/data/today";
 import { localDateString } from "@/lib/utils/date";
+import { mealTypeInfo, shortTime } from "@/lib/meals/meal-types";
+import { parseFoods } from "@/lib/meals/foods";
 import { PasskeyPrompt } from "@/components/shared/PasskeyPrompt";
 
 // ---------------------------------------------------------------------------
@@ -32,13 +34,6 @@ function capitalise(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-const MEAL_TYPE_INFO: Record<string, { label: string; emoji: string }> = {
-  breakfast: { label: "Desayuno", emoji: "🍳" },
-  lunch: { label: "Almuerzo", emoji: "🥗" },
-  dinner: { label: "Cena", emoji: "🍽️" },
-  snack: { label: "Snack", emoji: "🍌" },
-};
-
 const WORKOUT_TYPE_LABEL: Record<string, string> = {
   chest: "Pecho",
   back: "Espalda",
@@ -60,7 +55,7 @@ interface DashboardData {
 function DashboardSkeleton() {
   return (
     <div className="min-h-dvh bg-zinc-950">
-      <div className="max-w-lg mx-auto px-4 pb-8 pt-4 flex flex-col gap-5 animate-pulse">
+      <div className="max-w-lg lg:max-w-5xl mx-auto px-4 lg:px-8 pb-8 pt-4 lg:pt-10 flex flex-col gap-5 animate-pulse">
         <div className="h-12 w-48 rounded-2xl bg-zinc-900" />
         <div className="h-72 rounded-3xl bg-zinc-900" />
         <div className="flex gap-3">
@@ -175,24 +170,37 @@ function MacroCard({
   );
 }
 
-/** Single meal list row */
+/** Single meal list row: opens the meal to view, correct or delete it. */
 function MealRow({
+  href,
   emoji,
   label,
+  detail,
   calories,
 }: {
+  href: string;
   emoji: string;
   label: string;
+  detail: string;
   calories: number;
 }) {
   return (
-    <div className="flex items-center gap-3 bg-zinc-900/60 border border-zinc-800/60 rounded-2xl px-4 py-3">
+    <Link
+      href={href}
+      className="flex items-center gap-3 bg-zinc-900/60 border border-zinc-800/60 rounded-2xl px-4 py-3 hover:bg-zinc-900 hover:border-zinc-700 active:scale-[0.99] transition-all"
+    >
       <span className="text-2xl">{emoji}</span>
-      <span className="flex-1 text-sm font-semibold text-zinc-200">{label}</span>
-      <span className="text-sm font-medium text-zinc-400">
+      <span className="flex-1 min-w-0">
+        <span className="block text-sm font-semibold text-zinc-200">{label}</span>
+        {detail && <span className="block text-xs text-zinc-500 truncate">{detail}</span>}
+      </span>
+      <span className="text-sm font-medium text-zinc-400 shrink-0">
         {formatNumber(calories)} kcal
       </span>
-    </div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 text-zinc-600">
+        <path d="M9 6L15 12L9 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </Link>
   );
 }
 
@@ -291,7 +299,7 @@ export default function DashboardPage() {
 
   const sections = [
     // 0 — header
-    <section key="header" className="pt-4 pb-2 flex items-start justify-between">
+    <section key="header" className="pt-4 lg:pt-10 pb-2 flex items-start justify-between">
       <div>
         <h1 className="text-2xl font-bold text-zinc-50">
           Hola, {profile.name} 👋
@@ -344,13 +352,19 @@ export default function DashboardPage() {
             Aún no registras comidas hoy
           </p>
         ) : (
-          meals.map((meal) => {
-            const info = MEAL_TYPE_INFO[meal.mealType ?? ""] ?? { label: "Comida", emoji: "🍽️" };
+          [...meals].sort((a, b) => (a.time ?? "").localeCompare(b.time ?? "")).map((meal) => {
+            const info = mealTypeInfo(meal.mealType);
+            const foods = parseFoods(meal.wasCorrected ? meal.correctedFoods : meal.detectedFoods);
+            const detail = [shortTime(meal.time), foods.map((f) => f.name).join(", ")]
+              .filter(Boolean)
+              .join(" · ");
             return (
               <MealRow
                 key={meal.id}
+                href={`/meals/${meal.id}`}
                 emoji={info.emoji}
                 label={info.label}
+                detail={detail}
                 calories={Math.round(meal.finalCalories ?? meal.totalCalories ?? 0)}
               />
             );
@@ -414,19 +428,45 @@ export default function DashboardPage() {
     </section>,
   ];
 
+  // Mobile: one column in this order. Desktop: header on top, then the day's
+  // summary (left) beside what was logged (right). The column wrappers are
+  // `display: contents` on mobile, so `order-*` keeps the mobile sequence.
+  const ORDER: Record<string, string> = {
+    header: "order-0 lg:col-span-2",
+    calories: "order-1",
+    macros: "order-2",
+    meals: "order-3",
+    workout: "order-4",
+    streaks: "order-5",
+  };
+  const columns = [
+    ["calories", "macros", "streaks"],
+    ["meals", "workout"],
+  ];
+  const animated = (key: string) => {
+    const index = sections.findIndex((section) => section.key === key);
+    return (
+      <motion.div
+        key={key}
+        custom={index}
+        initial="hidden"
+        animate="visible"
+        variants={fadeUp}
+        className={`${ORDER[key]} lg:order-none`}
+      >
+        {sections[index]}
+      </motion.div>
+    );
+  };
+
   return (
     <div className="min-h-dvh bg-zinc-950">
-      <div className="max-w-lg mx-auto px-4 pb-8 flex flex-col gap-5">
-        {sections.map((section, i) => (
-          <motion.div
-            key={section.key}
-            custom={i}
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-          >
-            {section}
-          </motion.div>
+      <div className="max-w-lg lg:max-w-5xl mx-auto px-4 lg:px-8 pb-8 flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
+        {animated("header")}
+        {columns.map((keys) => (
+          <div key={keys[0]} className="contents lg:flex lg:flex-col lg:gap-6">
+            {keys.map(animated)}
+          </div>
         ))}
       </div>
       <PasskeyPrompt />
