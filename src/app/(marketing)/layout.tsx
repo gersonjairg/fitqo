@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { SessionCta } from "@/components/landing/SessionCta";
-import { StandaloneRedirect } from "@/components/landing/StandaloneRedirect";
 import { Wordmark } from "@/components/shared/Wordmark";
 
 const navLinks = [
-  { href: "#funciones", label: "Funciones" },
-  { href: "#como-funciona", label: "Cómo funciona" },
-  { href: "#instalar", label: "Instalar" },
-  { href: "#preguntas", label: "Preguntas" },
+  { href: "/#funciones", label: "Funciones" },
+  { href: "/#como-funciona", label: "Cómo funciona" },
+  { href: "/#instalar", label: "Instalar" },
+  { href: "/#preguntas", label: "Preguntas" },
 ];
 
 const GITHUB_USER = "gersonjairg";
@@ -53,7 +52,6 @@ function DeveloperCard() {
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative flex min-h-dvh flex-col bg-zinc-950 text-zinc-50">
-      <StandaloneRedirect />
 
       <header className="sticky top-0 z-50 border-b border-zinc-800/60 bg-zinc-950/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
@@ -63,13 +61,13 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
 
           <nav aria-label="Secciones" className="hidden items-center gap-8 md:flex">
             {navLinks.map((link) => (
-              <a
+              <Link
                 key={link.href}
                 href={link.href}
                 className="text-sm font-medium text-zinc-400 transition-colors hover:text-zinc-50"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
@@ -102,12 +100,12 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                 <ul className="flex flex-col gap-2.5 text-sm">
                   {navLinks.map((link) => (
                     <li key={link.href}>
-                      <a
+                      <Link
                         href={link.href}
                         className="text-zinc-300 transition-colors hover:text-emerald-400"
                       >
                         {link.label}
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -140,7 +138,12 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
 
           {/* Bottom bar */}
           <div className="flex flex-col gap-3 border-t border-zinc-800/60 py-6 text-xs text-zinc-500 md:flex-row md:items-center md:justify-between">
-            <p>© 2026 Fitqo. Todos los derechos reservados.</p>
+            <p>
+              © 2026 Fitqo. Todos los derechos reservados. ·{" "}
+              <Link href="/privacidad" className="text-zinc-400 underline-offset-4 hover:text-emerald-400 hover:underline">
+                Privacidad
+              </Link>
+            </p>
             <p className="max-w-md leading-relaxed md:text-right">
               Fitqo ofrece estimaciones con fines informativos y no sustituye el consejo de un
               médico o nutricionista.

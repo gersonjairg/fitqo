@@ -1,7 +1,7 @@
 import type { Schema } from "../../../amplify/data/resource";
 import type { PreparedPhoto } from "@/lib/meals/image";
 import type { ProductInfo } from "@/lib/meals/products";
-import { AnalysisRateLimitedError } from "./meals";
+import { throwAiError } from "./meals";
 import { getDataClient, listAll } from "./profile";
 
 export type Product = Schema["Product"]["type"];
@@ -15,7 +15,7 @@ export async function readNutritionLabel(photo: PreparedPhoto): Promise<LabelRea
     imageBase64: photo.base64,
     mimeType: photo.mimeType,
   });
-  if (errors?.some((e) => e.message.includes("AI_RATE_LIMITED"))) throw new AnalysisRateLimitedError();
+  throwAiError(errors);
   if (errors?.length || !data) throw new Error(errors?.[0]?.message ?? "Label reading failed");
   if (!data.isLabel) return null;
   return {

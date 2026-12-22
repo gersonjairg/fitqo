@@ -13,6 +13,8 @@ import {
   parseLabel,
 } from "./helpers.js";
 import { ProviderRateLimitError, type VisionRequest, getVisionProvider } from "./providers/index.js";
+import { DAILY_LIMIT_ERROR, consumeAiQuota, refundAiQuota } from "./usage.js";
+import { aiUsageStore } from "./usage-store.js";
 
 // Leave a margin under AppSync's 30 s request limit.
 const PROVIDER_TIMEOUT_MS = 25_000;
@@ -48,6 +50,13 @@ function buildRequest(field: string, args: Args): Omit<VisionRequest, "timeoutMs
 // AppSync Lambda resolver puts it under info. Accept both.
 type Event = Partial<AppSyncResolverEvent<Args>> & { arguments: Args; fieldName?: string };
 
+/** The signed-in user's id (Cognito sub); the queries require a user pool login. */
+function userIdOf(event: Event): string {
+  const identity = event.identity as { sub?: string } | null | undefined;
+  if (!identity?.sub) throw new Error("Unauthorized");
+  return identity.sub;
+}
+
 /**
  * Serves three queries with the same AI provider:
  * - analyzeMeal: a meal photo (base64, already resized by the client)
@@ -58,6 +67,13 @@ type Event = Partial<AppSyncResolverEvent<Args>> & { arguments: Args; fieldName?
 export const handler = async (event: Event): Promise<MealAnalysis | NutritionLabel> => {
   const field = event.fieldName ?? event.info?.fieldName ?? "analyzeMeal";
   const request = buildRequest(field, event.arguments);
+  const userId = userIdOf(event);
+
+  // Count the request before paying for it; a full day answers with a stable code.
+  if (!(await consumeAiQuota(aiUsageStore, userId))) {
+    console.log(`${field}: daily limit reached`);
+    throw new Error(DAILY_LIMIT_ERROR);
+  }
 
   const provider = getVisionProvider(process.env);
   let text: string;
@@ -66,6 +82,8 @@ export const handler = async (event: Event): Promise<MealAnalysis | NutritionLab
   } catch (error) {
     // Log the cause (never the image, the text or the key); the client only gets a stable code.
     console.error(`[${provider.name}] ${field}:`, error instanceof Error ? error.message : error);
+    // The AI failed, not the user: give the request back.
+    await refundAiQuota(aiUsageStore, userId).catch(() => undefined);
     if (error instanceof ProviderRateLimitError) throw new Error(RATE_LIMITED_ERROR);
     throw new Error("Meal analysis failed");
   }

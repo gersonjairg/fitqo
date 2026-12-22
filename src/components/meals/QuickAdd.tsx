@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { DetectedFood } from "@/lib/types";
 import { sumFoods } from "@/lib/meals/foods";
-import { AnalysisRateLimitedError, estimateFoods, getFrequentFoods } from "@/lib/data/meals";
+import { aiErrorMessage, estimateFoods, getFrequentFoods } from "@/lib/data/meals";
 import { type Product, listProducts, readNutritionLabel, saveProduct } from "@/lib/data/products";
 import { preparePhoto } from "@/lib/meals/image";
 import { type ProductInfo, matchProducts, parseAmount } from "@/lib/meals/products";
@@ -97,10 +97,7 @@ export function QuickAdd({
     } catch (error) {
       setEstimate({
         status: "failed",
-        message:
-          error instanceof AnalysisRateLimitedError
-            ? "La IA está saturada en este momento. Intenta en unos segundos o ingrésalo manualmente."
-            : "No pudimos calcularlo. Revisa tu conexión e intenta de nuevo.",
+        message: aiErrorMessage(error),
       });
     }
   }
@@ -125,10 +122,7 @@ export function QuickAdd({
     } catch (error) {
       setLabel({
         status: "failed",
-        message:
-          error instanceof AnalysisRateLimitedError
-            ? "La IA está saturada en este momento. Intenta en unos segundos."
-            : "No pudimos leer la foto. Revisa tu conexión e intenta de nuevo.",
+        message: aiErrorMessage(error),
       });
     }
   }
