@@ -53,23 +53,25 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 - Before connecting `main`: promote `develop` → `main` first (main lacks the Lambda memory clamp, `amplify.yml` and the jest-dom fix, so its build would fail).
 - Each environment has its own Cognito user pool: sandbox users don't exist in staging.
 
-## Current State (as of 2026-12-22)
+## Current State (as of 2026-12-22, end of day)
 
 ### What's done
 - Phase 0: Planning & specs (100%) — all docs in `docs/`
 - Phase 1: Project setup (78%) — Next.js, Tailwind, shadcn, PWA, Amplify config, sandbox + staging (`develop`) deployed via Amplify Hosting
 - Phase 2: Onboarding & auth (100%) — landing; passwordless email code, Google, Facebook and passkeys (Face ID/fingerprint), one Cognito user per email; Duolingo-style onboarding (name asked here, not at sign-up); TDEE calc; profile in DynamoDB; profile screen + edit + sign out
-- Phase 3: Dashboard + meals (75%) — dashboard on real profile/meal data, tab bar, photo capture, real AI result screen with corrections
-- Marketing landing (`src/app/(marketing)/`, static, mobile + desktop) and the app on desktop (sidebar, multi-column screens)
+- Phase 3: Dashboard + meals (75%) — dashboard on real data; log meals by photo (AI), text (AI), nutrition label photo (AI, amounts in units), saved products, frequent foods, repeat a meal or by hand; view/correct/delete saved meals (`/meals/[id]`); "Mis productos"; 25 AI requests/user/day
+- Marketing landing (`src/app/(marketing)/`, static, mobile + desktop), `/privacidad`, PWA icons, and the app on desktop (sidebar, multi-column screens)
+- PRs #11-#15 merged into `develop` (2026-12-22); staging deployed
 
 ### What's in progress
-- `feature/ai-meal-analysis` (PR #11, draft): analyze-meal Lambda (Gemini via a provider interface), save meal + photo, manual entry, view/correct/delete a saved meal (`/meals/[id]`), desktop stage 2 (sidebar, two-column screens, photo drop zone). AI analysis + save verified in the sandbox. Pending tests: manual entry, correcting and deleting a saved meal. **Before merging**: add `GEMINI_API_KEY` for `develop` in the Amplify console.
+- Nothing open. Pending manual checks on staging: label photo → save product → edit/delete in Mis productos; manual entry and "Registrar de nuevo hoy" end to end.
 
 ### What's next (priority order)
 1. **Verify auth on staging** after merging (email code, Google, Facebook, Face ID on iPhone) and re-test the account linking there
 2. **Promote `develop` → `main`**, connect `main` as production in Amplify, then add the GitHub Actions build check (1.9). Later: custom domains for production and staging (9.8, approach TBD)
-3. **Finish Phase 3** — verify AI analysis with real photos, save + manual entry end to end; per-user daily photo cap
-4. **Phase 4-8** — workouts, streaks, body tracking, diet, social
+3. **Phase 4: workouts** (the landing already advertises them; Gym tab is empty). Phase 3 leftovers: 3.12 test, 3.14 barcode (optional)
+4. **Before launch**: contact email in `/privacidad`, Gemini billing + budget alert, SES for Cognito emails, publish the Facebook app (privacy URL is ready)
+5. **Phase 5-8** — streaks, body tracking, diet, social
 - Data note: list queries scan + filter per page; `listAll` follows `nextToken`. Add a `date` secondary index to Meal/Workout before data grows.
 
 ### Known issues & environment notes
@@ -84,7 +86,7 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 - **AI daily cap**: 25 AI requests per user/day (`amplify/functions/analyze-meal/usage.ts`), stored in the `AiUsage` model. The Lambda reaches the data API with its own IAM role (schema-level `allow.resource`, `resourceGroupName: "data"` to avoid a circular stack dependency). `@aws-sdk/*` is NOT external in Amplify's bundling: don't import SDK clients that aren't installed.
 - **Privacy**: `/privacidad` describes data and the Gemini free-tier caveat; update it (and its date) when data handling changes. Contact is still the GitHub profile: replace with an email before launch.
 - **Costs**: no SMS/phone sign-in (it is paid). Cognito Essentials and social sign-in are free up to 10,000 MAU; the default Cognito email sender is free but capped at 50 emails/day (use SES before launch).
-- **Lint**: run `npx eslint src` (plain `npm run lint` also scans generated `.amplify/` output). 1 pre-existing error (`react-hooks/set-state-in-effect` in `meals/meals.tsx`).
+- **Lint**: run `npx eslint src amplify/functions` (plain `npm run lint` also scans generated `.amplify/` output). Clean (0 issues).
 - **TDEE formula**: Mifflin-St Jeor × activity multiplier + job adjustment. Reviewed 2026-12-22 against NASEM 2023 (doubly-labeled-water) equations, which give similar or higher values, so the math was kept; real accuracy comes from the weekly adaptive adjustment (Phase 7).
 - **Instant-navigation dev warning**: client pages behind the client-side `AuthGuard` can't be validated by Next.js, so each `(main)` route is a server `page.tsx` wrapper with `export const instant = false` rendering the client component (e.g. `dashboard.tsx`). Follow this pattern for new `(main)` pages.
 - `AGENTS.md` is (re)generated by `next dev`.
@@ -108,7 +110,7 @@ All specs are in `docs/`:
 - `01-vision.md` — Product vision, target audience, success metrics
 - `02-features-mvp.md` — 7 features with priority order
 - `03-architecture.md` — Stack, architecture diagram, project structure
-- `04-data-models.md` — 7 Amplify Gen 2 data models
+- `04-data-models.md` — data models (spec; source of truth is `amplify/data/resource.ts`)
 - `05-user-flows.md` — 7 user flows with wireframes
 - `06-task-tracker.md` — All tasks organized in 10 phases (49% complete)
 
