@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describePrompt, parseAnalysis, sanitizeFood } from "./helpers.js";
+import { describePrompt, parseAnalysis, parseLabel, sanitizeFood } from "./helpers.js";
 
 describe("sanitizeFood", () => {
   it("normalises a valid food", () => {
@@ -75,5 +75,58 @@ describe("describePrompt", () => {
     const prompt = describePrompt("2 tazas de arroz");
     expect(prompt).toContain("<description>\n2 tazas de arroz\n</description>");
     expect(prompt).toContain('{"isFood": boolean, "foods": [');
+  });
+});
+
+describe("parseLabel", () => {
+  const festival = {
+    isLabel: true,
+    name: "Galletas Festival chocolate",
+    servingGrams: 50,
+    unitName: "Galletas ",
+    unitsPerServing: 6,
+    calories: 235,
+    protein: 2.6,
+    carbs: 39,
+    fat: 8,
+  };
+
+  it("reads a per-serving label with countable units", () => {
+    expect(parseLabel(JSON.stringify(festival))).toEqual({ ...festival, unitName: "galletas" });
+  });
+
+  it("drops units when the count is missing", () => {
+    const label = parseLabel(JSON.stringify({ ...festival, unitsPerServing: null }));
+    expect(label.unitName).toBeNull();
+    expect(label.unitsPerServing).toBeNull();
+  });
+
+  it("treats a missing serving size or calories as not a label", () => {
+    expect(parseLabel(JSON.stringify({ ...festival, servingGrams: 0 })).isLabel).toBe(false);
+    expect(parseLabel(JSON.stringify({ ...festival, calories: "x" })).isLabel).toBe(false);
+    expect(parseLabel('{"isLabel": false}').isLabel).toBe(false);
+  });
+
+  it("fixes a value copied from the per-100 g column", () => {
+    const per100g = { calories: 470, protein: 5.1, carbs: 79, fat: 16 };
+    const label = parseLabel(JSON.stringify({ ...festival, fat: 16, per100g }));
+    expect(label.fat).toBe(8);
+    expect(label.calories).toBe(235); // consistent values are kept as read
+    expect(label.carbs).toBe(39);
+  });
+
+  it("also fixes a nearby value from another row (saturated fat 7.2 vs total fat 8)", () => {
+    const per100g = { calories: 470, protein: 5.1, carbs: 79, fat: 16 };
+    expect(parseLabel(JSON.stringify({ ...festival, fat: 7.2, per100g })).fat).toBe(8);
+  });
+
+  it("keeps values that differ only by the label's rounding", () => {
+    const per100g = { calories: 226, protein: 5.1, carbs: 79, fat: 16 };
+    const label = parseLabel(JSON.stringify({ ...festival, calories: 115, protein: 2.6, carbs: 39.5, fat: 8, per100g }));
+    expect(label).toMatchObject({ calories: 115, protein: 2.6, carbs: 39.5, fat: 8 });
+  });
+
+  it("throws on non-JSON", () => {
+    expect(() => parseLabel("sorry")).toThrow("invalid JSON");
   });
 });

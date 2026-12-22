@@ -153,3 +153,114 @@ export function parseAnalysis(text: string): MealAnalysis {
   const isFood = obj.isFood !== false && foods.length > 0;
   return { isFood, foods: isFood ? foods : [] };
 }
+
+// ---------------------------------------------------------------------------
+// Nutrition label (packaged products)
+// ---------------------------------------------------------------------------
+
+/** One serving as printed on a packaged product's nutrition label. */
+export interface NutritionLabel {
+  isLabel: boolean;
+  /** Product name in Spanish, from the package when visible. */
+  name: string;
+  /** Grams (or ml) in one serving; 100 when the label only gives per-100 g values. */
+  servingGrams: number;
+  /** Countable unit of a serving ("galleta", "rebanada"), when the label names one. */
+  unitName: string | null;
+  /** How many of those units make one serving (6 galletas). */
+  unitsPerServing: number | null;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+}
+
+const NOT_A_LABEL: NutritionLabel = {
+  isLabel: false,
+  name: "",
+  servingGrams: 0,
+  unitName: null,
+  unitsPerServing: null,
+  calories: 0,
+  protein: 0,
+  carbs: 0,
+  fat: 0,
+};
+
+export const LABEL_PROMPT = `You read nutrition facts labels for a fitness app used in Latin America.
+The photo should show a packaged product's nutrition label ("Información nutricional"); it may be
+tilted, wrinkled or partly reflective. Read the values PER SERVING ("por porción").
+
+Respond ONLY with JSON in exactly this shape:
+{"isLabel": boolean, "name": string, "servingGrams": number, "unitName": string | null,
+ "unitsPerServing": number | null, "calories": number, "protein": number, "carbs": number, "fat": number,
+ "per100g": {"calories": number, "protein": number, "carbs": number, "fat": number} | null}
+
+Rules:
+- "servingGrams": grams (or ml) in one serving, from "Tamaño de porción" (e.g. "6 galletas (50 g)" → 50).
+- "unitName" / "unitsPerServing": the countable unit in the serving size, singular, in Spanish
+  (e.g. "6 galletas (50 g)" → "galleta", 6; "1 rebanada (25 g)" → "rebanada", 1). null when the
+  serving is only given in grams, millilitres or cups.
+- "calories" in kcal (not kJ), "protein", "carbs" (carbohidratos totales) and "fat" (grasa total)
+  in grams, all for ONE serving.
+- Labels often print a "por 100 g" block and a "por porción" block, sometimes as running text where
+  a value wraps onto the next line. Keep the two apart: "per100g" holds the per-100 g values (null
+  if not printed); the top-level numbers are per serving.
+- If the label only gives values per 100 g / 100 ml, set "servingGrams" to 100, units to null, and
+  use those values.
+- "name": the product name and flavour in Spanish if visible on the package (e.g. "Galletas Festival
+  chocolate"); otherwise a short generic name.
+- Copy the printed numbers; do not estimate. If the photo is not a readable nutrition label,
+  return {"isLabel": false} and nothing else.`;
+
+/** Parse the model's answer for a label; throws on non-JSON like parseAnalysis. */
+export function parseLabel(text: string): NutritionLabel {
+  const cleaned = text
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "");
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(cleaned);
+  } catch {
+    throw new Error("Model returned invalid JSON");
+  }
+  if (!parsed || typeof parsed !== "object") return NOT_A_LABEL;
+  const r = parsed as Record<string, unknown>;
+  if (r.isLabel === false) return NOT_A_LABEL;
+
+  const servingGrams = toNumber(r.servingGrams);
+  const calories = toNumber(r.calories);
+  // A label without serving size or calories is not usable.
+  if (!servingGrams || calories === null) return NOT_A_LABEL;
+
+  const unitsPerServing = toNumber(r.unitsPerServing);
+  const unitName = typeof r.unitName === "string" ? r.unitName.trim().toLowerCase().slice(0, 30) : "";
+  const hasUnits = Boolean(unitName) && unitsPerServing !== null && unitsPerServing > 0;
+  const name = typeof r.name === "string" ? r.name.trim().slice(0, MAX_NAME_LENGTH) : "";
+
+  // Cross-check each per-serving value against per-100 g × serving / 100: a
+  // value copied from the wrong column (a common misread) is replaced.
+  const per100 = r.per100g && typeof r.per100g === "object" ? (r.per100g as Record<string, unknown>) : null;
+  const checked = (key: "calories" | "protein" | "carbs" | "fat", read: number): number => {
+    const base = per100 ? toNumber(per100[key]) : null;
+    if (base === null || servingGrams === 100) return read;
+    const expected = (base * servingGrams) / 100;
+    // Printed per-serving values are rounded (2.55 → 2.6, 113 → 115), so allow a
+    // small margin; anything further off was read from another row or column.
+    const tolerance = Math.max(0.6, expected * 0.08);
+    return Math.abs(read - expected) > tolerance ? expected : read;
+  };
+
+  return {
+    isLabel: true,
+    name: name || "Producto empacado",
+    servingGrams: round1(servingGrams),
+    unitName: hasUnits ? unitName : null,
+    unitsPerServing: hasUnits ? round1(unitsPerServing) : null,
+    calories: Math.round(checked("calories", calories)),
+    protein: round1(checked("protein", toNumber(r.protein) ?? 0)),
+    carbs: round1(checked("carbs", toNumber(r.carbs) ?? 0)),
+    fat: round1(checked("fat", toNumber(r.fat) ?? 0)),
+  };
+}

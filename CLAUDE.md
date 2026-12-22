@@ -59,7 +59,7 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 - Phase 0: Planning & specs (100%) — all docs in `docs/`
 - Phase 1: Project setup (78%) — Next.js, Tailwind, shadcn, PWA, Amplify config, sandbox + staging (`develop`) deployed via Amplify Hosting
 - Phase 2: Onboarding & auth (100%) — landing; passwordless email code, Google, Facebook and passkeys (Face ID/fingerprint), one Cognito user per email; Duolingo-style onboarding (name asked here, not at sign-up); TDEE calc; profile in DynamoDB; profile screen + edit + sign out
-- Phase 3: Dashboard + meals (64%) — dashboard on real profile/meal data, tab bar, photo capture, real AI result screen with corrections
+- Phase 3: Dashboard + meals (71%) — dashboard on real profile/meal data, tab bar, photo capture, real AI result screen with corrections
 - Marketing landing (`src/app/(marketing)/`, static, mobile + desktop) and the app on desktop (sidebar, multi-column screens)
 
 ### What's in progress
@@ -80,7 +80,7 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 - **Auth (sandbox)**: all users were deleted 2026-12-22 (the old `fitqo.e2e.test@example.com` password user is gone; `.env.test.local` is obsolete). Login is passwordless, so e2e tests need a real inbox; `@example.com` addresses never receive the code.
 - **Auth config**: `amplify/auth/resource.ts` (email OTP, `webAuthn`, Google/Facebook with `secret()`), `amplify/auth/environments.ts` (per-branch Cognito domain prefix + app URLs; add `main`'s URL when it is connected), pre sign-up trigger in `amplify/auth/pre-sign-up/`. OAuth secrets: `GOOGLE_CLIENT_ID/SECRET`, `FACEBOOK_CLIENT_ID/SECRET` (sandbox: `npx ampx sandbox secret set`; branches: Amplify console → Hosting → Secrets). OAuth apps' redirect URI: `https://<prefix>.auth.us-east-1.amazoncognito.com/oauth2/idpresponse`.
 - **`ampx` needs Node 22**: under Node 25 it crashes (`localStorage.getItem is not a function`). Run `npm test` under Node 22 too: under Node 25 the passkey tests fail (its global `localStorage` shadows jsdom's).
-- **AI meal analysis**: `amplify/functions/analyze-meal/` serves two queries, `analyzeMeal` (photo) and `estimateFoods` (text), picked by the event's `fieldName` (top level in Amplify's resolver, not `info.fieldName`) (handler + `providers/`; switch provider via `AI_PROVIDER`/`AI_MODEL` in `resource.ts`, `AI_MODEL` is a comma-separated fallback chain). Secret `GEMINI_API_KEY` (sandbox: `npx ampx sandbox secret set GEMINI_API_KEY`; branches: Amplify console → Secrets). Free tier by choice: often overloaded (503/timeouts) and photos may be used by Google for training; enable billing with a budget alert before real users. The photo goes base64 in the query (client resizes to ~200 KB), so the Lambda needs no S3 access. When analysis fails, read the Lambda logs first (`aws logs tail /aws/lambda/<analyzemeal function>`).
+- **AI meal analysis**: `amplify/functions/analyze-meal/` serves three queries, `analyzeMeal` (photo), `estimateFoods` (text) and `readNutritionLabel` (label photo → one serving), picked by the event's `fieldName` (top level in Amplify's resolver, not `info.fieldName`) (handler + `providers/`; switch provider via `AI_PROVIDER`/`AI_MODEL` in `resource.ts`, `AI_MODEL` is a comma-separated fallback chain). Secret `GEMINI_API_KEY` (sandbox: `npx ampx sandbox secret set GEMINI_API_KEY`; branches: Amplify console → Secrets). Free tier by choice: often overloaded (503/timeouts) and photos may be used by Google for training; enable billing with a budget alert before real users. The photo goes base64 in the query (client resizes to ~200 KB), so the Lambda needs no S3 access. When analysis fails, read the Lambda logs first (`aws logs tail /aws/lambda/<analyzemeal function>`).
 - **Costs**: no SMS/phone sign-in (it is paid). Cognito Essentials and social sign-in are free up to 10,000 MAU; the default Cognito email sender is free but capped at 50 emails/day (use SES before launch).
 - **Lint**: run `npx eslint src` (plain `npm run lint` also scans generated `.amplify/` output). 1 pre-existing error (`react-hooks/set-state-in-effect` in `meals/meals.tsx`).
 - **TDEE formula**: Mifflin-St Jeor × activity multiplier + job adjustment. Reviewed 2026-12-22 against NASEM 2023 (doubly-labeled-water) equations, which give similar or higher values, so the math was kept; real accuracy comes from the weekly adaptive adjustment (Phase 7).
@@ -90,7 +90,7 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 ### Key files
 - `amplify/backend.ts` — Amplify backend definition
 - `amplify/auth/resource.ts` — Cognito auth config
-- `amplify/data/resource.ts` — DynamoDB schema (7 models)
+- `amplify/data/resource.ts` — DynamoDB schema (8 models, incl. `Product`: user's packaged products from labels)
 - `amplify/storage/resource.ts` — S3 buckets config
 - `src/lib/amplify-config.ts` — Frontend Amplify initialization
 - `src/components/shared/AuthGuard.tsx` — Client route guard for `(main)` and onboarding
@@ -108,7 +108,7 @@ All specs are in `docs/`:
 - `03-architecture.md` — Stack, architecture diagram, project structure
 - `04-data-models.md` — 7 Amplify Gen 2 data models
 - `05-user-flows.md` — 7 user flows with wireframes
-- `06-task-tracker.md` — All tasks organized in 10 phases (46% complete)
+- `06-task-tracker.md` — All tasks organized in 10 phases (48% complete)
 
 ## Development Guidelines
 

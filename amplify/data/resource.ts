@@ -51,6 +51,26 @@ const schema = a.schema({
     })
     .authorization((allow) => [allow.owner()]),
 
+  /**
+   * A packaged product the user logged from its nutrition label (or typed in),
+   * remembered so the next time is one tap with exact values. Values are for
+   * ONE serving as printed on the label.
+   */
+  Product: a
+    .model({
+      name: a.string().required(),
+      servingGrams: a.float().required(),
+      /** Countable unit of a serving ("galleta") and how many per serving (6). */
+      unitName: a.string(),
+      unitsPerServing: a.float(),
+      calories: a.float().required(),
+      protein: a.float().required(),
+      carbs: a.float().required(),
+      fat: a.float().required(),
+      lastUsedAt: a.datetime(),
+    })
+    .authorization((allow) => [allow.owner()]),
+
   Workout: a
     .model({
       date: a.date().required(),
@@ -163,6 +183,19 @@ const schema = a.schema({
     foods: a.ref("FoodEstimate").required().array().required(),
   }),
 
+  /** One serving as printed on a packaged product's label. */
+  NutritionLabel: a.customType({
+    isLabel: a.boolean().required(),
+    name: a.string().required(),
+    servingGrams: a.float().required(),
+    unitName: a.string(),
+    unitsPerServing: a.float(),
+    calories: a.float().required(),
+    protein: a.float().required(),
+    carbs: a.float().required(),
+    fat: a.float().required(),
+  }),
+
   /** Meal photo (base64, resized by the client) → detected foods + macros. */
   analyzeMeal: a
     .query()
@@ -171,6 +204,17 @@ const schema = a.schema({
       mimeType: a.string().required(),
     })
     .returns(a.ref("MealAnalysis"))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(analyzeMeal)),
+
+  // Same Lambda: read a packaged product's nutrition label from a photo.
+  readNutritionLabel: a
+    .query()
+    .arguments({
+      imageBase64: a.string().required(),
+      mimeType: a.string().required(),
+    })
+    .returns(a.ref("NutritionLabel"))
     .authorization((allow) => [allow.authenticated()])
     .handler(a.handler.function(analyzeMeal)),
 
