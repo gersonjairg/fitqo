@@ -39,7 +39,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 
 | # | Task | Status | Notes |
 |---|------|--------|-------|
-| 2.1 | Welcome / landing screen | ✅ | Animated landing with feature cards |
+| 2.1 | Welcome / landing screen | ✅ | Replaced by the marketing landing (9.9) |
 | 2.2 | Email login | ✅ | Passwordless: single "Entra o crea tu cuenta" screen, 6-digit email code (Cognito EMAIL_OTP, Essentials tier, default Cognito sender: 50 emails/day). Replaced email + password 2026-12-22 |
 | 2.3 | Google login | ✅ | Cognito hosted domain `fitqo-sandbox` / `fitqo-dev` / `fitqo` (prefix override in `amplify/backend.ts`), returns to `/auth/callback`. Secrets via `ampx sandbox secret` / Amplify console |
 | 2.4 | Onboarding form | ✅ | Duolingo-style, one question per screen (name → sex → age → height → weight → exercise → job → goal → level), auto-advance on choices, numeric steppers |
@@ -145,6 +145,9 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | 9.6 | Performance audit (Lighthouse) | ⬜ | |
 | 9.7 | Final deploy | ⬜ | |
 | 9.8 | Custom domains (production + staging) | ⬜ | Replace `*.amplifyapp.com` URLs; approach TBD (Amplify custom domain + DNS/SSL) |
+| 9.9 | Marketing landing page (mobile + desktop) | ✅ | `src/app/(marketing)/`: hero, AI, features, how it works, outcomes, install (QR on desktop), FAQ. Static, same domain as the app |
+| 9.10 | App on desktop, stage 1 | ✅ | `(main)` content and tab bar centered in a `max-w-lg` column |
+| 9.11 | App on desktop, stage 2 | ⬜ | Sidebar instead of tab bar at `lg:`, multi-column dashboard |
 
 ---
 
@@ -161,5 +164,5 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | Phase 6: Body Tracking | 6 | 0 | 0% |
 | Phase 7: Diet Adjustment | 5 | 0 | 0% |
 | Phase 8: Social | 3 | 0 | 0% |
-| Phase 9: Polish | 8 | 0 | 0% |
-| **Total** | **72** | **31** | **43%** |
+| Phase 9: Polish | 11 | 2 | 18% |
+| **Total** | **75** | **33** | **44%** |

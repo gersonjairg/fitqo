@@ -20,7 +20,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: "Fitqo",
-  description: "AI-powered fitness & nutrition tracker",
+  description: "Macros con IA, entrenos, rachas y progreso corporal",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,

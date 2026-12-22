@@ -60,6 +60,7 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 - Phase 1: Project setup (78%) — Next.js, Tailwind, shadcn, PWA, Amplify config, sandbox + staging (`develop`) deployed via Amplify Hosting
 - Phase 2: Onboarding & auth (100%) — landing; passwordless email code, Google, Facebook and passkeys (Face ID/fingerprint), one Cognito user per email; Duolingo-style onboarding (name asked here, not at sign-up); TDEE calc; profile in DynamoDB; profile screen + edit + sign out
 - Phase 3: Dashboard + meals UI (67%) — dashboard on real profile/meal data, tab bar, meal capture, AI result page (still mock)
+- Marketing landing (`src/app/(marketing)/`, static, mobile + desktop) and the app as a centered column on desktop (stage 1)
 
 ### What's in progress
 - `feature/passwordless-onboarding` PR → `develop` (passwordless + social + passkeys + new onboarding). Deployed and tested in the sandbox only. **Before merging**: add the 4 OAuth secrets for `develop` in the Amplify console, or the staging build fails. `main` is 13+ commits behind.
@@ -73,7 +74,7 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 
 ### Known issues & environment notes
 - **Local DNS is flaky**: the router (192.168.40.1) intermittently fails to resolve regional AWS endpoints (ENOTFOUND on cloudformation/ssm/lambda/appsync…). `scripts/dns-fallback.cjs` retries failed lookups via 1.1.1.1/8.8.8.8 for Node processes only. The `aws` CLI (Python) and `curl` are not covered (it also hits `*.amplifyapp.com`) — retry, or use Node with `NODE_OPTIONS='--require ./scripts/dns-fallback.cjs'`.
-- **CI dependency gotcha**: Amplify runs a clean `npm ci`, which rejects peer conflicts that a local `node_modules` hides. Before merging dependency changes run `rm -rf node_modules && npm ci`. Don't regenerate `package-lock.json` from scratch: an npm bug with bundled deps (`aws-cdk-lib`, Amplify constructs) makes `npm ci` reject it; update it incrementally instead.
+- **CI dependency gotcha**: Amplify runs a clean `npm ci`, which rejects peer conflicts that a local `node_modules` hides. Before merging dependency changes run `rm -rf node_modules && npm ci`. Don't regenerate `package-lock.json` from scratch: an npm bug with bundled deps (`aws-cdk-lib`, Amplify constructs) makes `npm ci` reject it; update it incrementally instead. Even `npm install <pkg>` can drop nested entries or downgrade bundled `semver` inside `@aws-amplify/data-construct` / `graphql-api-construct`: diff the lockfile and restore those entries from the previous version.
 - **Cost guard**: AWS Budget `fitqo-monthly-5usd` ($5/month, alerts at 80% actual and 100% forecasted, emailed to the owner).
 - **Lambda memory cap**: this AWS account allows max 512 MB per Lambda. `amplify/backend.ts` clamps generated Lambdas via a CDK aspect; keep any new function at <= 512 MB.
 - **Auth (sandbox)**: all users were deleted 2026-12-22 (the old `fitqo.e2e.test@example.com` password user is gone; `.env.test.local` is obsolete). Login is passwordless, so e2e tests need a real inbox; `@example.com` addresses never receive the code.
@@ -106,7 +107,7 @@ All specs are in `docs/`:
 - `03-architecture.md` — Stack, architecture diagram, project structure
 - `04-data-models.md` — 7 Amplify Gen 2 data models
 - `05-user-flows.md` — 7 user flows with wireframes
-- `06-task-tracker.md` — All tasks organized in 10 phases (43% complete)
+- `06-task-tracker.md` — All tasks organized in 10 phases (44% complete)
 
 ## Development Guidelines
 
