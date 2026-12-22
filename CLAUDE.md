@@ -113,6 +113,7 @@ All specs are in `docs/`:
 
 - All documentation and code in **English**
 - **UI text in Spanish** — the app targets Spanish-speaking users. All user-facing text (labels, buttons, messages) must be in Spanish. Code, comments, variable names, and docs remain in English.
+- **URLs**: public, shareable URLs (landing anchors like `#como-funciona`, future pages like `/precios`, `/privacidad`) in Spanish, lowercase, hyphenated, without accents or ñ. Internal app routes (`/dashboard`, `/meals`…) stay in English. If English is added later, use a locale prefix (`/en/`) with `hreflang`.
 - Mobile-first design — this is a PWA that should feel like a native iOS app
 - iOS-style: rounded-3xl cards, rounded-2xl inputs/buttons, subtle shadows, Montserrat font
 - Performance is critical: optimistic updates, skeleton loaders, 60fps animations

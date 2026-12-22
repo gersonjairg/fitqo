@@ -205,7 +205,7 @@ export default function LandingPage() {
           <div className="flex flex-col items-center gap-6 text-center animate-in fade-in slide-in-from-bottom-4 duration-700 lg:items-start lg:text-left">
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-emerald-400">
               <Sparkles className="h-3.5 w-3.5" />
-              Nutrición con IA
+              Fitness impulsado por IA
             </span>
 
             <h1 className="text-4xl font-black leading-[1.05] tracking-tight text-balance sm:text-5xl lg:text-6xl">

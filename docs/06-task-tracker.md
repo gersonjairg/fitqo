@@ -145,7 +145,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | 9.6 | Performance audit (Lighthouse) | ⬜ | |
 | 9.7 | Final deploy | ⬜ | |
 | 9.8 | Custom domains (production + staging) | ⬜ | Replace `*.amplifyapp.com` URLs; approach TBD (Amplify custom domain + DNS/SSL) |
-| 9.9 | Marketing landing page (mobile + desktop) | ✅ | `src/app/(marketing)/`: hero, AI, features, how it works, outcomes, install (QR on desktop), FAQ. Static, same domain as the app |
+| 9.9 | Marketing landing page (mobile + desktop) | ✅ | `src/app/(marketing)/`: hero, AI, features, how it works, outcomes, install (QR on desktop), FAQ, developer credit in the footer (live GitHub avatar). Static, same domain as the app |
 | 9.10 | App on desktop, stage 1 | ✅ | `(main)` content and tab bar centered in a `max-w-lg` column |
 | 9.11 | App on desktop, stage 2 | ⬜ | Sidebar instead of tab bar at `lg:`, multi-column dashboard |
 
