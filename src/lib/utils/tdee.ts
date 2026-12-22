@@ -57,6 +57,7 @@ export function calculateTDEE(input: TDEEInput): TDEEResult {
   return {
     bmr: Math.round(bmr),
     tdee: Math.round(tdee),
+    maintenanceCalories: Math.round(tdeeAdjusted),
     targetCalories: Math.round(targetCalories),
     targetProtein: Math.round(targetProtein),
     targetCarbs: Math.round(targetCarbs),

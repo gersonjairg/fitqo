@@ -45,8 +45,8 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | 2.4 | Onboarding form (4 steps) | ✅ | 4 steps with animations |
 | 2.5 | TDEE + macros calculation logic | ✅ | Mifflin-St Jeor formula |
 | 2.6 | Results screen (your daily plan) | ✅ | Animated count-up macros display |
-| 2.7 | Save profile to DynamoDB | ⬜ | Sandbox ready — next up |
-| 2.8 | Post-login routing (onboarding vs dashboard by profile) | ⬜ | Login currently always goes to /dashboard |
+| 2.7 | Save profile to DynamoDB | ✅ | Saved on results "¡Empezar!" (`src/lib/data/profile.ts`, update-or-create). Name/email prefilled from Cognito |
+| 2.8 | Post-login routing (onboarding vs dashboard by profile) | ✅ | Login → /dashboard, which redirects to /onboarding when there is no profile |
 | 2.9 | Profile screen + sign out | ⬜ | "Perfil" tab links to /profile, which doesn't exist yet; no logout anywhere |
 
 ---
@@ -56,7 +56,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | # | Task | Status | Notes |
 |---|------|--------|-------|
 | 3.1 | Main layout with bottom tab bar | ✅ | iOS-style tab bar with 5 tabs |
-| 3.2 | Daily dashboard (day's macros) | ✅ | Circular progress, macro cards, mock data |
+| 3.2 | Daily dashboard (day's macros) | ✅ | Real profile targets + today's meals/workouts (empty until 3.6); streaks show 0 until Phase 5 |
 | 3.3 | Photo capture component (camera) | ✅ | Viewfinder UI ready, camera API pending |
 | 3.4 | Lambda: analyze-meal (Gemini API) | ⬜ | |
 | 3.5 | AI result screen + correction | ✅ | Mock result with food list + edit |
@@ -151,7 +151,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 |-------|------------|-----------|---|
 | Phase 0: Planning | 6 | 6 | 100% |
 | Phase 1: Setup | 9 | 7 | 78% |
-| Phase 2: Onboarding | 9 | 5 | 56% |
+| Phase 2: Onboarding | 9 | 7 | 78% |
 | Phase 3: Dashboard + AI | 9 | 6 | 67% |
 | Phase 4: Workouts | 6 | 0 | 0% |
 | Phase 5: Streaks | 8 | 0 | 0% |
@@ -159,4 +159,4 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | Phase 7: Diet Adjustment | 5 | 0 | 0% |
 | Phase 8: Social | 3 | 0 | 0% |
 | Phase 9: Polish | 8 | 0 | 0% |
-| **Total** | **69** | **24** | **35%** |
+| **Total** | **69** | **26** | **38%** |

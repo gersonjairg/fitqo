@@ -189,6 +189,8 @@ export interface TDEEInput {
 export interface TDEEResult {
   bmr: number;
   tdee: number;
+  /** TDEE + job adjustment, before the goal adjustment */
+  maintenanceCalories: number;
   targetCalories: number;
   targetProtein: number;
   targetCarbs: number;

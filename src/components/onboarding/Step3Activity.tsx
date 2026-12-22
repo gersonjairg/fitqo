@@ -46,7 +46,7 @@ const ACTIVITY_OPTIONS: {
   {
     value: "very_active",
     label: "Muy activo",
-    description: "Trabajo físico + entrenamiento diario",
+    description: "Entrenamiento intenso diario o doble sesión",
     emoji: "🔥",
   },
 ];
@@ -122,13 +122,16 @@ export default function Step3Activity({ data, onChange }: Step3Props) {
       <div>
         <h2 className="text-2xl font-bold text-white mb-1">Tu estilo de vida</h2>
         <p className="text-zinc-400 text-sm">
-          Ayúdanos a entender qué tan activo eres
+          Cuéntanos cuánto entrenas y en qué trabajas
         </p>
       </div>
 
       {/* Activity Level */}
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-zinc-300">Nivel de actividad</label>
+        <label className="text-sm font-medium text-zinc-300">¿Cuánto entrenas?</label>
+        <p className="text-xs text-zinc-500 -mt-1">
+          Solo ejercicio y deporte, sin contar tu trabajo
+        </p>
         <div className="flex flex-col gap-2">
           {ACTIVITY_OPTIONS.map((opt) => (
             <SelectCard
@@ -145,7 +148,7 @@ export default function Step3Activity({ data, onChange }: Step3Props) {
 
       {/* Job Type */}
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-zinc-300">Tipo de trabajo</label>
+        <label className="text-sm font-medium text-zinc-300">¿Cómo es tu trabajo?</label>
         <div className="flex flex-col gap-2">
           {JOB_OPTIONS.map((opt) => (
             <SelectCard

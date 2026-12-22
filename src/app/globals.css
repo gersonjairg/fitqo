@@ -123,12 +123,13 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-background text-foreground;
+    /* App is dark-only: keep body zinc-950 so no white band shows on iOS overscroll/pan */
+    @apply bg-zinc-950 text-zinc-50;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
   html {
-    @apply font-sans;
+    @apply font-sans bg-zinc-950;
     scroll-behavior: smooth;
   }
 

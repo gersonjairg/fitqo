@@ -1,8 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
+import { fetchUserAttributes } from "aws-amplify/auth";
+import "@/lib/amplify-config";
+import { saveMyProfile } from "@/lib/data/profile";
+import { RANGES, isInRange } from "@/lib/utils/number-input";
 import { calculateTDEE } from "@/lib/utils/tdee";
 import type { TDEEResult } from "@/lib/types";
 import Step1BasicInfo from "@/components/onboarding/Step1BasicInfo";
@@ -39,12 +43,16 @@ const INITIAL_DATA: FormData = {
   surplusLevel: "light",
 };
 
-function isStepComplete(step: number, data: FormData): boolean {
+function isStepComplete(step: number, data: FormData, nameRequired: boolean): boolean {
   switch (step) {
     case 1:
-      return data.name.trim().length > 0 && data.age !== "" && data.sex !== "";
+      return (
+        (!nameRequired || data.name.trim().length > 0) &&
+        isInRange(data.age, RANGES.age) &&
+        data.sex !== ""
+      );
     case 2:
-      return data.weight !== "" && data.height !== "";
+      return isInRange(data.weight, RANGES.weight) && isInRange(data.height, RANGES.height);
     case 3:
       return data.activityLevel !== "" && data.jobType !== "";
     case 4:
@@ -61,6 +69,63 @@ export default function OnboardingPage() {
   const [formData, setFormData] = useState<FormData>(INITIAL_DATA);
   const [result, setResult] = useState<TDEEResult | null>(null);
   const [showResults, setShowResults] = useState(false);
+  const [email, setEmail] = useState("");
+  const [attrsLoaded, setAttrsLoaded] = useState(false);
+  const [cognitoName, setCognitoName] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  // Prefill name/email from the Cognito account so we don't ask twice.
+  useEffect(() => {
+    let cancelled = false;
+    fetchUserAttributes()
+      .then((attrs) => {
+        if (cancelled) return;
+        const name = attrs.name?.trim() ?? "";
+        setEmail(attrs.email ?? "");
+        setCognitoName(name);
+        if (name) setFormData((prev) => ({ ...prev, name }));
+        setAttrsLoaded(true);
+      })
+      .catch(() => {
+        if (!cancelled) setAttrsLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Ask for the name only when the account has none (and attributes loaded).
+  const askName = attrsLoaded && cognitoName === "";
+
+  async function handleStart() {
+    if (!result || saving) return;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await saveMyProfile({
+        name: formData.name.trim() || email.split("@")[0] || "Usuario",
+        email,
+        age: formData.age as number,
+        sex: formData.sex as "male" | "female",
+        weight: formData.weight as number,
+        height: formData.height as number,
+        activityLevel: formData.activityLevel as Exclude<FormData["activityLevel"], "">,
+        jobType: formData.jobType as Exclude<FormData["jobType"], "">,
+        goal: formData.goal as Exclude<FormData["goal"], "">,
+        deficitLevel: formData.deficitLevel,
+        surplusLevel: formData.surplusLevel,
+        targetCalories: result.targetCalories,
+        targetProtein: result.targetProtein,
+        targetCarbs: result.targetCarbs,
+        targetFat: result.targetFat,
+      });
+      router.replace("/dashboard");
+    } catch {
+      setSaveError("No pudimos guardar tu perfil. Revisa tu conexión e inténtalo de nuevo.");
+      setSaving(false);
+    }
+  }
 
   function handleChange(updates: Partial<FormData>) {
     setFormData((prev) => ({ ...prev, ...updates }));
@@ -101,7 +166,7 @@ export default function OnboardingPage() {
     }
   }
 
-  const canProceed = isStepComplete(step, formData);
+  const canProceed = isStepComplete(step, formData, askName);
 
   const variants = {
     enter: (dir: number) => ({
@@ -116,10 +181,10 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-950 flex flex-col">
+    <div className="fixed inset-0 h-dvh bg-zinc-950 flex flex-col">
       {/* Progress bar */}
       {!showResults && (
-        <div className="px-6 pt-12 pb-6">
+        <div className="shrink-0 px-6 pt-[max(3rem,env(safe-area-inset-top))] pb-6">
           <div className="flex items-center gap-2 justify-center mb-2">
             {Array.from({ length: TOTAL_STEPS }).map((_, i) => {
               const done = i + 1 < step;
@@ -146,7 +211,7 @@ export default function OnboardingPage() {
 
       {/* Results header spacing */}
       {showResults && (
-        <div className="px-6 pt-12 pb-2">
+        <div className="shrink-0 px-6 pt-[max(3rem,env(safe-area-inset-top))] pb-2">
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -159,7 +224,7 @@ export default function OnboardingPage() {
       )}
 
       {/* Step content */}
-      <div className="flex-1 relative overflow-hidden px-6">
+      <div className="flex-1 min-h-0 relative overflow-hidden px-6">
         <AnimatePresence mode="wait" custom={direction}>
           <motion.div
             key={showResults ? "results" : step}
@@ -169,12 +234,14 @@ export default function OnboardingPage() {
             animate="center"
             exit="exit"
             transition={{ type: "tween", duration: 0.28, ease: "easeInOut" }}
-            className="absolute inset-0 px-6 py-2 overflow-y-auto"
+            className="absolute inset-0 px-6 py-2 overflow-y-auto overscroll-contain"
           >
             {showResults && result ? (
               <ResultsScreen
                 result={result}
-                onStart={() => router.push("/dashboard")}
+                onStart={handleStart}
+                saving={saving}
+                error={saveError}
               />
             ) : step === 1 ? (
               <Step1BasicInfo
@@ -183,6 +250,7 @@ export default function OnboardingPage() {
                   age: formData.age,
                   sex: formData.sex,
                 }}
+                askName={askName}
                 onChange={handleChange}
               />
             ) : step === 2 ? (
@@ -214,7 +282,7 @@ export default function OnboardingPage() {
 
       {/* Navigation buttons */}
       {!showResults && (
-        <div className="px-6 pb-10 pt-4 flex gap-3">
+        <div className="shrink-0 px-6 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] flex gap-3">
           {step > 1 ? (
             <button
               type="button"
