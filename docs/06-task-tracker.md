@@ -40,14 +40,17 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | # | Task | Status | Notes |
 |---|------|--------|-------|
 | 2.1 | Welcome / landing screen | ✅ | Animated landing with feature cards |
-| 2.2 | Email + password login | ✅ | Cognito sign-up + email code verification + sign-in + `AuthGuard`. Browser-tested 2026-12-19 (real email delivery not yet tested) |
-| 2.3 | Google login | ⬜ | Requires Cognito config |
-| 2.4 | Onboarding form (4 steps) | ✅ | 4 steps with animations |
+| 2.2 | Email login | ✅ | Passwordless: single "Entra o crea tu cuenta" screen, 6-digit email code (Cognito EMAIL_OTP, Essentials tier, default Cognito sender: 50 emails/day). Replaced email + password 2026-12-22 |
+| 2.3 | Google login | ✅ | Cognito hosted domain `fitqo-sandbox` / `fitqo-dev` / `fitqo` (prefix override in `amplify/backend.ts`), returns to `/auth/callback`. Secrets via `ampx sandbox secret` / Amplify console |
+| 2.4 | Onboarding form | ✅ | Duolingo-style, one question per screen (name → sex → age → height → weight → exercise → job → goal → level), auto-advance on choices, numeric steppers |
 | 2.5 | TDEE + macros calculation logic | ✅ | Mifflin-St Jeor formula |
 | 2.6 | Results screen (your daily plan) | ✅ | Animated count-up macros display |
 | 2.7 | Save profile to DynamoDB | ✅ | Saved on results "¡Empezar!" (`src/lib/data/profile.ts`, update-or-create). Name/email prefilled from Cognito |
 | 2.8 | Post-login routing (onboarding vs dashboard by profile) | ✅ | Login → /dashboard, which redirects to /onboarding when there is no profile |
 | 2.9 | Profile screen + sign out | ✅ | `/profile`: plan + data, "Actualizar mis datos" (onboarding prefilled from profile), sign out |
+| 2.10 | Facebook login | ✅ | Same setup as Google. Meta app in development mode: only admins/testers until published (needs a privacy policy URL) |
+| 2.11 | Face ID / fingerprint (passkeys) | ✅ | Cognito WebAuthn; relying party = localhost (sandbox) / `<branch>.<appId>.amplifyapp.com`. Enable prompt on dashboard, manage in Perfil → Seguridad. Passkeys break if the domain changes (9.8) |
+| 2.12 | One account per email (link social identities) | ✅ | Pre sign-up Lambda links Google/Facebook to the native user (creates it if missing), then forces one redirect retry (`FITQO_LINKED_RETRY`) |
 
 ---
 
@@ -151,7 +154,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 |-------|------------|-----------|---|
 | Phase 0: Planning | 6 | 6 | 100% |
 | Phase 1: Setup | 9 | 7 | 78% |
-| Phase 2: Onboarding | 9 | 8 | 89% |
+| Phase 2: Onboarding | 12 | 12 | 100% |
 | Phase 3: Dashboard + AI | 9 | 6 | 67% |
 | Phase 4: Workouts | 6 | 0 | 0% |
 | Phase 5: Streaks | 8 | 0 | 0% |
@@ -159,4 +162,4 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | Phase 7: Diet Adjustment | 5 | 0 | 0% |
 | Phase 8: Social | 3 | 0 | 0% |
 | Phase 9: Polish | 8 | 0 | 0% |
-| **Total** | **69** | **27** | **39%** |
+| **Total** | **72** | **31** | **43%** |

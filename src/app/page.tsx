@@ -154,7 +154,7 @@ export default function LandingPage() {
           transition={{ duration: 0.5, delay: 0.85 }}
         >
           <Link
-            href="/register"
+            href="/login"
             className="flex min-h-[52px] w-full items-center justify-center rounded-2xl bg-emerald-500 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 active:bg-emerald-600 transition-colors duration-150 shadow-sm"
           >
             Comenzar

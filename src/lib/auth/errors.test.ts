@@ -11,10 +11,23 @@ describe("getAuthErrorMessage", () => {
     );
   });
 
-  it("does not reveal whether a user exists on login", () => {
-    expect(getAuthErrorMessage({ name: "UserNotFoundException" })).toBe(
-      getAuthErrorMessage({ name: "NotAuthorizedException" })
+  it("uses code wording (no passwords) for a failed code confirmation", () => {
+    expect(getAuthErrorMessage({ name: "NotAuthorizedException" })).toBe(
+      "El código no es válido o expiró."
     );
+    expect(getAuthErrorMessage({ name: "ExpiredCodeException" })).toMatch(/código/);
+  });
+
+  it("never mentions passwords", () => {
+    for (const name of [
+      "UserNotFoundException",
+      "NotAuthorizedException",
+      "InvalidParameterException",
+      "InvalidPasswordException",
+      "UserNotConfirmedException",
+    ]) {
+      expect(getAuthErrorMessage({ name }).toLowerCase()).not.toContain("contraseña");
+    }
   });
 
   it("falls back to a generic message for unknown errors", () => {
@@ -22,5 +35,14 @@ describe("getAuthErrorMessage", () => {
     expect(getAuthErrorMessage({ name: "SomethingWeird" })).toBe(fallback);
     expect(getAuthErrorMessage("boom")).toBe(fallback);
     expect(getAuthErrorMessage(null)).toBe(fallback);
+  });
+
+  it("maps passkey cancellation and support errors", () => {
+    for (const name of ["PasskeyAuthenticationCanceled", "PasskeyRegistrationCanceled", "NotAllowedError"]) {
+      expect(getAuthErrorMessage({ name })).toBe("Se canceló Face ID.");
+    }
+    expect(getAuthErrorMessage({ name: "PasskeyNotSupported" })).toMatch(/Face ID/);
+    expect(getAuthErrorMessage({ name: "PasskeyAlreadyExists" })).toMatch(/Ya activaste/);
+    expect(getAuthErrorMessage({ name: "WebAuthnNotEnabledException" })).toMatch(/código/);
   });
 });
