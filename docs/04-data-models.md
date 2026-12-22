@@ -2,7 +2,12 @@
 
 ## Amplify Gen 2 Schema
 
-All models use owner-based authorization (each user can only see their own data).
+All user models use owner-based authorization (each user can only see their own data).
+
+> **Source of truth:** `amplify/data/resource.ts`. The models below were the original spec; the built
+> ones differ slightly (e.g. no explicit `userId`/`belongsTo`: Amplify's `owner` field links records to
+> the user). Built so far: `UserProfile`, `Meal`, `Product`, `AiUsage`, plus the AI custom types
+> `FoodEstimate`, `MealAnalysis` and `NutritionLabel`.
 
 ---
 
@@ -263,3 +268,37 @@ Streak: a.model({
   milestones: a.json(),                  // [7, 14, 30, 60, 90] days reached
 }).authorization(allow => [allow.owner()])
 ```
+
+---
+
+## Product (built)
+
+A packaged product the user logged from its nutrition label, reused with exact values. Values are for
+ONE serving as printed on the label.
+
+```typescript
+Product: a.model({
+  name: a.string().required(),
+  servingGrams: a.float().required(),   // e.g. 50
+  unitName: a.string(),                 // countable unit: "galleta"
+  unitsPerServing: a.float(),           // e.g. 6
+  calories: a.float().required(),
+  protein: a.float().required(),
+  carbs: a.float().required(),
+  fat: a.float().required(),
+  lastUsedAt: a.datetime(),
+}).authorization(allow => [allow.owner()])
+```
+
+## AiUsage (built)
+
+Daily AI request counter per user (`id` = `<cognito sub>#YYYY-MM-DD`, day in UTC-5). Only the
+analyze-meal Lambda can read or write it (schema-level `allow.resource`); the model rule is a group no
+user belongs to, so users cannot reset their count.
+
+```typescript
+AiUsage: a.model({
+  count: a.integer().required(),
+}).authorization(allow => [allow.groups(['admins'])])
+```
+

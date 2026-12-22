@@ -45,10 +45,9 @@
 │  ┌──────────────────────────────────┐    │
 │  │      Lambda Functions            │    │
 │  │                                  │    │
-│  │  ├── analyze-meal (photo → AI)   │    │
-│  │  ├── calculate-tdee              │    │
-│  │  ├── weekly-review               │    │
-│  │  └── generate-share-card         │    │
+│  │  ├── analyze-meal (AI, built)    │    │
+│  │  ├── weekly-review (planned)     │    │
+│  │  └── generate-share-card (plan.) │    │
 │  └──────────────────────────────────┘    │
 └──────────────────┬──────────────────────┘
                    │
@@ -58,6 +57,22 @@
         │  (Vision AI)    │
         └─────────────────┘
 ```
+
+## AI meal analysis (as built)
+
+One Lambda, `amplify/functions/analyze-meal/`, serves three AppSync queries (all require a signed-in user):
+
+| Query | Input | Output |
+|-------|-------|--------|
+| `analyzeMeal` | meal photo (base64, resized to 1024 px on the device) | foods with grams, kcal, macros |
+| `estimateFoods` | text ("2 tazas de arroz") | foods with grams, kcal, macros |
+| `readNutritionLabel` | label photo (1600 px) | one serving: grams, unit ("6 galletas"), kcal, macros |
+
+- Photos travel in the request, so the Lambda needs no S3 access and only sees the caller's photo. The app uploads the meal photo to S3 itself when the meal is saved.
+- **Provider interface** (`providers/`): Gemini today, via plain `fetch`. `AI_MODEL` in `resource.ts` is a fallback chain tried on 429/5xx/timeouts within 25 s (AppSync stops at 30 s). Adding a provider = one file + a case in `providers/index.ts`.
+- **Daily cap**: 25 requests per user per day, counted in the `AiUsage` model through the data API with the function's own IAM role (`resourceGroupName: "data"`). Failed AI calls are refunded.
+- Stable error codes for the client: `AI_RATE_LIMITED` (provider busy), `AI_DAILY_LIMIT`.
+- TDEE is calculated on the client (`src/lib/utils/tdee.ts`), not in a Lambda.
 
 ## AWS Services & Free Tier
 
@@ -109,8 +124,7 @@ fitqo/
 │   ├── storage/
 │   │   └── resource.ts          # S3 config
 │   └── functions/
-│       ├── analyze-meal/        # Lambda: photo → macros
-│       ├── calculate-tdee/      # Lambda: TDEE calculation
+│       ├── analyze-meal/        # Lambda: photo/text/label → macros (built)
 │       ├── weekly-review/       # Lambda: weekly review
 │       └── generate-share-card/ # Lambda: share image
 ├── public/
