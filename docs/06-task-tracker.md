@@ -61,12 +61,13 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | 3.1 | Main layout with bottom tab bar | ✅ | iOS-style tab bar with 5 tabs |
 | 3.2 | Daily dashboard (day's macros) | ✅ | Real profile targets + today's meals/workouts (empty until 3.6); streaks show 0 until Phase 5 |
 | 3.3 | Photo capture component (camera) | ✅ | Native picker (`<input type=file>`: camera or gallery); photo resized to 1024 px JPEG on the device (`src/lib/meals/image.ts`) |
-| 3.4 | Lambda: analyze-meal (Gemini API) | 🟡 | `analyzeMeal` query → Lambda → provider interface (`providers/`), Gemini fallback chain flash-lite → 3.8-flash → 3.5-flash. Deployed to sandbox, verified with a non-food image; a real food photo still pending (Gemini free tier overloaded 2026-12-22). Needs `GEMINI_API_KEY` secret per environment |
+| 3.4 | Lambda: analyze-meal (Gemini API) | ✅ | `analyzeMeal` query → Lambda → provider interface (`providers/`), Gemini fallback chain flash-lite → 3.8-flash → 3.5-flash. Verified in the sandbox with a real photo 2026-12-22 (free tier often overloaded: see CLAUDE.md). Needs `GEMINI_API_KEY` secret per environment |
 | 3.5 | AI result screen + correction | ✅ | Real analysis: edit sheet (portion rescales macros), add/delete foods, meal type, no-food/busy/error states |
-| 3.6 | Save meal to DynamoDB + photo to S3 | 🟡 | Implemented (`src/lib/data/meals.ts`: photo → `meal-photos/{identityId}/`, AI vs corrected foods kept apart); end-to-end test pending |
+| 3.6 | Save meal to DynamoDB + photo to S3 | ✅ | `src/lib/data/meals.ts`: photo → `meal-photos/{identityId}/`, AI vs corrected foods kept apart. Verified end to end |
 | 3.7 | Today's meals list on dashboard | ✅ | Mock meals displayed |
 | 3.8 | Macro progress bars | ✅ | Colored bars per macro |
 | 3.9 | Manual meal entry (no photo) | 🟡 | Same result screen, opens the add-food sheet; end-to-end test pending |
+| 3.10 | View, correct and delete a saved meal | 🟡 | `/meals/[id]` from the dashboard rows: photo, foods, meal type; edits go to `correctedFoods`, delete removes the photo too. Test pending |
 
 ---
 
@@ -147,7 +148,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | 9.8 | Custom domains (production + staging) | ⬜ | Replace `*.amplifyapp.com` URLs; approach TBD (Amplify custom domain + DNS/SSL) |
 | 9.9 | Marketing landing page (mobile + desktop) | ✅ | `src/app/(marketing)/`: hero, AI, features, how it works, outcomes, install (QR on desktop), FAQ, developer credit in the footer (live GitHub avatar). Static, same domain as the app |
 | 9.10 | App on desktop, stage 1 | ✅ | `(main)` content and tab bar centered in a `max-w-lg` column |
-| 9.11 | App on desktop, stage 2 | ⬜ | Sidebar instead of tab bar at `lg:`, multi-column dashboard |
+| 9.11 | App on desktop, stage 2 | ✅ | `SideNav` replaces the tab bar at `lg:`; two-column dashboard and meal screens; capture screen is a drag / paste / click drop zone on mouse devices (`pointer-fine:`); food editor is a centered dialog |
 
 ---
 
@@ -158,11 +159,11 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | Phase 0: Planning | 6 | 6 | 100% |
 | Phase 1: Setup | 9 | 7 | 78% |
 | Phase 2: Onboarding | 12 | 12 | 100% |
-| Phase 3: Dashboard + AI | 9 | 6 | 67% |
+| Phase 3: Dashboard + AI | 10 | 8 | 80% |
 | Phase 4: Workouts | 6 | 0 | 0% |
 | Phase 5: Streaks | 8 | 0 | 0% |
 | Phase 6: Body Tracking | 6 | 0 | 0% |
 | Phase 7: Diet Adjustment | 5 | 0 | 0% |
 | Phase 8: Social | 3 | 0 | 0% |
-| Phase 9: Polish | 11 | 2 | 18% |
-| **Total** | **75** | **33** | **44%** |
+| Phase 9: Polish | 11 | 3 | 27% |
+| **Total** | **76** | **36** | **47%** |

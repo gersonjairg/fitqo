@@ -3,8 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// Tab definitions with Spanish labels and their routes
-const tabs = [
+// Tab definitions with Spanish labels and their routes (also used by SideNav)
+export function isTabActive(pathname: string, href: string): boolean {
+  return pathname === href || pathname.startsWith(href + "/");
+}
+
+interface Tab {
+  label: string;
+  href: string;
+  /** "Comida": the prominent center button (the main action in SideNav). */
+  isCenter?: boolean;
+  icon: (active: boolean) => React.ReactNode;
+}
+
+export const tabs: Tab[] = [
   {
     label: "Inicio",
     href: "/dashboard",
@@ -63,7 +75,7 @@ const tabs = [
     label: "Comida",
     href: "/meals",
     isCenter: true,
-    icon: (active: boolean) => (
+    icon: () => (
       <svg
         width="26"
         height="26"
@@ -130,17 +142,18 @@ const tabs = [
   },
 ];
 
+/** Mobile and tablet navigation; SideNav replaces it on desktop (lg). */
 export function BottomTabBar() {
   const pathname = usePathname();
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-50 bg-zinc-950/90 backdrop-blur-xl border-t border-zinc-800/60 pb-[env(safe-area-inset-bottom)]"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-zinc-950/90 backdrop-blur-xl border-t border-zinc-800/60 pb-[env(safe-area-inset-bottom)]"
       aria-label="Navegación principal"
     >
       <div className="mx-auto flex max-w-lg items-end justify-around px-2 pt-2 pb-1">
         {tabs.map((tab) => {
-          const isActive = pathname === tab.href || pathname.startsWith(tab.href + "/");
+          const isActive = isTabActive(pathname, tab.href);
 
           // Center (Comida) tab — prominent emerald floating button
           if (tab.isCenter) {

@@ -1,9 +1,10 @@
-import { uploadData } from "aws-amplify/storage";
+import { getUrl, remove, uploadData } from "aws-amplify/storage";
 import type { DetectedFood, MealType } from "@/lib/types";
-import { foodsChanged, sumFoods } from "@/lib/meals/foods";
+import { foodsChanged, parseFoods, sumFoods } from "@/lib/meals/foods";
 import type { PreparedPhoto } from "@/lib/meals/image";
 import { localDateString } from "@/lib/utils/date";
 import { getDataClient } from "./profile";
+import type { Meal } from "./today";
 
 export interface MealAnalysisResult {
   isFood: boolean;
@@ -97,4 +98,80 @@ export async function saveMeal({ mealType, photo, aiFoods, foods }: SaveMealInpu
     finalFat: finals.fat,
   });
   if (errors?.length) throw new Error(errors[0].message);
+}
+
+/** A saved meal, with its foods parsed and the photo resolved to a URL. */
+export interface SavedMeal {
+  meal: Meal;
+  /** What the AI detected (or the manual foods). */
+  originalFoods: DetectedFood[];
+  /** What counts now: the corrected foods if any, else the original ones. */
+  foods: DetectedFood[];
+  photoUrl: string | null;
+}
+
+/** Load one meal by id; null when it does not exist (or is not the user's). */
+export async function getMeal(id: string): Promise<SavedMeal | null> {
+  const { data: meal, errors } = await getDataClient().models.Meal.get({ id });
+  if (errors?.length) throw new Error(errors[0].message);
+  if (!meal) return null;
+
+  const originalFoods = parseFoods(meal.detectedFoods);
+  const corrected = meal.wasCorrected ? parseFoods(meal.correctedFoods) : [];
+  let photoUrl: string | null = null;
+  if (meal.photoKey) {
+    // A missing photo should not hide the meal itself.
+    photoUrl = await getUrl({ path: meal.photoKey, options: { expiresIn: 3600 } })
+      .then(({ url }) => url.toString())
+      .catch(() => null);
+  }
+  return {
+    meal,
+    originalFoods,
+    foods: corrected.length > 0 ? corrected : originalFoods,
+    photoUrl,
+  };
+}
+
+/**
+ * Save edits to a meal. For a photo meal the AI's foods stay as they were and
+ * the edits go to correctedFoods (so AI accuracy can be measured later); a
+ * manual meal has no AI answer, so its foods are simply replaced.
+ */
+export async function updateMeal(
+  saved: SavedMeal,
+  { mealType, foods }: { mealType: MealType; foods: DetectedFood[] },
+): Promise<void> {
+  const finals = sumFoods(foods);
+  const fromPhoto = Boolean(saved.meal.photoKey);
+  const corrected = fromPhoto && foodsChanged(saved.originalFoods, foods);
+  const original = fromPhoto
+    ? {}
+    : {
+        detectedFoods: JSON.stringify(foods),
+        totalCalories: finals.calories,
+        totalProtein: finals.protein,
+        totalCarbs: finals.carbs,
+        totalFat: finals.fat,
+      };
+
+  const { errors } = await getDataClient().models.Meal.update({
+    id: saved.meal.id,
+    mealType,
+    ...original,
+    wasCorrected: corrected,
+    correctedFoods: corrected ? JSON.stringify(foods) : null,
+    finalCalories: finals.calories,
+    finalProtein: finals.protein,
+    finalCarbs: finals.carbs,
+    finalFat: finals.fat,
+  });
+  if (errors?.length) throw new Error(errors[0].message);
+}
+
+/** Delete the meal record, then its photo (a leftover photo is harmless). */
+export async function deleteMeal(meal: Meal): Promise<void> {
+  const { errors } = await getDataClient().models.Meal.delete({ id: meal.id });
+  if (errors?.length) throw new Error(errors[0].message);
+  if (meal.photoKey) await remove({ path: meal.photoKey }).catch(() => undefined);
 }

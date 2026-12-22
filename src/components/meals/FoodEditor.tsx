@@ -177,22 +177,25 @@ function EditorBody({ food, onSave, onDelete, onClose }: Omit<FoodEditorProps, "
   );
 }
 
-/** iOS-style bottom sheet to edit or add a food. */
+/** iOS-style bottom sheet (a centered dialog on desktop) to edit or add a food. */
 export function FoodEditor({ open, onClose, ...rest }: FoodEditorProps) {
   return (
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60"
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 lg:items-center lg:p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") onClose();
+          }}
         >
           <motion.div
             role="dialog"
             aria-modal="true"
-            className="w-full max-w-lg rounded-t-3xl border-t border-zinc-800 bg-zinc-900 px-5 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+            className="w-full max-w-lg rounded-t-3xl border-t border-zinc-800 bg-zinc-900 px-5 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:max-w-md lg:rounded-3xl lg:border lg:pb-6"
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}

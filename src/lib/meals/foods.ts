@@ -64,3 +64,31 @@ export function foodsChanged(
     );
   });
 }
+
+/**
+ * Read a stored foods list (a Meal's `detectedFoods` / `correctedFoods`).
+ * The API returns JSON fields as a string, sometimes double-encoded; anything
+ * unexpected becomes an empty list rather than an error.
+ */
+export function parseFoods(value: unknown): DetectedFood[] {
+  let data = value;
+  for (let i = 0; i < 2 && typeof data === "string"; i++) {
+    try {
+      data = JSON.parse(data);
+    } catch {
+      return [];
+    }
+  }
+  if (!Array.isArray(data)) return [];
+  return data
+    .filter((f): f is Record<string, unknown> => typeof f === "object" && f !== null)
+    .map((f) => ({
+      name: String(f.name ?? ""),
+      grams: Number(f.grams) || 0,
+      calories: Number(f.calories) || 0,
+      protein: Number(f.protein) || 0,
+      carbs: Number(f.carbs) || 0,
+      fat: Number(f.fat) || 0,
+    }))
+    .filter((f) => f.name.length > 0);
+}

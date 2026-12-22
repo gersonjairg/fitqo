@@ -59,11 +59,11 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 - Phase 0: Planning & specs (100%) — all docs in `docs/`
 - Phase 1: Project setup (78%) — Next.js, Tailwind, shadcn, PWA, Amplify config, sandbox + staging (`develop`) deployed via Amplify Hosting
 - Phase 2: Onboarding & auth (100%) — landing; passwordless email code, Google, Facebook and passkeys (Face ID/fingerprint), one Cognito user per email; Duolingo-style onboarding (name asked here, not at sign-up); TDEE calc; profile in DynamoDB; profile screen + edit + sign out
-- Phase 3: Dashboard + meals (67%) — dashboard on real profile/meal data, tab bar, photo capture, real AI result screen with corrections
-- Marketing landing (`src/app/(marketing)/`, static, mobile + desktop) and the app as a centered column on desktop (stage 1)
+- Phase 3: Dashboard + meals (80%) — dashboard on real profile/meal data, tab bar, photo capture, real AI result screen with corrections
+- Marketing landing (`src/app/(marketing)/`, static, mobile + desktop) and the app on desktop (sidebar, multi-column screens)
 
 ### What's in progress
-- `feature/ai-meal-analysis` (Phase 3: 3.4, 3.6, 3.9): analyze-meal Lambda (Gemini via a provider interface), save meal + photo, manual entry. Deployed to the sandbox. Pending: analyze a real food photo (Gemini free tier was overloaded) and test save/manual end to end. **Before merging**: add `GEMINI_API_KEY` for `develop` in the Amplify console.
+- `feature/ai-meal-analysis` (PR #11, draft): analyze-meal Lambda (Gemini via a provider interface), save meal + photo, manual entry, view/correct/delete a saved meal (`/meals/[id]`), desktop stage 2 (sidebar, two-column screens, photo drop zone). AI analysis + save verified in the sandbox. Pending tests: manual entry, correcting and deleting a saved meal. **Before merging**: add `GEMINI_API_KEY` for `develop` in the Amplify console.
 
 ### What's next (priority order)
 1. **Verify auth on staging** after merging (email code, Google, Facebook, Face ID on iPhone) and re-test the account linking there
@@ -108,7 +108,7 @@ All specs are in `docs/`:
 - `03-architecture.md` — Stack, architecture diagram, project structure
 - `04-data-models.md` — 7 Amplify Gen 2 data models
 - `05-user-flows.md` — 7 user flows with wireframes
-- `06-task-tracker.md` — All tasks organized in 10 phases (44% complete)
+- `06-task-tracker.md` — All tasks organized in 10 phases (47% complete)
 
 ## Development Guidelines
 
