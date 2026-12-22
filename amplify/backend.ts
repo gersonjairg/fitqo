@@ -6,12 +6,14 @@ import type { IConstruct } from "constructs";
 import { COGNITO_DOMAIN_PREFIX } from "./auth/environments.js";
 import { auth } from "./auth/resource.js";
 import { data } from "./data/resource.js";
+import { analyzeMeal } from "./functions/analyze-meal/resource.js";
 import { storage } from "./storage/resource.js";
 
 const backend = defineBackend({
   auth,
   data,
   storage,
+  analyzeMeal,
 });
 
 /**
