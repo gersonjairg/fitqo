@@ -60,13 +60,13 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 |---|------|--------|-------|
 | 3.1 | Main layout with bottom tab bar | ✅ | iOS-style tab bar with 5 tabs |
 | 3.2 | Daily dashboard (day's macros) | ✅ | Real profile targets + today's meals/workouts (empty until 3.6); streaks show 0 until Phase 5 |
-| 3.3 | Photo capture component (camera) | ✅ | Viewfinder UI ready, camera API pending |
-| 3.4 | Lambda: analyze-meal (Gemini API) | ⬜ | |
-| 3.5 | AI result screen + correction | ✅ | Mock result with food list + edit |
-| 3.6 | Save meal to DynamoDB + photo to S3 | ⬜ | Sandbox ready |
+| 3.3 | Photo capture component (camera) | ✅ | Native picker (`<input type=file>`: camera or gallery); photo resized to 1024 px JPEG on the device (`src/lib/meals/image.ts`) |
+| 3.4 | Lambda: analyze-meal (Gemini API) | 🟡 | `analyzeMeal` query → Lambda → provider interface (`providers/`), Gemini fallback chain flash-lite → 3.8-flash → 3.5-flash. Deployed to sandbox, verified with a non-food image; a real food photo still pending (Gemini free tier overloaded 2026-12-22). Needs `GEMINI_API_KEY` secret per environment |
+| 3.5 | AI result screen + correction | ✅ | Real analysis: edit sheet (portion rescales macros), add/delete foods, meal type, no-food/busy/error states |
+| 3.6 | Save meal to DynamoDB + photo to S3 | 🟡 | Implemented (`src/lib/data/meals.ts`: photo → `meal-photos/{identityId}/`, AI vs corrected foods kept apart); end-to-end test pending |
 | 3.7 | Today's meals list on dashboard | ✅ | Mock meals displayed |
 | 3.8 | Macro progress bars | ✅ | Colored bars per macro |
-| 3.9 | Manual meal entry (no photo) | ⬜ | |
+| 3.9 | Manual meal entry (no photo) | 🟡 | Same result screen, opens the add-food sheet; end-to-end test pending |
 
 ---
 

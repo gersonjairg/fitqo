@@ -1,4 +1,5 @@
 import { type ClientSchema, a, defineData } from "@aws-amplify/backend";
+import { analyzeMeal } from "../functions/analyze-meal/resource.js";
 
 const schema = a.schema({
   UserProfile: a
@@ -146,6 +147,32 @@ const schema = a.schema({
       milestones: a.json(),
     })
     .authorization((allow) => [allow.owner()]),
+
+  // --- AI meal analysis (Lambda + Gemini) ---
+  FoodEstimate: a.customType({
+    name: a.string().required(),
+    grams: a.float().required(),
+    calories: a.float().required(),
+    protein: a.float().required(),
+    carbs: a.float().required(),
+    fat: a.float().required(),
+  }),
+
+  MealAnalysis: a.customType({
+    isFood: a.boolean().required(),
+    foods: a.ref("FoodEstimate").required().array().required(),
+  }),
+
+  /** Meal photo (base64, resized by the client) → detected foods + macros. */
+  analyzeMeal: a
+    .query()
+    .arguments({
+      imageBase64: a.string().required(),
+      mimeType: a.string().required(),
+    })
+    .returns(a.ref("MealAnalysis"))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(analyzeMeal)),
 });
 
 export type Schema = ClientSchema<typeof schema>;

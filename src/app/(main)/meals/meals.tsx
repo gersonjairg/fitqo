@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import { motion } from "framer-motion";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { MealType } from "@/lib/types";
 import { MealTypeSelector } from "@/components/meals/MealTypeSelector";
+import { preparePhoto } from "@/lib/meals/image";
+import { setMealDraft } from "@/lib/meals/draft";
 
 // Determine default meal type based on current hour
 function getDefaultMealType(): MealType {
@@ -16,16 +18,37 @@ function getDefaultMealType(): MealType {
 }
 
 export default function MealsPage() {
-  const [selectedMealType, setSelectedMealType] = useState<MealType>("lunch");
+  const router = useRouter();
+  const fileInput = useRef<HTMLInputElement>(null);
+  // Rendered only on the client (behind AuthGuard), so the local hour is safe here.
+  const [selectedMealType, setSelectedMealType] = useState<MealType>(getDefaultMealType);
+  const [processing, setProcessing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  // Set default meal type based on time of day (client-side only)
-  useEffect(() => {
-    setSelectedMealType(getDefaultMealType());
-  }, []);
-
-  // TODO: connect to camera API and navigation to result page
+  // Opens the native picker: camera or photo library on iOS/Android.
   function handleCapture() {
-    alert("Función disponible pronto");
+    setError(null);
+    fileInput.current?.click();
+  }
+
+  async function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = ""; // allow picking the same photo again
+    if (!file) return;
+    setProcessing(true);
+    try {
+      const photo = await preparePhoto(file);
+      setMealDraft({ mealType: selectedMealType, photo });
+      router.push("/meals/result");
+    } catch {
+      setError("No pudimos leer esa foto. Intenta con otra.");
+      setProcessing(false);
+    }
+  }
+
+  function handleManual() {
+    setMealDraft({ mealType: selectedMealType });
+    router.push("/meals/result");
   }
 
   return (
@@ -58,6 +81,9 @@ export default function MealsPage() {
 
           {/* Placeholder prompt */}
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 pointer-events-none select-none">
+            {processing && (
+              <div className="h-10 w-10 rounded-full border-2 border-emerald-500 border-t-transparent animate-spin" />
+            )}
             {/* Camera icon */}
             <svg
               width="48"
@@ -78,7 +104,7 @@ export default function MealsPage() {
               <circle cx="12" cy="13" r="3.5" stroke="currentColor" strokeWidth="1.5" />
             </svg>
             <p className="text-zinc-600 text-sm font-medium">
-              Apunta al plato
+              {processing ? "Preparando foto…" : "Que se vea todo el plato"}
             </p>
           </div>
         </motion.div>
@@ -86,9 +112,17 @@ export default function MealsPage() {
         {/* Capture button + manual entry link */}
         <div className="flex flex-col items-center gap-4">
           {/* iOS-style circular capture button */}
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleFile}
+          />
           <motion.button
             type="button"
             onClick={handleCapture}
+            disabled={processing}
             whileTap={{ scale: 0.92 }}
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
             className="w-20 h-20 rounded-full bg-emerald-500 shadow-xl shadow-emerald-500/40 flex items-center justify-center active:bg-emerald-400 transition-colors duration-150"
@@ -118,13 +152,21 @@ export default function MealsPage() {
 
           <p className="text-zinc-100 font-semibold text-base">Tomar foto</p>
 
+          {error && (
+            <p className="text-sm text-red-400" role="alert">
+              {error}
+            </p>
+          )}
+
           {/* Manual entry fallback */}
-          <Link
-            href="/meals/result"
+          <button
+            type="button"
+            onClick={handleManual}
+            disabled={processing}
             className="text-zinc-500 text-sm underline underline-offset-4 active:text-zinc-300 transition-colors duration-150"
           >
             O registrar sin foto
-          </Link>
+          </button>
         </div>
       </div>
 

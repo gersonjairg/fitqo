@@ -59,16 +59,16 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 - Phase 0: Planning & specs (100%) — all docs in `docs/`
 - Phase 1: Project setup (78%) — Next.js, Tailwind, shadcn, PWA, Amplify config, sandbox + staging (`develop`) deployed via Amplify Hosting
 - Phase 2: Onboarding & auth (100%) — landing; passwordless email code, Google, Facebook and passkeys (Face ID/fingerprint), one Cognito user per email; Duolingo-style onboarding (name asked here, not at sign-up); TDEE calc; profile in DynamoDB; profile screen + edit + sign out
-- Phase 3: Dashboard + meals UI (67%) — dashboard on real profile/meal data, tab bar, meal capture, AI result page (still mock)
+- Phase 3: Dashboard + meals (67%) — dashboard on real profile/meal data, tab bar, photo capture, real AI result screen with corrections
 - Marketing landing (`src/app/(marketing)/`, static, mobile + desktop) and the app as a centered column on desktop (stage 1)
 
 ### What's in progress
-- `feature/passwordless-onboarding` PR → `develop` (passwordless + social + passkeys + new onboarding). Deployed and tested in the sandbox only. **Before merging**: add the 4 OAuth secrets for `develop` in the Amplify console, or the staging build fails. `main` is 13+ commits behind.
+- `feature/ai-meal-analysis` (Phase 3: 3.4, 3.6, 3.9): analyze-meal Lambda (Gemini via a provider interface), save meal + photo, manual entry. Deployed to the sandbox. Pending: analyze a real food photo (Gemini free tier was overloaded) and test save/manual end to end. **Before merging**: add `GEMINI_API_KEY` for `develop` in the Amplify console.
 
 ### What's next (priority order)
 1. **Verify auth on staging** after merging (email code, Google, Facebook, Face ID on iPhone) and re-test the account linking there
 2. **Promote `develop` → `main`**, connect `main` as production in Amplify, then add the GitHub Actions build check (1.9). Later: custom domains for production and staging (9.8, approach TBD)
-3. **Phase 3 remaining** — analyze-meal Lambda (Gemini), save meal + photo, manual entry
+3. **Finish Phase 3** — verify AI analysis with real photos, save + manual entry end to end; per-user daily photo cap
 4. **Phase 4-8** — workouts, streaks, body tracking, diet, social
 - Data note: list queries scan + filter per page; `listAll` follows `nextToken`. Add a `date` secondary index to Meal/Workout before data grows.
 
@@ -79,7 +79,8 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 - **Lambda memory cap**: this AWS account allows max 512 MB per Lambda. `amplify/backend.ts` clamps generated Lambdas via a CDK aspect; keep any new function at <= 512 MB.
 - **Auth (sandbox)**: all users were deleted 2026-12-22 (the old `fitqo.e2e.test@example.com` password user is gone; `.env.test.local` is obsolete). Login is passwordless, so e2e tests need a real inbox; `@example.com` addresses never receive the code.
 - **Auth config**: `amplify/auth/resource.ts` (email OTP, `webAuthn`, Google/Facebook with `secret()`), `amplify/auth/environments.ts` (per-branch Cognito domain prefix + app URLs; add `main`'s URL when it is connected), pre sign-up trigger in `amplify/auth/pre-sign-up/`. OAuth secrets: `GOOGLE_CLIENT_ID/SECRET`, `FACEBOOK_CLIENT_ID/SECRET` (sandbox: `npx ampx sandbox secret set`; branches: Amplify console → Hosting → Secrets). OAuth apps' redirect URI: `https://<prefix>.auth.us-east-1.amazoncognito.com/oauth2/idpresponse`.
-- **`ampx` needs Node 22**: under Node 25 it crashes (`localStorage.getItem is not a function`).
+- **`ampx` needs Node 22**: under Node 25 it crashes (`localStorage.getItem is not a function`). Run `npm test` under Node 22 too: under Node 25 the passkey tests fail (its global `localStorage` shadows jsdom's).
+- **AI meal analysis**: `amplify/functions/analyze-meal/` (handler + `providers/`; switch provider via `AI_PROVIDER`/`AI_MODEL` in `resource.ts`, `AI_MODEL` is a comma-separated fallback chain). Secret `GEMINI_API_KEY` (sandbox: `npx ampx sandbox secret set GEMINI_API_KEY`; branches: Amplify console → Secrets). Free tier by choice: often overloaded (503/timeouts) and photos may be used by Google for training; enable billing with a budget alert before real users. The photo goes base64 in the query (client resizes to ~200 KB), so the Lambda needs no S3 access. When analysis fails, read the Lambda logs first (`aws logs tail /aws/lambda/<analyzemeal function>`).
 - **Costs**: no SMS/phone sign-in (it is paid). Cognito Essentials and social sign-in are free up to 10,000 MAU; the default Cognito email sender is free but capped at 50 emails/day (use SES before launch).
 - **Lint**: run `npx eslint src` (plain `npm run lint` also scans generated `.amplify/` output). 1 pre-existing error (`react-hooks/set-state-in-effect` in `meals/meals.tsx`).
 - **TDEE formula**: Mifflin-St Jeor × activity multiplier + job adjustment. Reviewed 2026-12-22 against NASEM 2023 (doubly-labeled-water) equations, which give similar or higher values, so the math was kept; real accuracy comes from the weekly adaptive adjustment (Phase 7).
