@@ -1,8 +1,8 @@
 {
   "name": "Fitqo",
   "short_name": "Fitqo",
-  "description": "AI-powered fitness & nutrition tracker",
-  "start_url": "/",
+  "description": "Macros con IA, entrenos, rachas y progreso corporal",
+  "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#000000",
   "theme_color": "#000000",
