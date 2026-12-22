@@ -30,7 +30,7 @@ function DeveloperCard() {
       href={`https://github.com/${GITHUB_USER}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex items-center gap-3 self-start rounded-2xl border border-zinc-800/60 bg-zinc-900/60 py-2.5 pl-2.5 pr-5 transition-colors hover:border-emerald-500/40 md:self-auto"
+      className="group flex items-center gap-3 self-start rounded-2xl border border-zinc-800/60 bg-zinc-900/60 py-2.5 pl-2.5 pr-5 transition-colors hover:border-emerald-500/40"
     >
       {/* Plain <img>: a remote avatar that must stay live, not optimized at build time. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -87,22 +87,72 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
 
       <main className="flex-1">{children}</main>
 
-      <footer className="border-t border-zinc-800/60">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 sm:px-8 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-col gap-2">
-            <Wordmark className="text-xl" />
-            <p className="max-w-sm text-xs leading-relaxed text-zinc-500">
+      <footer className="border-t border-zinc-800/60 bg-zinc-900/30">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="grid gap-10 py-12 md:grid-cols-12 md:gap-8 lg:py-16">
+            {/* Brand + creator */}
+            <div className="flex flex-col gap-5 md:col-span-6 lg:col-span-5">
+              <div className="flex flex-col gap-2">
+                <Wordmark className="text-2xl" />
+                <p className="max-w-xs text-sm leading-relaxed text-zinc-400">
+                  Tú pones la constancia. Fitqo, las cuentas.
+                </p>
+              </div>
+              <DeveloperCard />
+            </div>
+
+            {/* Link columns */}
+            <div className="grid grid-cols-2 gap-8 md:col-span-6 lg:col-span-7 lg:flex lg:justify-end lg:gap-24">
+              <div className="flex flex-col gap-3">
+                <h2 className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
+                  Producto
+                </h2>
+                <ul className="flex flex-col gap-2.5 text-sm">
+                  {navLinks.map((link) => (
+                    <li key={link.href}>
+                      <a
+                        href={link.href}
+                        className="text-zinc-300 transition-colors hover:text-emerald-400"
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="flex flex-col gap-3">
+                <h2 className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
+                  Cuenta
+                </h2>
+                <ul className="flex flex-col gap-2.5 text-sm">
+                  <li>
+                    <Link
+                      href="/login"
+                      className="text-zinc-300 transition-colors hover:text-emerald-400"
+                    >
+                      Crear cuenta
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/login"
+                      className="text-zinc-300 transition-colors hover:text-emerald-400"
+                    >
+                      Iniciar sesión
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom bar */}
+          <div className="flex flex-col gap-3 border-t border-zinc-800/60 py-6 text-xs text-zinc-500 md:flex-row md:items-center md:justify-between">
+            <p>© 2026 Fitqo. Todos los derechos reservados.</p>
+            <p className="max-w-md leading-relaxed md:text-right">
               Fitqo ofrece estimaciones con fines informativos y no sustituye el consejo de un
               médico o nutricionista.
             </p>
-          </div>
-          <DeveloperCard />
-
-          <div className="flex flex-col gap-2 text-sm text-zinc-500 md:items-end">
-            <Link href="/login" className="transition-colors hover:text-zinc-50">
-              Iniciar sesión
-            </Link>
-            <p>© 2026 Fitqo</p>
           </div>
         </div>
       </footer>

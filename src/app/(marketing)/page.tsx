@@ -10,7 +10,6 @@ import {
   Gauge,
   ScanLine,
   Share,
-  Smartphone,
   Sparkles,
   SquarePlus,
   Target,
@@ -22,13 +21,13 @@ import { InstallQr } from "@/components/landing/InstallQr";
 import { Reveal } from "@/components/landing/Reveal";
 
 export const metadata: Metadata = {
-  title: "Fitqo: macros con IA, entrenos y rachas",
+  title: "Fitqo: cuenta calorías y macros con una foto",
   description:
-    "Toma una foto de tu comida y Fitqo calcula tus macros con inteligencia artificial. Registra entrenos, construye rachas y mide tu progreso. Gratis y sin App Store.",
+    "Toma una foto de tu comida y la IA calcula tus calorías y macros en segundos. Registra tus entrenos, mantén tu racha y ve tu progreso. Gratis, sin contraseña y sin App Store.",
   openGraph: {
-    title: "Fitqo: macros con IA, entrenos y rachas",
+    title: "Fitqo: cuenta calorías y macros con una foto",
     description:
-      "Toma una foto de tu comida y Fitqo calcula tus macros con IA. Entrenos, rachas y progreso en una sola app.",
+      "Una foto de tu plato y la IA hace las cuentas. Tú solo pones la constancia.",
     locale: "es_MX",
     type: "website",
   },
@@ -61,18 +60,18 @@ const features = [
     icon: Flame,
     title: "Rachas que motivan",
     description:
-      "Cada día que registras suma a tu racha. Ver la cadena crecer es la mejor motivación.",
+      "Cada día que registras suma a tu racha. Cuando la ves crecer, ya no quieres romperla.",
   },
   {
     icon: TrendingUp,
-    title: "Progreso corporal",
-    description: "Peso, medidas y fotos de progreso para ver tu transformación con el tiempo.",
+    title: "Progreso que se ve",
+    description: "Peso, medidas y fotos para comparar tu antes y después, semana a semana.",
   },
   {
     icon: Gauge,
     title: "Ajuste inteligente",
     description:
-      "Cada pocas semanas revisamos tu avance real y te sugerimos ajustar tus calorías. Tú decides.",
+      "Cada pocas semanas Fitqo revisa tu avance real y te sugiere ajustar tus calorías. Tú decides si aplicarlo.",
   },
 ];
 
@@ -115,17 +114,21 @@ const outcomes = [
       "Tu racha y tus gráficas te recuerdan cada día por qué empezaste. La disciplina se vuelve hábito.",
   },
   {
-    icon: Gauge,
-    title: "Un plan que aprende",
+    icon: Target,
+    title: "Cero adivinanzas",
     description:
-      "Tus metas se ajustan con tu progreso real, no con una fórmula fija que nunca cambia.",
+      "Sabes cuánto comer cada día para tu meta, sin dietas genéricas ni cálculos a ojo.",
   },
 ];
 
 const faqs = [
   {
     q: "¿Fitqo es gratis?",
-    a: "Sí. Todas las funciones disponibles hoy son gratuitas.",
+    a: "Sí. Todas las funciones actuales son gratis y no te pedimos tarjeta.",
+  },
+  {
+    q: "¿Sirve si soy principiante?",
+    a: "Sí. No necesitas saber de nutrición: respondes unas preguntas y Fitqo calcula tus calorías y macros por ti.",
   },
   {
     q: "¿Tengo que descargar algo de la App Store?",
@@ -172,7 +175,7 @@ function SectionHeading({
 }
 
 function PrimaryCta({
-  children = "Comenzar gratis",
+  children = "Crear mi plan gratis",
   className = "",
 }: {
   children?: React.ReactNode;
@@ -209,13 +212,12 @@ export default function LandingPage() {
             </span>
 
             <h1 className="text-4xl font-black leading-[1.05] tracking-tight text-balance sm:text-5xl lg:text-6xl">
-              Toma una foto. <span className="text-emerald-400">Fitqo cuenta tus macros.</span>
+              Toma una foto. <span className="text-emerald-400">Olvídate de contar calorías.</span>
             </h1>
 
             <p className="max-w-xl text-base leading-relaxed text-pretty text-zinc-400 sm:text-lg">
-              Registra tus comidas en segundos con inteligencia artificial, lleva tus entrenos,
-              construye rachas y mira tu progreso. Todo en una app que se instala desde el
-              navegador.
+              La IA calcula los macros de cada comida, tú registras tu entreno y Fitqo ajusta tu
+              plan con tus resultados reales. Tú solo pones la constancia.
             </p>
 
             <div className="flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row">
@@ -229,8 +231,8 @@ export default function LandingPage() {
             </div>
 
             <p className="flex items-center gap-2 text-xs text-zinc-500">
-              <Smartphone className="h-3.5 w-3.5" />
-              Gratis · Sin App Store · iPhone y Android
+              <Check className="h-3.5 w-3.5 text-emerald-400" strokeWidth={3} />
+              Gratis · Sin contraseña · Sin App Store
             </p>
           </div>
 
@@ -279,11 +281,11 @@ export default function LandingPage() {
               Inteligencia artificial
             </span>
             <h2 className="text-3xl font-black tracking-tight text-balance sm:text-4xl">
-              Olvídate de contar calorías a mano
+              Tu plato, analizado en segundos
             </h2>
             <p className="text-base leading-relaxed text-pretty text-zinc-400">
-              Contar macros es lo que hace que la mayoría abandone su dieta. Con Fitqo basta una
-              foto: la IA reconoce lo que hay en tu plato y hace las cuentas por ti.
+              Pesar, buscar y anotar cada ingrediente cansa a cualquiera. Con Fitqo basta una foto:
+              la IA reconoce lo que hay en tu plato y hace las cuentas por ti.
             </p>
             <ul className="flex flex-col gap-3">
               {aiPoints.map((point) => (
@@ -305,8 +307,8 @@ export default function LandingPage() {
           <Reveal>
             <SectionHeading
               eyebrow="Funciones"
-              title="Todo tu fitness en un solo lugar"
-              description="Nutrición, entrenamiento, progreso y motivación, sin saltar entre cinco apps distintas."
+              title="Una sola app para comer, entrenar y progresar"
+              description="Todo conectado: lo que comes ajusta tu plan y cada entreno suma a tu racha."
             />
           </Reveal>
 
@@ -335,7 +337,7 @@ export default function LandingPage() {
       >
         <div className="mx-auto flex max-w-6xl flex-col gap-12 px-5 py-20 sm:px-8 lg:py-28">
           <Reveal>
-            <SectionHeading eyebrow="Cómo funciona" title="Empieza en tres pasos" />
+            <SectionHeading eyebrow="Cómo funciona" title="Empieza hoy en tres pasos" />
           </Reveal>
 
           <div className="grid gap-4 md:grid-cols-3">
@@ -361,7 +363,7 @@ export default function LandingPage() {
             <SectionHeading
               eyebrow="Resultados"
               title="Lo que cambia cuando usas Fitqo"
-              description="Los resultados llegan con constancia. Fitqo quita la fricción para que no la pierdas."
+              description="Los resultados vienen de la constancia. Fitqo hace que ser constante sea fácil."
             />
           </Reveal>
 
@@ -390,7 +392,7 @@ export default function LandingPage() {
             />
           </Reveal>
 
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <Reveal>
               <div className="flex h-full flex-col gap-4 rounded-3xl border border-zinc-800/60 bg-zinc-950 p-6">
                 <h3 className="text-lg font-bold text-zinc-100">iPhone</h3>
@@ -424,8 +426,11 @@ export default function LandingPage() {
               </div>
             </Reveal>
 
-            {/* QR: only useful when browsing from a computer */}
-            <Reveal delay={0.2} className="hidden lg:block">
+            {/* QR: only useful on a computer (mouse/trackpad), whatever the width */}
+            <Reveal
+              delay={0.2}
+              className="hidden pointer-fine:block md:col-span-2 lg:col-span-1"
+            >
               <div className="flex h-full items-center gap-5 rounded-3xl border border-emerald-500/30 bg-emerald-500/5 p-6">
                 <InstallQr />
                 <div className="flex flex-col gap-2">
@@ -480,7 +485,7 @@ export default function LandingPage() {
                 <p className="max-w-md text-base text-pretty text-zinc-400">
                   Crea tu cuenta en un minuto, sin contraseña. Tu plan te espera.
                 </p>
-                <PrimaryCta>Comenzar gratis</PrimaryCta>
+                <PrimaryCta />
               </div>
             </div>
           </Reveal>
