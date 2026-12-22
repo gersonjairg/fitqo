@@ -6,9 +6,8 @@
  */
 
 export interface VisionRequest {
-  /** Image bytes, base64-encoded (no data: prefix). */
-  imageBase64: string;
-  mimeType: string;
+  /** Optional photo: base64 bytes (no data: prefix) and its MIME type. */
+  image?: { base64: string; mimeType: string };
   /** Instructions that ask for the MealAnalysis JSON (see helpers.ts). */
   prompt: string;
   /** Abort after this long; AppSync stops waiting at 30 s. */
@@ -18,7 +17,7 @@ export interface VisionRequest {
 export interface VisionProvider {
   readonly name: string;
   /** Returns the model's raw text answer; parsing is shared (helpers.ts). */
-  analyzeImage(request: VisionRequest): Promise<string>;
+  generate(request: VisionRequest): Promise<string>;
 }
 
 /** The provider's quota or rate limit was hit: the app tells the user to retry later. */

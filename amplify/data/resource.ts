@@ -173,6 +173,14 @@ const schema = a.schema({
     .returns(a.ref("MealAnalysis"))
     .authorization((allow) => [allow.authenticated()])
     .handler(a.handler.function(analyzeMeal)),
+
+  // Same Lambda: estimate foods from a text description ("2 tazas de arroz").
+  estimateFoods: a
+    .query()
+    .arguments({ description: a.string().required() })
+    .returns(a.ref("MealAnalysis"))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(analyzeMeal)),
 });
 
 export type Schema = ClientSchema<typeof schema>;

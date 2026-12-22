@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createGeminiProvider, extractText } from "./gemini.js";
 import { ProviderError, ProviderRateLimitError, getVisionProvider, parseModels } from "./index.js";
 
-const request = { imageBase64: "aGVsbG8=", mimeType: "image/jpeg", prompt: "p", timeoutMs: 10_000 };
+const request = { image: { base64: "aGVsbG8=", mimeType: "image/jpeg" }, prompt: "p", timeoutMs: 10_000 };
 
 const reply = (status: number, body: unknown) =>
   new Response(typeof body === "string" ? body : JSON.stringify(body), { status });
@@ -51,7 +51,7 @@ describe("Gemini provider", () => {
     const fetchMock = mockFetch(
       reply(200, { candidates: [{ content: { parts: [{ text: '{"isFood":' }, { text: "false}" }] } }] }),
     );
-    const text = await createGeminiProvider("key", ["model-x"]).analyzeImage(request);
+    const text = await createGeminiProvider("key", ["model-x"]).generate(request);
 
     expect(text).toBe('{"isFood":false}');
     const [url, init] = fetchMock.mock.calls[0];
@@ -64,7 +64,7 @@ describe("Gemini provider", () => {
 
   it("falls back to the next model when one is overloaded", async () => {
     const fetchMock = mockFetch(reply(503, "high demand"), ok("{}"));
-    const text = await createGeminiProvider("key", ["busy-model", "spare-model"]).analyzeImage(request);
+    const text = await createGeminiProvider("key", ["busy-model", "spare-model"]).generate(request);
 
     expect(text).toBe("{}");
     expect(fetchMock.mock.calls[0][0]).toContain("/busy-model:");
@@ -73,7 +73,7 @@ describe("Gemini provider", () => {
 
   it("reports a rate limit when every model is busy", async () => {
     mockFetch(reply(429, "quota"), reply(503, "high demand"));
-    await expect(createGeminiProvider("key", ["a", "b"]).analyzeImage(request)).rejects.toBeInstanceOf(
+    await expect(createGeminiProvider("key", ["a", "b"]).generate(request)).rejects.toBeInstanceOf(
       ProviderRateLimitError,
     );
   });
@@ -82,15 +82,24 @@ describe("Gemini provider", () => {
     const timeout = Object.assign(new Error("aborted"), { name: "TimeoutError" });
     const fetchMock = vi.fn().mockRejectedValueOnce(timeout).mockResolvedValueOnce(ok("{}"));
     vi.stubGlobal("fetch", fetchMock);
-    await expect(createGeminiProvider("key", ["slow", "fast"]).analyzeImage(request)).resolves.toBe("{}");
+    await expect(createGeminiProvider("key", ["slow", "fast"]).generate(request)).resolves.toBe("{}");
   });
 
   it("does not retry on errors that another model would not fix", async () => {
     const fetchMock = mockFetch(reply(403, "API key not valid"));
-    await expect(createGeminiProvider("key", ["a", "b"]).analyzeImage(request)).rejects.toBeInstanceOf(
+    await expect(createGeminiProvider("key", ["a", "b"]).generate(request)).rejects.toBeInstanceOf(
       ProviderError,
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Gemini provider, text only", () => {
+  it("sends only the prompt when there is no image", async () => {
+    const fetchMock = mockFetch(ok("{}"));
+    await createGeminiProvider("key", ["m"]).generate({ prompt: "2 huevos", timeoutMs: 10_000 });
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.contents[0].parts).toEqual([{ text: "2 huevos" }]);
   });
 });
 

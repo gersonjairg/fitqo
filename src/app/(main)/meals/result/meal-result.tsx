@@ -52,9 +52,9 @@ export default function MealResultPage() {
   const [mealType, setMealType] = useState<MealType>(draft?.mealType ?? "lunch");
   const [phase, setPhase] = useState<Phase>(photo ? "analyzing" : "ready");
   const [aiFoods, setAiFoods] = useState<DetectedFood[]>([]);
-  const [foods, setFoods] = useState<DetectedFood[]>([]);
+  const [foods, setFoods] = useState<DetectedFood[]>(draft?.foods ?? []);
   // Manual entry (no photo, or the AI could not help) starts with "add food" open.
-  const [startAdding, setStartAdding] = useState(!photo);
+  const [startAdding, setStartAdding] = useState(!photo && !draft?.foods?.length);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const started = useRef(false);
@@ -138,8 +138,14 @@ export default function MealResultPage() {
   return (
     <div className={mealLayout.page}>
       <MealHeader
-        title={photo ? "Análisis de comida" : "Registrar sin foto"}
-        subtitle={photo ? "Revisa y confirma los alimentos" : "Agrega lo que comiste"}
+        title={photo ? "Análisis de comida" : draft.foods?.length ? "Registrar de nuevo" : "Registrar sin foto"}
+        subtitle={
+          photo
+            ? "Revisa y confirma los alimentos"
+            : draft.foods?.length
+              ? "Ajusta lo que cambió y guarda"
+              : "Agrega lo que comiste"
+        }
         onBack={() => leave("/meals")}
       />
 

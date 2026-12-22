@@ -1,4 +1,4 @@
-import type { MealType } from "@/lib/types";
+import type { DetectedFood, MealType } from "@/lib/types";
 import type { PreparedPhoto } from "./image";
 
 /**
@@ -10,6 +10,8 @@ export interface MealDraft {
   mealType: MealType;
   /** Absent for manual entry. */
   photo?: PreparedPhoto;
+  /** Foods to start with: logging a saved meal again ("Registrar de nuevo"). */
+  foods?: DetectedFood[];
 }
 
 let draft: MealDraft | null = null;

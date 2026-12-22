@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAnalysis, sanitizeFood } from "./helpers.js";
+import { describePrompt, parseAnalysis, sanitizeFood } from "./helpers.js";
 
 describe("sanitizeFood", () => {
   it("normalises a valid food", () => {
@@ -67,5 +67,13 @@ describe("parseAnalysis", () => {
 
   it("throws on non-JSON text", () => {
     expect(() => parseAnalysis("Lo siento, no puedo ayudar")).toThrow();
+  });
+});
+
+describe("describePrompt", () => {
+  it("fences the user's text and asks for the shared JSON shape", () => {
+    const prompt = describePrompt("2 tazas de arroz");
+    expect(prompt).toContain("<description>\n2 tazas de arroz\n</description>");
+    expect(prompt).toContain('{"isFood": boolean, "foods": [');
   });
 });

@@ -32,7 +32,7 @@ class Overloaded extends Error {}
 async function callModel(
   apiKey: string,
   model: string,
-  { imageBase64, mimeType, prompt }: VisionRequest,
+  { image, prompt }: VisionRequest,
   timeoutMs: number,
 ): Promise<string> {
   let response: Response;
@@ -45,7 +45,10 @@ async function callModel(
         contents: [
           {
             role: "user",
-            parts: [{ inline_data: { mime_type: mimeType, data: imageBase64 } }, { text: prompt }],
+            parts: [
+              ...(image ? [{ inline_data: { mime_type: image.mimeType, data: image.base64 } }] : []),
+              { text: prompt },
+            ],
           },
         ],
         generationConfig: {
@@ -85,7 +88,7 @@ export function createGeminiProvider(apiKey: string, models: readonly string[]):
   if (models.length === 0) throw new Error("No Gemini model configured");
   return {
     name: "gemini",
-    async analyzeImage(request: VisionRequest) {
+    async generate(request: VisionRequest) {
       const deadline = Date.now() + request.timeoutMs;
       const busy: string[] = [];
       for (const [i, model] of models.entries()) {
