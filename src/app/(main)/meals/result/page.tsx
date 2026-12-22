@@ -68,7 +68,7 @@ export default function MealResultPage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 flex flex-col pb-32">
+    <div className="min-h-dvh bg-zinc-950 flex flex-col pb-32">
       {/* Header */}
       <div className="pt-14 pb-4 px-5 flex items-center gap-3">
         <button

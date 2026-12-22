@@ -170,4 +170,14 @@ describe("calculateTDEE", () => {
       expect(result.targetCarbs).toBeGreaterThan(0);
     });
   });
+
+  describe("maintenanceCalories", () => {
+    it("equals TDEE plus job adjustment, before the goal adjustment", () => {
+      const base = calculateTDEE({ ...baseMaleInput, jobType: "mixed" });
+      expect(base.maintenanceCalories).toBe(Math.round(base.tdee + 100));
+      const deficit = calculateTDEE({ ...baseMaleInput, jobType: "mixed", goal: "deficit", deficitLevel: "light" });
+      expect(deficit.maintenanceCalories).toBe(base.maintenanceCalories);
+      expect(deficit.targetCalories).toBe(deficit.maintenanceCalories - 300);
+    });
+  });
 });

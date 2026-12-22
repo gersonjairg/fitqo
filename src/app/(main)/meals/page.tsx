@@ -29,7 +29,7 @@ export default function MealsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 flex flex-col">
+    <div className="min-h-dvh bg-zinc-950 flex flex-col">
       {/* Header */}
       <div className="pt-14 pb-4 px-5">
         <h1 className="text-zinc-100 text-xl font-bold">Registrar comida</h1>

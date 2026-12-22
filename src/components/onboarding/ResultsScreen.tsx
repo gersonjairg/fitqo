@@ -7,6 +7,8 @@ import type { TDEEResult } from "@/lib/types";
 interface ResultsScreenProps {
   result: TDEEResult;
   onStart: () => void;
+  saving?: boolean;
+  error?: string | null;
 }
 
 function useCountUp(target: number, duration = 1200) {
@@ -65,8 +67,9 @@ function MacroCard({
   );
 }
 
-export default function ResultsScreen({ result, onStart }: ResultsScreenProps) {
+export default function ResultsScreen({ result, onStart, saving = false, error = null }: ResultsScreenProps) {
   const animatedCalories = useCountUp(result.targetCalories, 1400);
+  const goalDiff = result.targetCalories - result.maintenanceCalories;
 
   return (
     <div className="flex flex-col gap-6">
@@ -84,8 +87,14 @@ export default function ResultsScreen({ result, onStart }: ResultsScreenProps) {
           </span>
           <span className="text-zinc-500 text-xl mb-3">kcal</span>
         </div>
+        <p className="text-zinc-400 text-xs mt-2">
+          Mantenimiento: {result.maintenanceCalories.toLocaleString()} kcal
+          {goalDiff !== 0 && (
+            <> · Objetivo: {goalDiff > 0 ? "+" : "−"}{Math.abs(goalDiff)} kcal</>
+          )}
+        </p>
         <p className="text-zinc-500 text-xs mt-1">
-          BMR {result.bmr.toLocaleString()} · TDEE {result.tdee.toLocaleString()}
+          Metabolismo basal: {result.bmr.toLocaleString()} kcal
         </p>
       </motion.div>
 
@@ -145,15 +154,22 @@ export default function ResultsScreen({ result, onStart }: ResultsScreenProps) {
         </p>
       </motion.div>
 
+      {error && (
+        <p role="alert" className="text-sm text-red-400 text-center -mb-3">
+          {error}
+        </p>
+      )}
+
       {/* CTA */}
       <motion.button
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 1.1, duration: 0.4 }}
         onClick={onStart}
-        className="w-full rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-white font-bold text-base py-4 transition-colors shadow-sm"
+        disabled={saving}
+        className="w-full rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 disabled:opacity-60 text-white font-bold text-base py-4 transition-colors shadow-sm"
       >
-        ¡Empezar! 🚀
+        {saving ? "Guardando..." : "¡Empezar! 🚀"}
       </motion.button>
     </div>
   );
