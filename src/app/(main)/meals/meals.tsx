@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MealType } from "@/lib/types";
 import { MealTypeSelector } from "@/components/meals/MealTypeSelector";
@@ -238,6 +239,13 @@ export default function MealsPage() {
           >
             O registrar sin foto
           </button>
+
+          <p className="max-w-xs text-center text-xs leading-relaxed text-zinc-600">
+            Las fotos se analizan con la IA de Google; evita que salgan personas o documentos.{" "}
+            <Link href="/privacidad" className="text-zinc-400 underline underline-offset-2 hover:text-zinc-200">
+              Privacidad
+            </Link>
+          </p>
         </div>
       </div>
 

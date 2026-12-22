@@ -12,6 +12,34 @@ export interface MealAnalysisResult {
   foods: DetectedFood[];
 }
 
+/** The user used today's AI requests (limit set in the analyze-meal Lambda). */
+export class AiDailyLimitError extends Error {
+  constructor() {
+    super("AI_DAILY_LIMIT");
+    this.name = "AiDailyLimitError";
+  }
+}
+
+/** Same daily cap as the Lambda, shown in messages. */
+export const DAILY_AI_LIMIT = 25;
+
+/** Map the AI queries' stable error codes to typed errors. */
+export function throwAiError(errors: readonly { message: string }[] | undefined): void {
+  if (errors?.some((e) => e.message.includes("AI_DAILY_LIMIT"))) throw new AiDailyLimitError();
+  if (errors?.some((e) => e.message.includes("AI_RATE_LIMITED"))) throw new AnalysisRateLimitedError();
+}
+
+/** Spanish message for an AI request that failed. */
+export function aiErrorMessage(error: unknown): string {
+  if (error instanceof AiDailyLimitError) {
+    return `Usaste tus ${DAILY_AI_LIMIT} análisis con IA de hoy. Mañana se renuevan; mientras tanto agrega alimentos desde tus productos, tus frecuentes o a mano.`;
+  }
+  if (error instanceof AnalysisRateLimitedError) {
+    return "La IA está saturada en este momento. Intenta en unos segundos o agrégalo a mano.";
+  }
+  return "No pudimos completar el análisis. Revisa tu conexión e intenta de nuevo.";
+}
+
 /** The AI provider's quota is exhausted: the user should retry later. */
 export class AnalysisRateLimitedError extends Error {
   constructor() {
@@ -27,9 +55,7 @@ type AnalysisResponse = {
 
 /** Shared by both AI queries: map errors and keep only the food fields. */
 function toAnalysis({ data, errors }: AnalysisResponse): MealAnalysisResult {
-  if (errors?.some((e) => e.message.includes("AI_RATE_LIMITED"))) {
-    throw new AnalysisRateLimitedError();
-  }
+  throwAiError(errors);
   if (errors?.length || !data) {
     throw new Error(errors?.[0]?.message ?? "Meal analysis failed");
   }

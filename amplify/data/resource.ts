@@ -52,6 +52,19 @@ const schema = a.schema({
     .authorization((allow) => [allow.owner()]),
 
   /**
+   * AI requests per user and day ("<sub>#YYYY-MM-DD"), for the daily cap in the
+   * analyze-meal Lambda. Only that function can read or write it (schema-level
+   * rule below); users have no access, so they cannot reset their count.
+   */
+  AiUsage: a
+    .model({
+      count: a.integer().required(),
+    })
+    // Amplify needs a model-level rule; no user belongs to "admins" (only
+    // usable by a future admin tool), so users still cannot touch it.
+    .authorization((allow) => [allow.groups(["admins"])]),
+
+  /**
    * A packaged product the user logged from its nutrition label (or typed in),
    * remembered so the next time is one tap with exact values. Values are for
    * ONE serving as printed on the label.
@@ -225,7 +238,9 @@ const schema = a.schema({
     .returns(a.ref("MealAnalysis"))
     .authorization((allow) => [allow.authenticated()])
     .handler(a.handler.function(analyzeMeal)),
-});
+})
+  // The analyze-meal Lambda reads and writes AiUsage with its own IAM role.
+  .authorization((allow) => [allow.resource(analyzeMeal).to(["query", "mutate"])]);
 
 export type Schema = ClientSchema<typeof schema>;
 

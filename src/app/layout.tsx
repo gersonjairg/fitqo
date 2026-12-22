@@ -22,6 +22,10 @@ export const metadata: Metadata = {
   title: "Fitqo",
   description: "Macros con IA, entrenos, rachas y progreso corporal",
   manifest: "/manifest.json",
+  icons: {
+    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",

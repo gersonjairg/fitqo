@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -296,6 +297,27 @@ export default function ProfilePage() {
           <Row label="Trabajo" value={labelFor(JOB_OPTIONS, profile.jobType)} />
           <Row label="Objetivo" value={goalText(profile)} />
         </motion.section>
+
+        <motion.div {...fadeUp(0.12)} className="flex flex-col overflow-hidden rounded-3xl border border-zinc-800/60 bg-zinc-900/60">
+          {[
+            { href: "/profile/products", label: "Mis productos", detail: "Empacados guardados desde su tabla nutricional" },
+            { href: "/privacidad", label: "Privacidad", detail: "Qué datos guardamos y cómo se usa la IA" },
+          ].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="flex items-center gap-3 border-b border-zinc-800/60 px-4 py-3.5 last:border-0 hover:bg-zinc-800/40"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-zinc-100">{item.label}</span>
+                <span className="block text-xs text-zinc-500">{item.detail}</span>
+              </span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 text-zinc-600">
+                <path d="M9 6L15 12L9 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Link>
+          ))}
+        </motion.div>
 
         <motion.div {...fadeUp(0.15)}>
           <SecurityCard />

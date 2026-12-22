@@ -15,13 +15,15 @@ import {
 import { MealTypeSelector } from "@/components/meals/MealTypeSelector";
 import { clearMealDraft, getMealDraft } from "@/lib/meals/draft";
 import {
+  AiDailyLimitError,
   AnalysisRateLimitedError,
+  DAILY_AI_LIMIT,
   type MealAnalysisResult,
   analyzeMealPhoto,
   saveMeal,
 } from "@/lib/data/meals";
 
-type Phase = "analyzing" | "ready" | "notFood" | "busy" | "error";
+type Phase = "analyzing" | "ready" | "notFood" | "busy" | "limit" | "error";
 
 function MessageCard({
   title,
@@ -71,7 +73,15 @@ export default function MealResultPage() {
         setFoods(result.foods);
         setPhase("ready");
       })
-      .catch((error) => setPhase(error instanceof AnalysisRateLimitedError ? "busy" : "error"));
+      .catch((error) =>
+        setPhase(
+          error instanceof AiDailyLimitError
+            ? "limit"
+            : error instanceof AnalysisRateLimitedError
+              ? "busy"
+              : "error",
+        ),
+      );
   }, []);
 
   function retryAnalysis() {
@@ -188,6 +198,17 @@ export default function MealResultPage() {
               </button>
               <button type="button" className={secondaryButton} onClick={addManually}>
                 Agregar manualmente
+              </button>
+            </MessageCard>
+          )}
+
+          {phase === "limit" && (
+            <MessageCard
+              title="Llegaste al límite de hoy"
+              description={`Usaste tus ${DAILY_AI_LIMIT} análisis con IA de hoy. Mañana se renuevan; mientras tanto puedes agregar los alimentos desde tus productos, tus frecuentes o a mano.`}
+            >
+              <button type="button" className={primaryButton} onClick={addManually}>
+                Agregar alimentos
               </button>
             </MessageCard>
           )}

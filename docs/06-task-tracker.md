@@ -25,7 +25,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 |---|------|--------|-------|
 | 1.1 | Create Next.js + TypeScript project | ✅ | Next.js 16 + App Router |
 | 1.2 | Configure Tailwind + shadcn/ui | ✅ | Tailwind v4 + shadcn initialized |
-| 1.3 | Configure PWA (manifest, service worker) | ✅ | Manifest + meta tags (icons pending) |
+| 1.3 | Configure PWA (manifest, service worker) | ✅ | Manifest + meta tags; icons in `public/icons` (192, 512, maskable, apple-touch) |
 | 1.4 | Initialize Amplify Gen 2 | ✅ | Backend defined in amplify/ |
 | 1.5 | Configure Auth (Cognito) | ✅ | Email login, email code verification; deployed to sandbox user pool |
 | 1.6 | Configure Storage (S3) | ✅ | meal-photos, body-photos, share-cards |
@@ -48,7 +48,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | 2.7 | Save profile to DynamoDB | ✅ | Saved on results "¡Empezar!" (`src/lib/data/profile.ts`, update-or-create). Name/email prefilled from Cognito |
 | 2.8 | Post-login routing (onboarding vs dashboard by profile) | ✅ | Login → /dashboard, which redirects to /onboarding when there is no profile |
 | 2.9 | Profile screen + sign out | ✅ | `/profile`: plan + data, "Actualizar mis datos" (onboarding prefilled from profile), sign out |
-| 2.10 | Facebook login | ✅ | Same setup as Google. Meta app in development mode: only admins/testers until published (needs a privacy policy URL) |
+| 2.10 | Facebook login | ✅ | Same setup as Google. Meta app in development mode: only admins/testers until published (needs a privacy policy URL: `/privacidad`) |
 | 2.11 | Face ID / fingerprint (passkeys) | ✅ | Cognito WebAuthn; relying party = localhost (sandbox) / `<branch>.<appId>.amplifyapp.com`. Enable prompt on dashboard, manage in Perfil → Seguridad. Passkeys break if the domain changes (9.8) |
 | 2.12 | One account per email (link social identities) | ✅ | Pre sign-up Lambda links Google/Facebook to the native user (creates it if missing), then forces one redirect retry (`FITQO_LINKED_RETRY`) |
 
@@ -72,6 +72,8 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | 3.12 | Frequent foods + log a meal again | 🟡 | "Tus frecuentes" in "Agregar alimento" (from the last 60 days of meals, one tap); "Registrar de nuevo hoy" on a saved meal. Repeat flow test pending |
 | 3.13 | Nutrition label photo + servings ("comí 2 de 6 galletas") | ✅ | `readNutritionLabel` query (1600 px photo; per-serving values cross-checked against per-100 g). Amount in units / servings / grams. Products saved per user (`Product` model) and matched from the typed text ("2 galletas festival") |
 | 3.14 | Barcode scan (Open Food Facts) | ⬜ | Optional: free, but Latin American coverage uncertain |
+| 3.15 | Manage saved products | ✅ | `/profile/products` (from Perfil): correct or delete products saved from labels |
+| 3.16 | Per-user daily AI cap | ✅ | 25 AI requests/day (photos, text, labels), day rolls over at midnight UTC-5; counted in `AiUsage` (only the Lambda can access it; failed AI calls are refunded). Client shows "Llegaste al límite de hoy" |
 
 ---
 
@@ -153,6 +155,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | 9.9 | Marketing landing page (mobile + desktop) | ✅ | `src/app/(marketing)/`: hero, AI, features, how it works, outcomes, install (QR on desktop), FAQ, developer credit in the footer (live GitHub avatar). Static, same domain as the app |
 | 9.10 | App on desktop, stage 1 | ✅ | `(main)` content and tab bar centered in a `max-w-lg` column |
 | 9.11 | App on desktop, stage 2 | ✅ | `SideNav` replaces the tab bar at `lg:`; two-column dashboard and meal screens; capture screen is a drag / paste / click drop zone on mouse devices (`pointer-fine:`); food editor is a centered dialog |
+| 9.12 | Privacy notice | ✅ | `/privacidad` (Spanish, plain language): data kept, services (AWS, Gemini free tier may use content), user choices. Linked from the landing footer, Perfil and the capture screen. Contact is the developer's GitHub until there is an email |
 
 ---
 
@@ -163,11 +166,11 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | Phase 0: Planning | 6 | 6 | 100% |
 | Phase 1: Setup | 9 | 7 | 78% |
 | Phase 2: Onboarding | 12 | 12 | 100% |
-| Phase 3: Dashboard + AI | 14 | 10 | 71% |
+| Phase 3: Dashboard + AI | 16 | 12 | 75% |
 | Phase 4: Workouts | 6 | 0 | 0% |
 | Phase 5: Streaks | 8 | 0 | 0% |
 | Phase 6: Body Tracking | 6 | 0 | 0% |
 | Phase 7: Diet Adjustment | 5 | 0 | 0% |
 | Phase 8: Social | 3 | 0 | 0% |
-| Phase 9: Polish | 11 | 3 | 27% |
-| **Total** | **80** | **38** | **48%** |
+| Phase 9: Polish | 12 | 4 | 33% |
+| **Total** | **83** | **41** | **49%** |

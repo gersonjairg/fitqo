@@ -19,6 +19,7 @@ import {
 import { PhoneMockup } from "@/components/landing/PhoneMockup";
 import { InstallQr } from "@/components/landing/InstallQr";
 import { Reveal } from "@/components/landing/Reveal";
+import { StandaloneRedirect } from "@/components/landing/StandaloneRedirect";
 
 export const metadata: Metadata = {
   title: "Fitqo: cuenta calorías y macros con una foto",
@@ -198,6 +199,9 @@ function PrimaryCta({
 export default function LandingPage() {
   return (
     <>
+      {/* Installed app: skip the landing (only here, so /privacidad still opens). */}
+      <StandaloneRedirect />
+
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute inset-0">
