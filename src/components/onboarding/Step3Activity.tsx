@@ -13,7 +13,7 @@ interface Step3Props {
   onChange: (updates: Partial<Step3Data>) => void;
 }
 
-const ACTIVITY_OPTIONS: {
+export const ACTIVITY_OPTIONS: {
   value: Exclude<ActivityLevel, "">;
   label: string;
   description: string;
@@ -51,7 +51,7 @@ const ACTIVITY_OPTIONS: {
   },
 ];
 
-const JOB_OPTIONS: {
+export const JOB_OPTIONS: {
   value: Exclude<JobType, "">;
   label: string;
   description: string;

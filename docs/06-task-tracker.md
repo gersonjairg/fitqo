@@ -47,7 +47,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | 2.6 | Results screen (your daily plan) | ✅ | Animated count-up macros display |
 | 2.7 | Save profile to DynamoDB | ✅ | Saved on results "¡Empezar!" (`src/lib/data/profile.ts`, update-or-create). Name/email prefilled from Cognito |
 | 2.8 | Post-login routing (onboarding vs dashboard by profile) | ✅ | Login → /dashboard, which redirects to /onboarding when there is no profile |
-| 2.9 | Profile screen + sign out | ⬜ | "Perfil" tab links to /profile, which doesn't exist yet; no logout anywhere |
+| 2.9 | Profile screen + sign out | ✅ | `/profile`: plan + data, "Actualizar mis datos" (onboarding prefilled from profile), sign out |
 
 ---
 
@@ -151,7 +151,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 |-------|------------|-----------|---|
 | Phase 0: Planning | 6 | 6 | 100% |
 | Phase 1: Setup | 9 | 7 | 78% |
-| Phase 2: Onboarding | 9 | 7 | 78% |
+| Phase 2: Onboarding | 9 | 8 | 89% |
 | Phase 3: Dashboard + AI | 9 | 6 | 67% |
 | Phase 4: Workouts | 6 | 0 | 0% |
 | Phase 5: Streaks | 8 | 0 | 0% |
@@ -159,4 +159,4 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | Phase 7: Diet Adjustment | 5 | 0 | 0% |
 | Phase 8: Social | 3 | 0 | 0% |
 | Phase 9: Polish | 8 | 0 | 0% |
-| **Total** | **69** | **26** | **38%** |
+| **Total** | **69** | **27** | **39%** |
