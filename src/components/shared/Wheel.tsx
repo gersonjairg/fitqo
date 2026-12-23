@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 export const WHEEL_ITEM = 40; // px, matches h-10
 export const WHEEL_VISIBLE = 5;
@@ -28,7 +28,6 @@ export function Wheel<T>({
   isDisabled?: (item: T) => boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Start on the current value (the wheel mounts each time the sheet opens).
   useLayoutEffect(() => {
@@ -36,18 +35,14 @@ export function Wheel<T>({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on mount
   }, []);
 
-  useEffect(() => () => {
-    if (settle.current) clearTimeout(settle.current);
-  }, []);
-
+  // Report the item in the band on every scroll event, not after it settles:
+  // a debounced update could miss the last move when "Listo" is tapped right
+  // after scrolling (or while iOS momentum is still running).
   function onScroll() {
-    if (settle.current) clearTimeout(settle.current);
-    settle.current = setTimeout(() => {
-      const el = ref.current;
-      if (!el) return;
-      const i = Math.min(items.length - 1, Math.max(0, Math.round(el.scrollTop / ITEM)));
-      if (i !== index) onIndex(i);
-    }, 90);
+    const el = ref.current;
+    if (!el) return;
+    const i = Math.min(items.length - 1, Math.max(0, Math.round(el.scrollTop / ITEM)));
+    if (i !== index) onIndex(i);
   }
 
   return (
@@ -80,7 +75,7 @@ export function Wheel<T>({
                 }
               }}
               className={`flex h-10 w-full snap-center items-center justify-center text-xl tabular-nums transition-colors ${
-                selected ? "font-semibold text-zinc-50" : disabled ? "text-zinc-700" : "text-zinc-500"
+                disabled ? "text-zinc-700" : selected ? "font-semibold text-zinc-50" : "text-zinc-500"
               }`}
             >
               {render(item)}

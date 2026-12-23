@@ -4,6 +4,7 @@
  */
 export const LAST_EMAIL_KEY = "fitqo:lastEmail";
 export const PROMPT_DISMISSED_KEY = "fitqo:passkeyPromptDismissed";
+export const PASSKEY_HERE_KEY = "fitqo:passkeyOnThisDevice";
 
 /** True when the browser can run WebAuthn (secure context + PublicKeyCredential). */
 export function isWebAuthnSupported(): boolean {
@@ -52,15 +53,40 @@ export function dismissPrompt(): void {
   write(PROMPT_DISMISSED_KEY, "1");
 }
 
-/** Whether to offer enabling a passkey after an email-code sign-in. */
+/**
+ * Whether this device already has a passkey for the user. Cognito lists the
+ * account's passkeys but not which device holds each one, so the device keeps
+ * its own hint (set after enabling one here, or when the browser says it
+ * already has one).
+ */
+export function hasPasskeyHere(): boolean {
+  if (typeof window === "undefined") return false;
+  return read(PASSKEY_HERE_KEY) === "1";
+}
+
+export function markPasskeyHere(): void {
+  if (typeof window === "undefined") return;
+  write(PASSKEY_HERE_KEY, "1");
+}
+
+/** The browser refused to register because this device already has a passkey. */
+export function isPasskeyAlreadyHereError(err: unknown): boolean {
+  const name = (err as { name?: string } | null)?.name;
+  return name === "PasskeyAlreadyExists" || name === "InvalidStateError";
+}
+
+/**
+ * Whether to offer enabling a passkey after an email-code sign-in: on every
+ * device without one, even if the account has passkeys elsewhere (Face ID on
+ * the phone doesn't let the PC in).
+ */
 export function shouldShowPasskeyPrompt(input: {
   supported: boolean;
   dismissed: boolean;
-  credentialCount: number;
+  /** This device already has a passkey (see hasPasskeyHere). */
+  registeredHere: boolean;
   /** Passkey sign-in needs an email login id (not available for social users). */
   hasLoginId: boolean;
 }): boolean {
-  return (
-    input.supported && input.hasLoginId && !input.dismissed && input.credentialCount === 0
-  );
+  return input.supported && input.hasLoginId && !input.dismissed && !input.registeredHere;
 }

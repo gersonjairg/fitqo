@@ -60,6 +60,9 @@ export function TimePicker({
   const maxHour = max ? Number(max.slice(0, 2)) : 23;
   const maxMinute = max && shownHour === maxHour ? Number(max.slice(3, 5)) : 59;
   const valueMinute = value !== null && hour === null ? Number(value.slice(3, 5)) : null;
+  const wheelTime = `${pad(to24(wheel.hour12, wheel.pm))}:${pad(wheel.minute)}`;
+  // Nothing in the future: say so instead of silently saving another time.
+  const wheelInFuture = !!max && wheelTime > max;
 
   const close = useCallback(() => {
     setOpen(false);
@@ -141,6 +144,7 @@ export function TimePicker({
               index={wheel.minute}
               onIndex={(i) => setWheel((w) => ({ ...w, minute: i }))}
               render={(m) => pad(m)}
+              isDisabled={(m) => !!max && to24(wheel.hour12, wheel.pm) === maxHour && m > Number(max.slice(3, 5))}
             />
             <Wheel
               label="am o pm"
@@ -151,16 +155,19 @@ export function TimePicker({
               isDisabled={(p) => p === "pm" && maxHour < 12}
             />
           </WheelGroup>
+          {wheelInFuture && (
+            <p role="alert" className="-mb-1 text-center text-sm text-amber-400">
+              Esa hora aún no llega. Si fue ayer, cambia el día.
+            </p>
+          )}
           <button
             type="button"
+            disabled={wheelInFuture}
             onClick={() => {
-              let picked = `${pad(to24(wheel.hour12, wheel.pm))}:${pad(wheel.minute)}`;
-              // Never in the future: snap back to the latest allowed time.
-              if (max && picked > max) picked = max;
-              onChange(picked);
+              onChange(wheelTime);
               close();
             }}
-            className="rounded-2xl bg-emerald-500 py-3.5 text-base font-bold text-zinc-950 active:bg-emerald-600"
+            className="rounded-2xl bg-emerald-500 py-3.5 text-base font-bold text-zinc-950 active:bg-emerald-600 disabled:bg-zinc-800 disabled:text-zinc-500"
           >
             Listo
           </button>

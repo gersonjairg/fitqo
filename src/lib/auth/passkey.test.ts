@@ -8,6 +8,9 @@ import {
   isPromptDismissed,
   isWebAuthnSupported,
   setLastEmail,
+  hasPasskeyHere,
+  isPasskeyAlreadyHereError,
+  markPasskeyHere,
   shouldShowPasskeyPrompt,
 } from "./passkey";
 
@@ -66,18 +69,33 @@ describe("prompt dismissal", () => {
 });
 
 describe("shouldShowPasskeyPrompt", () => {
-  const base = { supported: true, dismissed: false, credentialCount: 0, hasLoginId: true };
+  const base = { supported: true, dismissed: false, registeredHere: false, hasLoginId: true };
 
-  it("shows when supported, not dismissed and no passkeys", () => {
+  it("shows when supported, not dismissed and no passkey on this device", () => {
     expect(shouldShowPasskeyPrompt(base)).toBe(true);
   });
 
   it.each([
     { supported: false },
     { dismissed: true },
-    { credentialCount: 1 },
+    { registeredHere: true },
     { hasLoginId: false },
   ])("hides when %o", (override) => {
     expect(shouldShowPasskeyPrompt({ ...base, ...override })).toBe(false);
+  });
+});
+
+describe("passkey on this device", () => {
+  it("defaults to none and persists the mark", () => {
+    expect(hasPasskeyHere()).toBe(false);
+    markPasskeyHere();
+    expect(hasPasskeyHere()).toBe(true);
+  });
+
+  it("recognizes the browser's 'already registered' errors", () => {
+    expect(isPasskeyAlreadyHereError({ name: "InvalidStateError" })).toBe(true);
+    expect(isPasskeyAlreadyHereError({ name: "PasskeyAlreadyExists" })).toBe(true);
+    expect(isPasskeyAlreadyHereError({ name: "NotAllowedError" })).toBe(false);
+    expect(isPasskeyAlreadyHereError(null)).toBe(false);
   });
 });
