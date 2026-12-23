@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { type StreakAlert, streakAlert } from "@/lib/streaks/messages";
 import type { Streaks } from "@/lib/streaks/streaks";
+import { localDateString } from "@/lib/utils/date";
 
 const DISMISSED_PREFIX = "fitqo:streakAlert:";
 
@@ -33,7 +34,7 @@ const TONE: Record<StreakAlert["tone"], string> = {
 export function StreakBanner({ streaks }: { streaks: Streaks | null }) {
   const [dismissedNow, setDismissedNow] = useState<string | null>(null);
   // Rendered on the client only (behind AuthGuard): the local hour is safe.
-  const alert = streaks ? streakAlert(streaks, new Date().getHours()) : null;
+  const alert = streaks ? streakAlert(streaks, new Date().getHours(), localDateString()) : null;
   const visible = alert && alert.key !== dismissedNow && !isDismissed(alert.key) ? alert : null;
 
   return (

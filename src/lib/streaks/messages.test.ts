@@ -20,16 +20,20 @@ function streaks(partial: Partial<Streaks> = {}): Streaks {
       best: { count: 0, start: null },
       today: "pending",
       remaining: { calories: 0, protein: 0 },
+      freezes: 0,
+      frozenDays: new Set<string>(),
+      week: [],
     },
     workout: week(),
-    combined: week(),
     ...partial,
   };
 }
 
+const TODAY = "2026-12-23";
+
 describe("streakAlert", () => {
   it("is null when nothing is going on", () => {
-    expect(streakAlert(streaks(), 20)).toBeNull();
+    expect(streakAlert(streaks(), 20, TODAY)).toBeNull();
   });
 
   it("celebrates a nutrition milestone once today is done", () => {
@@ -39,9 +43,12 @@ describe("streakAlert", () => {
         best: { count: 7, start: "2026-12-17" },
         today: "done",
         remaining: { calories: 0, protein: 0 },
+        freezes: 0,
+        frozenDays: new Set<string>(),
+        week: [],
       },
     });
-    expect(streakAlert(s, 9)).toMatchObject({
+    expect(streakAlert(s, 9, TODAY)).toMatchObject({
       key: "milestone:nutrition:7:2026-12-17",
       tone: "celebrate",
       title: "¡Una semana entera cumpliendo tu nutrición!",
@@ -55,10 +62,13 @@ describe("streakAlert", () => {
         best: { count: 5, start: "2026-12-18" },
         today: "pending",
         remaining: { calories: 1300, protein: 40 },
+        freezes: 0,
+        frozenDays: new Set<string>(),
+        week: [],
       },
     });
-    expect(streakAlert(s, 12)).toBeNull();
-    expect(streakAlert(s, 19)).toMatchObject({
+    expect(streakAlert(s, 12, TODAY)).toBeNull();
+    expect(streakAlert(s, 19, TODAY)).toMatchObject({
       tone: "warning",
       title: "No pierdas tu racha de 5 días",
       body: "Hoy te faltan 1,300 kcal y 40 g de proteína.",
@@ -73,7 +83,7 @@ describe("streakAlert", () => {
         atRisk: true,
       }),
     });
-    expect(streakAlert(s, 10)).toMatchObject({
+    expect(streakAlert(s, 10, TODAY)).toMatchObject({
       title: "No pierdas tu racha de 3 semanas",
       body: "Te faltan 2 entrenos esta semana para cumplir tu meta.",
     });
@@ -81,6 +91,21 @@ describe("streakAlert", () => {
 
   it("tells when the workout streak can't be kept this week", () => {
     const s = streaks({ workout: week({ current: { count: 2, start: "2026-12-07" }, lost: true }) });
-    expect(streakAlert(s, 10)).toMatchObject({ tone: "info", title: "Tu racha de 2 semanas termina esta semana" });
+    expect(streakAlert(s, 10, TODAY)).toMatchObject({ tone: "info", title: "Tu racha de 2 semanas termina esta semana" });
+  });
+
+  it("says when a freeze saved the streak yesterday", () => {
+    const s = streaks({
+      nutrition: {
+        current: { count: 9, start: "2026-12-14" },
+        best: { count: 9, start: "2026-12-14" },
+        today: "pending",
+        remaining: { calories: 500, protein: 0 },
+        freezes: 0,
+        frozenDays: new Set(["2026-12-22"]),
+        week: [],
+      },
+    });
+    expect(streakAlert(s, 10, TODAY)).toMatchObject({ emoji: "🧊", title: "Un protector salvó tu racha" });
   });
 });

@@ -20,6 +20,8 @@ export interface ProfileInput {
   targetProtein: number;
   targetCarbs: number;
   targetFat: number;
+  /** Weekly workout goal history, JSON (see src/lib/streaks/goals.ts). */
+  workoutGoals?: string;
 }
 
 let client: ReturnType<typeof generateClient<Schema>> | null = null;

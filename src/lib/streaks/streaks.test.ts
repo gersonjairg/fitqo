@@ -87,6 +87,7 @@ describe("nutritionStreak", () => {
 });
 
 describe("workoutStreak", () => {
+  const three = () => 3;
   // Wednesday: Mon–Wed done, 5 days left including today.
   const today = "2026-12-23";
   const fullWeeks = [
@@ -96,55 +97,99 @@ describe("workoutStreak", () => {
   ];
 
   it("counts weeks reaching the goal, the current one once met", () => {
-    const pending = workoutStreak([...fullWeeks, "2026-12-21"], 3, today);
+    const pending = workoutStreak([...fullWeeks, "2026-12-21"], three, today);
     expect(pending.current).toEqual({ count: 3, start: "2026-11-30" });
     expect(pending.thisWeek).toEqual({ done: 1, goal: 3, daysLeft: 5, met: false });
     expect(pending.atRisk).toBe(false);
 
-    const met = workoutStreak([...fullWeeks, "2026-12-21", "2026-12-22", "2026-12-23"], 3, today);
+    const met = workoutStreak([...fullWeeks, "2026-12-21", "2026-12-22", "2026-12-23"], three, today);
     expect(met.current.count).toBe(4);
     expect(met.thisWeek.met).toBe(true);
   });
 
   it("counts several workouts on one day once", () => {
-    const s = workoutStreak(["2026-12-21", "2026-12-21", "2026-12-21"], 3, today);
+    const s = workoutStreak(["2026-12-21", "2026-12-21", "2026-12-21"], three, today);
     expect(s.thisWeek.done).toBe(1);
   });
 
   it("breaks after a week under the goal", () => {
-    const s = workoutStreak(["2026-12-01", "2026-12-03", "2026-12-05", "2026-12-08"], 3, today);
+    const s = workoutStreak(["2026-12-01", "2026-12-03", "2026-12-05", "2026-12-08"], three, today);
     expect(s.current.count).toBe(0);
     expect(s.best.count).toBe(1);
   });
 
+  it("judges each week by the goal it had", () => {
+    // Goal 3 until Dec 14, then 2: the week of Dec 14 needs only 2.
+    const goalFor = (week: string) => (week >= "2026-12-14" ? 2 : 3);
+    const s = workoutStreak(["2026-12-08", "2026-12-09", "2026-12-10", "2026-12-14", "2026-12-16"], goalFor, today);
+    expect(s.current).toEqual({ count: 2, start: "2026-12-07" });
+    expect(s.thisWeek.goal).toBe(2);
+  });
+
   it("flags risk late in the week and loss when out of reach", () => {
     // Saturday: 2 days left; 1 of 3 done → needs 2: at risk.
-    const sat = workoutStreak([...fullWeeks, "2026-12-21"], 3, "2026-12-26");
+    const sat = workoutStreak([...fullWeeks, "2026-12-21"], three, "2026-12-26");
     expect(sat.atRisk).toBe(true);
     // Sunday: 1 day left; needs 2: lost.
-    const sun = workoutStreak([...fullWeeks, "2026-12-21"], 3, "2026-12-27");
+    const sun = workoutStreak([...fullWeeks, "2026-12-21"], three, "2026-12-27");
     expect(sun.lost).toBe(true);
     expect(sun.atRisk).toBe(false);
   });
 });
 
 describe("computeStreaks", () => {
-  it("counts perfect weeks: workout goal plus 5 nutrition days", () => {
-    const today = "2026-12-23";
-    const totals = new Map<string, DayTotals>();
-    // Week of Dec 14: 5 nutrition days. Week of Dec 7: only 4.
-    for (const d of ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18"]) totals.set(d, hit);
-    for (const d of ["2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10"]) totals.set(d, hit);
-    const workouts = ["2026-12-07", "2026-12-09", "2026-12-11", "2026-12-14", "2026-12-16", "2026-12-18"];
-    const s = computeStreaks({ totalsByDate: totals, workoutDates: workouts, targets, weeklyGoal: 3, today });
-    expect(s.workout.current.count).toBe(2);
-    expect(s.combined.current).toEqual({ count: 1, start: "2026-12-14" });
-    expect(s.combined.best.count).toBe(1);
+  it("returns both streaks", () => {
+    const s = computeStreaks({
+      totalsByDate: days({ "2026-12-22": hit }),
+      workoutDates: ["2026-12-21"],
+      targets,
+      goalFor: () => 1,
+      today: "2026-12-23",
+    });
+    expect(s.nutrition.current.count).toBe(1);
+    expect(s.workout.current.count).toBe(1);
+  });
+});
+
+describe("streak freezes", () => {
+  const today = "2026-12-23";
+  function run(from: string, count: number): Record<string, DayTotals> {
+    return Object.fromEntries(Array.from({ length: count }, (_, i) => [addDays(from, i), hit]));
+  }
+
+  it("earns a freeze every 7 days, up to 2", () => {
+    expect(nutritionStreak(days(run("2026-12-16", 7)), targets, today).freezes).toBe(1);
+    expect(nutritionStreak(days(run("2026-12-02", 21)), targets, today).freezes).toBe(2);
+    expect(nutritionStreak(days(run("2026-12-17", 6)), targets, today).freezes).toBe(0);
   });
 
-  it("clamps the weekly goal to 1–7", () => {
-    const s = computeStreaks({ totalsByDate: new Map(), workoutDates: [], targets, weeklyGoal: 12, today: "2026-12-23" });
-    expect(s.workout.thisWeek.goal).toBe(7);
+  it("spends a freeze on a missed day and keeps the streak", () => {
+    // Dec 8–14 on target (earns 1), Dec 15 missed (frozen), Dec 16–22 on target.
+    const s = nutritionStreak(days({ ...run("2026-12-08", 7), "2026-12-15": miss, ...run("2026-12-16", 7) }), targets, today);
+    expect(s.current).toEqual({ count: 14, start: "2026-12-08" });
+    expect(s.frozenDays).toEqual(new Set(["2026-12-15"]));
+    expect(s.freezes).toBe(1); // spent one, earned one at 14
+  });
+
+  it("breaks when there's no freeze left", () => {
+    const s = nutritionStreak(
+      days({ ...run("2026-12-08", 7), "2026-12-15": miss, "2026-12-16": miss, ...run("2026-12-17", 6) }),
+      targets,
+      today,
+    );
+    expect(s.current).toEqual({ count: 6, start: "2026-12-17" });
+    expect(s.best.count).toBe(7);
+  });
+
+  it("covers a day with nothing logged too", () => {
+    const totals = run("2026-12-08", 7); // Dec 15 not logged at all
+    Object.assign(totals, run("2026-12-16", 7));
+    expect(nutritionStreak(days(totals), targets, today).current.count).toBe(14);
+  });
+
+  it("marks this week's days", () => {
+    const s = nutritionStreak(days({ "2026-12-21": hit, "2026-12-22": miss, "2026-12-23": miss }), targets, today);
+    expect(s.week.map((d) => d.state)).toEqual(["done", "missed", "today", "future", "future", "future", "future"]);
   });
 });
 

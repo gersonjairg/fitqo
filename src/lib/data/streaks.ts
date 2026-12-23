@@ -1,10 +1,6 @@
 import { localDateString } from "@/lib/utils/date";
-import {
-  DEFAULT_WEEKLY_WORKOUT_GOAL,
-  type DayTotals,
-  type Streaks,
-  computeStreaks,
-} from "@/lib/streaks/streaks";
+import { type DayTotals, type Streaks, computeStreaks } from "@/lib/streaks/streaks";
+import { type GoalChange, goalForWeek, parseGoals, scheduleGoal } from "@/lib/streaks/goals";
 import { getDataClient, listAll, type UserProfile } from "./profile";
 
 /** Calories and protein per day, from every meal (corrected values first). */
@@ -35,29 +31,37 @@ export async function loadWorkoutDates(): Promise<string[]> {
   return workouts.map((w) => w.date);
 }
 
-export function weeklyGoalOf(profile: UserProfile): number {
-  return profile.weeklyWorkoutGoal ?? DEFAULT_WEEKLY_WORKOUT_GOAL;
+export function workoutGoalsOf(profile: UserProfile): GoalChange[] {
+  return parseGoals(profile.workoutGoals);
 }
 
 /**
- * The user's streaks from their whole history. Targets are the profile's
- * current ones (past targets aren't stored).
+ * The user's streaks from their whole history. Nutrition uses the profile's
+ * current targets (past targets aren't stored); each workout week uses the
+ * goal it had.
  */
 export async function loadStreaks(profile: UserProfile): Promise<Streaks> {
   const [totalsByDate, workoutDates] = await Promise.all([loadDayTotals(), loadWorkoutDates()]);
+  const goals = workoutGoalsOf(profile);
   return computeStreaks({
     totalsByDate,
     workoutDates,
     targets: { calories: profile.targetCalories ?? 0, protein: profile.targetProtein ?? 0 },
-    weeklyGoal: weeklyGoalOf(profile),
+    goalFor: (week) => goalForWeek(goals, week),
     today: localDateString(),
   });
 }
 
-export async function saveWeeklyGoal(profile: UserProfile, goal: number): Promise<UserProfile> {
+/**
+ * Change the weekly workout goal. From next Monday, except the very first
+ * goal (onboarding), which applies right away.
+ */
+export async function saveWorkoutGoal(profile: UserProfile, goal: number): Promise<UserProfile> {
+  const current = workoutGoalsOf(profile);
+  const goals = scheduleGoal(current, goal, localDateString(), current.length === 0);
   const { data, errors } = await getDataClient().models.UserProfile.update({
     id: profile.id,
-    weeklyWorkoutGoal: goal,
+    workoutGoals: JSON.stringify(goals),
   });
   if (errors?.length) throw new Error(errors[0].message);
   if (!data) throw new Error("Profile not updated");

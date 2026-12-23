@@ -2,12 +2,12 @@
  * Streaks, computed from the user's history (no stored counters, so editing,
  * deleting or back-dating a meal or workout can never leave them out of sync).
  *
- * - Nutrition: consecutive days "on target" (calories within ±10% of the goal
- *   and protein at least 90% of it).
- * - Workout: consecutive weeks (Monday–Sunday) reaching the weekly workout
- *   goal, so rest days don't break it.
- * - Combined ("semanas perfectas"): consecutive weeks reaching the workout goal
- *   and at least PERFECT_WEEK_NUTRITION_DAYS nutrition days.
+ * - Nutrition (the main streak, days): a day counts when calories are within
+ *   ±10% of the target and protein is at least 90% of it. Every 7 days in a
+ *   row earn a streak freeze ("protector", max 2): a missed day uses one and
+ *   the streak goes on (the day itself doesn't add to the count).
+ * - Workout (weeks): consecutive Monday–Sunday weeks reaching the weekly goal
+ *   in force that week (see goals.ts), so rest days don't break it.
  *
  * Today and the current week are still in progress: they extend a streak once
  * done, but not being done yet never breaks it.
@@ -15,8 +15,10 @@
 
 export const CALORIE_MARGIN = 0.1;
 export const MIN_PROTEIN_RATIO = 0.9;
-export const PERFECT_WEEK_NUTRITION_DAYS = 5;
-export const DEFAULT_WEEKLY_WORKOUT_GOAL = 3;
+/** A freeze is earned every FREEZE_EVERY days in a row... */
+export const FREEZE_EVERY = 7;
+/** ...up to this many held at once. */
+export const MAX_FREEZES = 2;
 
 export const DAY_MILESTONES = [7, 14, 30, 60, 90, 180, 365];
 export const WEEK_MILESTONES = [4, 8, 12, 26, 52];
@@ -63,7 +65,7 @@ export type DayStatus =
   | "done"
   /** Not on target yet, still reachable (under the calorie range or low protein). */
   | "pending"
-  /** Already over the calorie range: today can't count anymore. */
+  /** Above the calorie range: the day can't count anymore. */
   | "over";
 
 export function dayStatus(totals: DayTotals | undefined, targets: Targets): DayStatus {
@@ -90,35 +92,10 @@ export interface Run {
   start: string | null;
 }
 
-/** Longest run of consecutive keys, `step` days apart. */
-function longestRun(keys: Iterable<string>, step: number): Run {
-  const sorted = [...new Set(keys)].sort();
-  let best: Run = { count: 0, start: null };
-  let count = 0;
-  let start: string | null = null;
-  let prev: string | null = null;
-  for (const key of sorted) {
-    if (prev && addDays(prev, step) === key) {
-      count += 1;
-    } else {
-      count = 1;
-      start = key;
-    }
-    if (count > best.count) best = { count, start };
-    prev = key;
-  }
-  return best;
-}
-
-/** Run of consecutive keys ending at `end` (going back `step` days at a time). */
-function runEndingAt(keys: Set<string>, end: string, step: number): Run {
-  let count = 0;
-  let cursor = end;
-  while (keys.has(cursor)) {
-    count += 1;
-    cursor = addDays(cursor, -step);
-  }
-  return { count, start: count > 0 ? addDays(end, -step * (count - 1)) : null };
+/** One day of the current week, for the Monday–Sunday strip. */
+export interface WeekDay {
+  date: string;
+  state: "done" | "frozen" | "missed" | "today" | "future";
 }
 
 export interface NutritionStreak {
@@ -126,6 +103,12 @@ export interface NutritionStreak {
   best: Run;
   today: DayStatus;
   remaining: DayTotals;
+  /** Freezes held now. */
+  freezes: number;
+  /** Past days a freeze covered. */
+  frozenDays: Set<string>;
+  /** Monday–Sunday of the current week. */
+  week: WeekDay[];
 }
 
 export function nutritionStreak(
@@ -135,25 +118,76 @@ export function nutritionStreak(
 ): NutritionStreak {
   const hits = new Set<string>();
   for (const [date, totals] of totalsByDate) {
-    // Future dates can't exist, but a wrong device clock shouldn't count them.
-    if (date <= today && dayStatus(totals, targets) === "done") hits.add(date);
+    if (date < today && dayStatus(totals, targets) === "done") hits.add(date);
   }
   const status = dayStatus(totalsByDate.get(today), targets);
-  const current = runEndingAt(hits, status === "done" ? today : addDays(today, -1), 1);
+
+  let count = 0;
+  let start: string | null = null;
+  let freezes = 0;
+  let best: Run = { count: 0, start: null };
+  const frozenDays = new Set<string>();
+
+  const hit = (date: string) => {
+    if (count === 0) start = date;
+    count += 1;
+    if (count % FREEZE_EVERY === 0) freezes = Math.min(MAX_FREEZES, freezes + 1);
+    if (count > best.count) best = { count, start };
+  };
+
+  // Walk every past day from the first logged one: misses spend freezes.
+  const firstLogged = [...totalsByDate.keys()].filter((d) => d < today).sort()[0];
+  if (firstLogged) {
+    for (let date = firstLogged; date < today; date = addDays(date, 1)) {
+      if (hits.has(date)) {
+        hit(date);
+      } else if (count > 0 && freezes > 0) {
+        freezes -= 1;
+        frozenDays.add(date);
+      } else {
+        count = 0;
+        start = null;
+        freezes = 0;
+      }
+    }
+  }
+  if (status === "done") hit(today);
+
+  const monday = weekStart(today);
+  const week: WeekDay[] = Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(monday, i);
+    const state: WeekDay["state"] =
+      date > today
+        ? "future"
+        : date === today
+          ? status === "done"
+            ? "done"
+            : "today"
+          : hits.has(date)
+            ? "done"
+            : frozenDays.has(date)
+              ? "frozen"
+              : "missed";
+    return { date, state };
+  });
+
   return {
-    current,
-    best: longestRun(hits, 1),
+    current: { count, start: count > 0 ? start : null },
+    best,
     today: status,
     remaining: remainingToday(totalsByDate.get(today), targets),
+    freezes,
+    frozenDays,
+    week,
   };
 }
 
 // ---------------------------------------------------------------------------
-// Workouts and perfect weeks (weeks)
+// Workouts (weeks)
 // ---------------------------------------------------------------------------
 
 export interface WeekProgress {
-  /** Workouts this week, counting one per day. */
+  /** Workout days this week (several workouts on one day count once). */
   done: number;
   goal: number;
   /** Days left this week, today included. */
@@ -165,104 +199,97 @@ export interface WeeklyStreak {
   current: Run;
   best: Run;
   thisWeek: WeekProgress;
-  /** Kept from previous weeks but this week can no longer (or barely) reach the goal. */
+  /** Kept from previous weeks, but this week's goal is getting tight. */
   atRisk: boolean;
-  /** Not reachable anymore this week: the streak will end on Sunday. */
+  /** This week can no longer reach the goal: the streak ends on Sunday. */
   lost: boolean;
-}
-
-function weeklyStreak(metWeeks: Set<string>, thisWeek: WeekProgress, today: string): WeeklyStreak {
-  const currentWeek = weekStart(today);
-  const current = runEndingAt(metWeeks, thisWeek.met ? currentWeek : addDays(currentWeek, -7), 7);
-  const needed = thisWeek.goal - thisWeek.done;
-  const kept = current.count > 0 && !thisWeek.met;
-  return {
-    current,
-    best: longestRun(metWeeks, 7),
-    thisWeek,
-    atRisk: kept && needed >= thisWeek.daysLeft - 1 && needed <= thisWeek.daysLeft,
-    lost: kept && needed > thisWeek.daysLeft,
-  };
 }
 
 function daysLeftInWeek(today: string): number {
   return 7 - ((new Date(toUtc(today)).getUTCDay() + 6) % 7);
 }
 
-/** Workout days per week start (several workouts on one day count once). */
-function workoutDaysByWeek(workoutDates: Iterable<string>, today: string): Map<string, number> {
-  const byWeek = new Map<string, number>();
+/**
+ * @param goalFor the goal in force for a week (by its Monday), so past weeks
+ *   are judged by the goal they had.
+ */
+export function workoutStreak(
+  workoutDates: Iterable<string>,
+  goalFor: (week: string) => number,
+  today: string,
+): WeeklyStreak {
+  const daysByWeek = new Map<string, number>();
   for (const date of new Set(workoutDates)) {
     if (date > today) continue;
     const week = weekStart(date);
-    byWeek.set(week, (byWeek.get(week) ?? 0) + 1);
+    daysByWeek.set(week, (daysByWeek.get(week) ?? 0) + 1);
   }
-  return byWeek;
+  const metWeeks = new Set([...daysByWeek].filter(([week, days]) => days >= goalFor(week)).map(([w]) => w));
+
+  const currentWeek = weekStart(today);
+  const goal = goalFor(currentWeek);
+  const done = daysByWeek.get(currentWeek) ?? 0;
+  const thisWeek = { done, goal, daysLeft: daysLeftInWeek(today), met: done >= goal };
+
+  // Current run: back from this week (if met) or last week.
+  let count = 0;
+  let cursor = thisWeek.met ? currentWeek : addDays(currentWeek, -7);
+  while (metWeeks.has(cursor)) {
+    count += 1;
+    cursor = addDays(cursor, -7);
+  }
+  const current: Run = { count, start: count > 0 ? addDays(cursor, 7) : null };
+
+  // Best run over all met weeks.
+  let best: Run = { count: 0, start: null };
+  let run = 0;
+  let runStart: string | null = null;
+  let prev: string | null = null;
+  for (const week of [...metWeeks].sort()) {
+    if (prev && addDays(prev, 7) === week) run += 1;
+    else {
+      run = 1;
+      runStart = week;
+    }
+    if (run > best.count) best = { count: run, start: runStart };
+    prev = week;
+  }
+
+  const needed = goal - done;
+  const kept = current.count > 0 && !thisWeek.met;
+  return {
+    current,
+    best,
+    thisWeek,
+    atRisk: kept && needed >= thisWeek.daysLeft - 1 && needed <= thisWeek.daysLeft,
+    lost: kept && needed > thisWeek.daysLeft,
+  };
 }
 
-export function workoutStreak(workoutDates: Iterable<string>, goal: number, today: string): WeeklyStreak {
-  const byWeek = workoutDaysByWeek(workoutDates, today);
-  const metWeeks = new Set([...byWeek].filter(([, days]) => days >= goal).map(([week]) => week));
-  const done = byWeek.get(weekStart(today)) ?? 0;
-  return weeklyStreak(metWeeks, { done, goal, daysLeft: daysLeftInWeek(today), met: done >= goal }, today);
-}
+// ---------------------------------------------------------------------------
+// Both
+// ---------------------------------------------------------------------------
 
 export interface Streaks {
   nutrition: NutritionStreak;
   workout: WeeklyStreak;
-  /** Perfect weeks: workout goal + PERFECT_WEEK_NUTRITION_DAYS nutrition days. */
-  combined: WeeklyStreak;
 }
 
 export function computeStreaks(input: {
   totalsByDate: ReadonlyMap<string, DayTotals>;
   workoutDates: Iterable<string>;
   targets: Targets;
-  weeklyGoal: number;
+  goalFor: (week: string) => number;
   today: string;
 }): Streaks {
-  const { totalsByDate, targets, today } = input;
-  const goal = Math.min(7, Math.max(1, Math.round(input.weeklyGoal || DEFAULT_WEEKLY_WORKOUT_GOAL)));
-  const workoutDates = [...input.workoutDates];
-  const workout = workoutStreak(workoutDates, goal, today);
-
-  const nutritionDaysByWeek = new Map<string, number>();
-  for (const [date, totals] of totalsByDate) {
-    if (date > today || dayStatus(totals, targets) !== "done") continue;
-    const week = weekStart(date);
-    nutritionDaysByWeek.set(week, (nutritionDaysByWeek.get(week) ?? 0) + 1);
-  }
-  const workoutByWeek = workoutDaysByWeek(workoutDates, today);
-  const perfectWeeks = new Set(
-    [...workoutByWeek]
-      .filter(([week, days]) => days >= goal && (nutritionDaysByWeek.get(week) ?? 0) >= PERFECT_WEEK_NUTRITION_DAYS)
-      .map(([week]) => week),
-  );
-  const currentWeek = weekStart(today);
-  const nutritionDone = nutritionDaysByWeek.get(currentWeek) ?? 0;
-  const combined = weeklyStreak(
-    perfectWeeks,
-    {
-      // Progress toward a perfect week: the nutrition days, the scarcer part.
-      done: nutritionDone,
-      goal: PERFECT_WEEK_NUTRITION_DAYS,
-      daysLeft: daysLeftInWeek(today),
-      met: perfectWeeks.has(currentWeek),
-    },
-    today,
-  );
-  // A perfect week also needs the workouts: only flag risk on the combined
-  // streak when the workout goal is still reachable too.
-  if (combined.current.count > 0 && !combined.thisWeek.met && workout.lost) {
-    combined.lost = true;
-    combined.atRisk = false;
-  }
-
-  return { nutrition: nutritionStreak(totalsByDate, targets, today), workout, combined };
+  return {
+    nutrition: nutritionStreak(input.totalsByDate, input.targets, input.today),
+    workout: workoutStreak(input.workoutDates, input.goalFor, input.today),
+  };
 }
 
 // ---------------------------------------------------------------------------
-// Milestones
+// Milestones and labels
 // ---------------------------------------------------------------------------
 
 /** The milestone reached exactly now (the day or week the count hits it). */

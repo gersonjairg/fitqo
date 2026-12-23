@@ -1,6 +1,8 @@
 "use client";
 
-import { type Streaks, type WeeklyStreak, formatCount } from "@/lib/streaks/streaks";
+import Link from "next/link";
+import { type NutritionStreak, type Streaks, type WeekDay, formatCount } from "@/lib/streaks/streaks";
+import { WEEKDAY_INITIALS } from "@/lib/workouts/calendar";
 
 /** Filled/empty dots for this week's progress ("●●○"). */
 export function ProgressDots({ done, goal }: { done: number; goal: number }) {
@@ -16,131 +18,138 @@ export function ProgressDots({ done, goal }: { done: number; goal: number }) {
   );
 }
 
-function Row({
-  icon,
-  label,
-  value,
-  best,
-  status,
-  done,
-}: {
-  icon: string;
-  label: string;
-  value: string;
-  best: string | null;
-  status: React.ReactNode;
-  /** Today / this week already counts. */
-  done: boolean;
-}) {
+const DAY_STATE_LABEL: Record<WeekDay["state"], string> = {
+  done: "en meta",
+  frozen: "salvado con un protector",
+  missed: "sin cumplir",
+  today: "hoy, en curso",
+  future: "por venir",
+};
+
+/** Monday–Sunday strip: which days of this week were on target. */
+function WeekStrip({ week }: { week: WeekDay[] }) {
   return (
-    <div className="flex items-center gap-3 py-3 border-b border-zinc-800/60 last:border-0">
-      <span
-        className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-xl ${done ? "bg-emerald-500/15" : "bg-zinc-800/80"}`}
-        aria-hidden
-      >
-        {icon}
-        {done && (
-          <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 ring-2 ring-zinc-900">
-            <svg width="9" height="9" viewBox="0 0 24 24" fill="none">
-              <path d="M5 13l4 4L19 7" stroke="#09090b" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+    <ol className="grid grid-cols-7 gap-1.5" aria-label="Esta semana">
+      {week.map((day, i) => (
+        <li key={day.date} className="flex flex-col items-center gap-1" aria-label={`${WEEKDAY_INITIALS[i]}: ${DAY_STATE_LABEL[day.state]}`}>
+          <span className={`text-[10px] font-semibold ${day.state === "today" ? "text-zinc-200" : "text-zinc-600"}`}>
+            {WEEKDAY_INITIALS[i]}
           </span>
-        )}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold text-zinc-200">{label}</span>
-        <span className="flex items-center gap-2 text-xs text-zinc-500">{status}</span>
-      </span>
-      <span className="flex shrink-0 flex-col items-end">
-        <span className="text-base font-bold text-emerald-400 tabular-nums">{value}</span>
-        {best && <span className="text-[11px] text-zinc-600">Mejor: {best}</span>}
-      </span>
-    </div>
+          <span
+            className={`flex h-7 w-7 items-center justify-center rounded-full text-xs ${
+              day.state === "done"
+                ? "bg-orange-500 text-white"
+                : day.state === "frozen"
+                  ? "bg-sky-500/20 text-sky-300"
+                  : day.state === "today"
+                    ? "border-2 border-dashed border-orange-500/60"
+                    : day.state === "missed"
+                      ? "bg-zinc-800"
+                      : "bg-zinc-900 border border-zinc-800"
+            }`}
+            aria-hidden
+          >
+            {day.state === "done" ? "✓" : day.state === "frozen" ? "🧊" : ""}
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
-function weekStatus(streak: WeeklyStreak, unit: string) {
-  const { done, goal, met } = streak.thisWeek;
-  return (
-    <>
-      <ProgressDots done={Math.min(done, goal)} goal={goal} />
-      <span>{met ? "Semana cumplida" : `${done}/${goal} ${unit} esta semana`}</span>
-    </>
-  );
-}
-
-/** Best run, shown only when it's longer than the current one. */
-function bestLabel(best: number, current: number, unit: "day" | "week"): string | null {
-  return best > current ? formatCount(best, unit) : null;
+function todayText(nutrition: NutritionStreak): string {
+  if (nutrition.today === "done") return "Hoy estás en meta: tu racha suma un día más.";
+  if (nutrition.today === "over") {
+    // Neutral, no shame: the day just doesn't count.
+    return nutrition.current.count > 0 && nutrition.freezes > 0
+      ? "Hoy pasaste tu rango de calorías. Un protector cuidará tu racha."
+      : "Hoy pasaste tu rango de calorías, así que no suma. Mañana sigues.";
+  }
+  const missing = [
+    nutrition.remaining.calories > 0 ? `${nutrition.remaining.calories.toLocaleString("es-MX")} kcal` : null,
+    nutrition.remaining.protein > 0 ? `${nutrition.remaining.protein} g de proteína` : null,
+  ].filter(Boolean);
+  return missing.length > 0 ? `Para cumplir hoy te faltan ${missing.join(" y ")}.` : "Registra lo que comes hoy.";
 }
 
 export function StreakSummary({ streaks }: { streaks: Streaks | null }) {
   if (!streaks) {
     return (
-      <div className="flex flex-col gap-2 animate-pulse" aria-hidden>
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="h-14 rounded-2xl bg-zinc-800/50" />
-        ))}
+      <div className="flex flex-col gap-3 animate-pulse" aria-hidden>
+        <div className="h-36 rounded-2xl bg-zinc-800/50" />
+        <div className="h-14 rounded-2xl bg-zinc-800/50" />
       </div>
     );
   }
 
-  const { nutrition, workout, combined } = streaks;
-  const nutritionStatus =
-    nutrition.today === "done" ? (
-      "Hoy cumplido"
-    ) : nutrition.today === "over" ? (
-      "Hoy te pasaste de calorías"
-    ) : (
-      <span>
-        Hoy faltan{" "}
-        {[
-          nutrition.remaining.calories > 0 ? `${nutrition.remaining.calories.toLocaleString("es-MX")} kcal` : null,
-          nutrition.remaining.protein > 0 ? `${nutrition.remaining.protein} g de proteína` : null,
-        ]
-          .filter(Boolean)
-          .join(" y ")}
-      </span>
-    );
+  const { nutrition, workout } = streaks;
+  const done = nutrition.today === "done";
+  const best = nutrition.best.count > nutrition.current.count ? nutrition.best.count : null;
 
   return (
     <div className="flex flex-col">
-      <Row
-        icon="🥗"
-        label="Nutrición"
-        value={formatCount(nutrition.current.count, "day")}
-        best={bestLabel(nutrition.best.count, nutrition.current.count, "day")}
-        status={nutritionStatus}
-        done={nutrition.today === "done"}
-      />
-      <Row
-        icon="🏋️"
-        label="Entreno"
-        value={formatCount(workout.current.count, "week")}
-        best={bestLabel(workout.best.count, workout.current.count, "week")}
-        status={weekStatus(workout, "entrenos")}
-        done={workout.thisWeek.met}
-      />
-      <Row
-        icon="⭐"
-        label="Semanas perfectas"
-        value={formatCount(combined.current.count, "week")}
-        best={bestLabel(combined.best.count, combined.current.count, "week")}
-        status={
-          combined.thisWeek.met ? (
-            "Semana perfecta"
-          ) : (
-            <>
-              <ProgressDots done={Math.min(combined.thisWeek.done, combined.thisWeek.goal)} goal={combined.thisWeek.goal} />
-              <span>
-                {combined.thisWeek.done}/{combined.thisWeek.goal} días de nutrición
-                {workout.thisWeek.met ? "" : " + entrenos"}
-              </span>
-            </>
-          )
-        }
-        done={combined.thisWeek.met}
-      />
+      {/* Nutrition: the main streak */}
+      <div className="flex flex-col gap-4 pb-4">
+        <div className="flex items-center gap-3">
+          <span
+            className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-3xl ${done ? "bg-orange-500/15" : "bg-zinc-800/80 grayscale"}`}
+            aria-hidden
+          >
+            🔥
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-2xl font-extrabold text-zinc-100 tabular-nums">
+              {formatCount(nutrition.current.count, "day")}
+            </span>
+            <span className="block text-xs text-zinc-500">
+              en meta de nutrición{best ? ` · Mejor: ${formatCount(best, "day")}` : ""}
+            </span>
+          </span>
+          <span
+            className="flex shrink-0 items-center gap-1 rounded-full bg-sky-500/10 px-2.5 py-1 text-xs font-semibold text-sky-300 tabular-nums"
+            title="Protectores: salvan un día sin cumplir. Ganas 1 cada 7 días seguidos (máx. 2)."
+          >
+            🧊 {nutrition.freezes}
+            <span className="sr-only">{nutrition.freezes === 1 ? "protector" : "protectores"}</span>
+          </span>
+        </div>
+        <WeekStrip week={nutrition.week} />
+        <p className="text-xs text-zinc-400">{todayText(nutrition)}</p>
+        <p className="text-[11px] text-zinc-600">
+          Un día cuenta con tus calorías a ±10% de la meta y al menos el 90% de tu proteína. Cada 7 días seguidos ganas un
+          protector 🧊 (máx. 2), que salva un día sin cumplir.
+        </p>
+      </div>
+
+      {/* Workouts: secondary, by weeks */}
+      <Link
+        href="/workouts"
+        className="flex items-center gap-3 border-t border-zinc-800/60 py-3 hover:opacity-90"
+      >
+        <span
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-xl ${workout.thisWeek.met ? "bg-emerald-500/15" : "bg-zinc-800/80"}`}
+          aria-hidden
+        >
+          🏋️
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold text-zinc-200">Entreno</span>
+          <span className="flex items-center gap-2 text-xs text-zinc-500">
+            <ProgressDots done={Math.min(workout.thisWeek.done, workout.thisWeek.goal)} goal={workout.thisWeek.goal} />
+            {workout.thisWeek.met
+              ? "Semana cumplida"
+              : `${workout.thisWeek.done}/${workout.thisWeek.goal} esta semana`}
+          </span>
+        </span>
+        <span className="flex shrink-0 flex-col items-end">
+          <span className="text-base font-bold text-emerald-400 tabular-nums">
+            {formatCount(workout.current.count, "week")}
+          </span>
+          {workout.best.count > workout.current.count && (
+            <span className="text-[11px] text-zinc-600">Mejor: {formatCount(workout.best.count, "week")}</span>
+          )}
+        </span>
+      </Link>
     </div>
   );
 }

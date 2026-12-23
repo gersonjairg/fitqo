@@ -1,26 +1,24 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { getMyProfile, type UserProfile } from "@/lib/data/profile";
-import { loadWorkoutDates, saveWeeklyGoal, weeklyGoalOf } from "@/lib/data/streaks";
+import { loadWorkoutDates, workoutGoalsOf } from "@/lib/data/streaks";
 import { getWorkoutsVersion, subscribeWorkouts } from "@/lib/data/workouts";
 import { ProgressDots } from "@/components/streaks/StreakSummary";
+import { goalForWeek, pendingGoal } from "@/lib/streaks/goals";
 import { formatCount, workoutStreak } from "@/lib/streaks/streaks";
 import { localDateString } from "@/lib/utils/date";
 
 type Loaded = { version: number; profile: UserProfile; dates: string[] } | { version: number; error: true };
 
-const stepButton =
-  "flex h-8 w-8 items-center justify-center rounded-full bg-zinc-800 text-lg font-bold text-zinc-200 hover:bg-zinc-700 active:scale-95 transition-all disabled:opacity-30 disabled:pointer-events-none";
-
-/** This week's workouts against the weekly goal, the workout streak, and the goal itself. */
+/**
+ * This week's workouts against the weekly goal, and the workout streak. The
+ * goal is changed from the profile (from next week), never here mid-week.
+ */
 export function WeeklyGoalCard() {
   const version = useSyncExternalStore(subscribeWorkouts, getWorkoutsVersion, () => 0);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
-  // Set while the user changes the goal (shown before the save finishes).
-  const [goalOverride, setGoalOverride] = useState<number | null>(null);
-  const [saveFailed, setSaveFailed] = useState(false);
-  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (loaded?.version === version) return;
@@ -39,36 +37,23 @@ export function WeeklyGoalCard() {
   }, [version, loaded?.version]);
 
   const data = loaded && "profile" in loaded ? loaded : null;
-  const goal = goalOverride ?? (data ? weeklyGoalOf(data.profile) : 3);
-  const streak = useMemo(
-    () => (data ? workoutStreak(data.dates, goal, localDateString()) : null),
-    [data, goal],
-  );
+  const view = useMemo(() => {
+    if (!data) return null;
+    const goals = workoutGoalsOf(data.profile);
+    const today = localDateString();
+    return {
+      streak: workoutStreak(data.dates, (week) => goalForWeek(goals, week), today),
+      pending: pendingGoal(goals, today),
+    };
+  }, [data]);
 
   if (loaded && "error" in loaded) return null; // the calendar below still works
-  if (!data || !streak) {
+  if (!view) {
     return <div className="h-[104px] rounded-3xl bg-zinc-900/60 animate-pulse" aria-hidden />;
   }
 
-  async function changeGoal(next: number) {
-    if (!data || saving || next < 1 || next > 7) return;
-    const previous = goal;
-    setGoalOverride(next);
-    setSaveFailed(false);
-    setSaving(true);
-    try {
-      const profile = await saveWeeklyGoal(data.profile, next);
-      setLoaded({ ...data, profile });
-      setGoalOverride(null);
-    } catch {
-      setGoalOverride(previous);
-      setSaveFailed(true);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  const { done, met } = streak.thisWeek;
+  const { streak, pending } = view;
+  const { done, goal, met } = streak.thisWeek;
   const needed = goal - done;
 
   return (
@@ -100,25 +85,19 @@ export function WeeklyGoalCard() {
             : `Te ${needed === 1 ? "falta 1 entreno" : `faltan ${needed} entrenos`} para cumplir la semana. Los descansos no rompen tu racha.`}
       </p>
 
-      <div className="flex items-center justify-between border-t border-zinc-800/60 pt-3">
-        <span className="text-sm text-zinc-400">Meta semanal</span>
-        <div className="flex items-center gap-3">
-          <button type="button" className={stepButton} onClick={() => changeGoal(goal - 1)} disabled={saving || goal <= 1} aria-label="Menos entrenos por semana">
-            −
-          </button>
-          <span className="w-20 text-center text-sm font-semibold text-zinc-100 tabular-nums" aria-live="polite">
-            {goal} {goal === 1 ? "entreno" : "entrenos"}
-          </span>
-          <button type="button" className={stepButton} onClick={() => changeGoal(goal + 1)} disabled={saving || goal >= 7} aria-label="Más entrenos por semana">
-            +
-          </button>
-        </div>
+      <div className="flex items-center justify-between gap-3 border-t border-zinc-800/60 pt-3 text-sm">
+        <span className="text-zinc-400">
+          Meta: {goal} {goal === 1 ? "día" : "días"} por semana
+          {pending && (
+            <span className="block text-xs text-zinc-600">
+              Desde el lunes: {pending.goal} {pending.goal === 1 ? "día" : "días"}
+            </span>
+          )}
+        </span>
+        <Link href="/profile#meta-entrenos" className="shrink-0 font-semibold text-emerald-400 hover:text-emerald-300">
+          Cambiar
+        </Link>
       </div>
-      {saveFailed && (
-        <p className="text-xs text-red-400" role="alert">
-          No pudimos guardar tu meta. Revisa tu conexión e intenta de nuevo.
-        </p>
-      )}
     </section>
   );
 }

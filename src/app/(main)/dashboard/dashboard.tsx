@@ -199,8 +199,6 @@ function MealRow({
   );
 }
 
-/** Streak list item */
-
 // ---------------------------------------------------------------------------
 // Framer Motion variants
 // ---------------------------------------------------------------------------
@@ -301,15 +299,20 @@ export default function DashboardPage() {
         </h1>
         <p className="text-sm text-zinc-400 mt-0.5">{todayLabel}</p>
       </div>
-      {/* Nutrition streak badge (the daily one) */}
-      {streaks && streaks.nutrition.current.count > 0 && (
-        <div
-          className="flex items-center gap-1.5 bg-zinc-900 border border-zinc-800 rounded-full px-3 py-1.5 mt-1"
-          title="Racha de nutrición"
+      {/* Nutrition streak: always visible (even at 0); lit once today is on target */}
+      {streaks ? (
+        <a
+          href="#rachas"
+          className="flex items-center gap-1.5 bg-zinc-900 border border-zinc-800 rounded-full px-3 py-1.5 mt-1 hover:border-zinc-700"
+          aria-label={`Racha de nutrición: ${formatCount(streaks.nutrition.current.count, "day")}`}
         >
-          <span className="text-sm font-bold text-zinc-50">{formatCount(streaks.nutrition.current.count, "day")}</span>
-          <span className="text-base" aria-hidden>🔥</span>
-        </div>
+          <span className={`text-base ${streaks.nutrition.today === "done" ? "" : "grayscale opacity-60"}`} aria-hidden>
+            🔥
+          </span>
+          <span className="text-sm font-bold text-zinc-50 tabular-nums">{streaks.nutrition.current.count}</span>
+        </a>
+      ) : (
+        !streaksFailed && <div className="h-9 w-16 rounded-full bg-zinc-900 animate-pulse mt-1" aria-hidden />
       )}
     </section>,
 
@@ -430,8 +433,8 @@ export default function DashboardPage() {
     </section>,
 
     // 5 — streaks section
-    <section key="streaks" className="bg-zinc-900/60 border border-zinc-800/60 rounded-3xl px-4 pt-4 pb-1 flex flex-col">
-      <h2 className="text-base font-bold text-zinc-100 mb-1">Rachas</h2>
+    <section key="streaks" id="rachas" className="scroll-mt-4 bg-zinc-900/60 border border-zinc-800/60 rounded-3xl px-4 pt-4 pb-1 flex flex-col">
+      <h2 className="text-base font-bold text-zinc-100 mb-3">Tu racha</h2>
       {streaksFailed ? (
         <p className="pb-3 text-sm text-zinc-500">No pudimos calcular tus rachas. Recarga para intentar de nuevo.</p>
       ) : (
@@ -446,13 +449,13 @@ export default function DashboardPage() {
   const ORDER: Record<string, string> = {
     header: "order-0 lg:col-span-2",
     calories: "order-1",
-    macros: "order-2",
-    meals: "order-3",
-    workout: "order-4",
-    streaks: "order-5",
+    streaks: "order-2",
+    macros: "order-3",
+    meals: "order-4",
+    workout: "order-5",
   };
   const columns = [
-    ["calories", "macros", "streaks"],
+    ["calories", "streaks", "macros"],
     ["meals", "workout"],
   ];
   const animated = (key: string) => {

@@ -2,6 +2,7 @@ import {
   DAY_MILESTONES,
   WEEK_MILESTONES,
   type Streaks,
+  addDays,
   formatCount,
   milestoneReached,
 } from "./streaks";
@@ -36,24 +37,16 @@ const WORKOUT_MILESTONE_TEXT: Record<number, string> = {
   52: "¡Un año entero entrenando con constancia!",
 };
 
-const PERFECT_MILESTONE_TEXT: Record<number, string> = {
-  4: "¡Un mes de semanas perfectas!",
-  8: "¡Dos meses de semanas perfectas!",
-  12: "¡Tres meses de semanas perfectas!",
-  26: "¡Medio año de semanas perfectas!",
-  52: "¡Un año de semanas perfectas!",
-};
-
 function milestoneAlert(streaks: Streaks): StreakAlert | null {
-  const { nutrition, workout, combined } = streaks;
-  // Only once the day/week counting toward it is secured.
+  const { nutrition, workout } = streaks;
+  // Only once the day/week counting toward it is secured. Food first.
   const candidates = [
-    combined.thisWeek.met && {
-      type: "combined",
-      run: combined.current,
-      milestone: milestoneReached(combined.current.count, WEEK_MILESTONES),
-      text: PERFECT_MILESTONE_TEXT,
-      unit: "week" as const,
+    nutrition.today === "done" && {
+      type: "nutrition",
+      run: nutrition.current,
+      milestone: milestoneReached(nutrition.current.count, DAY_MILESTONES),
+      text: NUTRITION_MILESTONE_TEXT,
+      unit: "day" as const,
     },
     workout.thisWeek.met && {
       type: "workout",
@@ -61,13 +54,6 @@ function milestoneAlert(streaks: Streaks): StreakAlert | null {
       milestone: milestoneReached(workout.current.count, WEEK_MILESTONES),
       text: WORKOUT_MILESTONE_TEXT,
       unit: "week" as const,
-    },
-    nutrition.today === "done" && {
-      type: "nutrition",
-      run: nutrition.current,
-      milestone: milestoneReached(nutrition.current.count, DAY_MILESTONES),
-      text: NUTRITION_MILESTONE_TEXT,
-      unit: "day" as const,
     },
   ];
   for (const c of candidates) {
@@ -84,11 +70,22 @@ function milestoneAlert(streaks: Streaks): StreakAlert | null {
 }
 
 /** The most relevant message right now, or null. */
-export function streakAlert(streaks: Streaks, hour: number): StreakAlert | null {
+export function streakAlert(streaks: Streaks, hour: number, today: string): StreakAlert | null {
   const milestone = milestoneAlert(streaks);
   if (milestone) return milestone;
 
   const { nutrition, workout } = streaks;
+
+  const yesterday = addDays(today, -1);
+  if (nutrition.current.count > 0 && nutrition.frozenDays.has(yesterday)) {
+    return {
+      key: `frozen:nutrition:${yesterday}`,
+      tone: "info",
+      emoji: "🧊",
+      title: "Un protector salvó tu racha",
+      body: `Ayer no cumpliste, pero tu racha de ${formatCount(nutrition.current.count, "day")} sigue viva.`,
+    };
+  }
 
   if (workout.lost) {
     return {
@@ -110,7 +107,9 @@ export function streakAlert(streaks: Streaks, hour: number): StreakAlert | null 
       tone: "warning",
       emoji: "🔥",
       title: `No pierdas tu racha de ${formatCount(nutrition.current.count, "day")}`,
-      body: missing.length > 0 ? `Hoy te faltan ${missing.join(" y ")}.` : "Registra lo que comiste hoy.",
+      body:
+        (missing.length > 0 ? `Hoy te faltan ${missing.join(" y ")}.` : "Registra lo que comiste hoy.") +
+        (nutrition.freezes > 0 ? " Si no llegas, un protector 🧊 la cuidará." : ""),
     };
   }
 
