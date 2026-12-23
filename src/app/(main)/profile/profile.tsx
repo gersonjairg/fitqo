@@ -8,7 +8,6 @@ import {
   associateWebAuthnCredential,
   deleteWebAuthnCredential,
   listWebAuthnCredentials,
-  signOut,
   type AuthWebAuthnCredential,
 } from "aws-amplify/auth";
 import "@/lib/amplify-config";
@@ -17,6 +16,8 @@ import { getAuthErrorMessage } from "@/lib/auth/errors";
 import { isPasskeyAlreadyHereError, isWebAuthnSupported, markPasskeyHere } from "@/lib/auth/passkey";
 import { ACTIVITY_OPTIONS, JOB_OPTIONS, GOAL_OPTIONS } from "@/components/onboarding/options";
 import { WorkoutGoalSetting } from "@/components/workouts/WorkoutGoalSetting";
+import { LinkedAccountsCard } from "@/components/profile/LinkedAccountsCard";
+import { signOutAndReset } from "@/lib/auth/sign-out";
 
 const SEX_LABEL: Record<string, string> = { male: "Hombre", female: "Mujer" };
 const LEVEL_LABEL: Record<string, string> = { light: "Ligero", moderate: "Moderado" };
@@ -251,8 +252,7 @@ export default function ProfilePage() {
     setSigningOut(true);
     setSignOutError(null);
     try {
-      await signOut();
-      router.replace("/login");
+      await signOutAndReset();
     } catch {
       setSignOutError("No pudimos cerrar tu sesión. Inténtalo de nuevo.");
       setSigningOut(false);
@@ -352,8 +352,9 @@ export default function ProfilePage() {
           ))}
         </motion.div>
 
-        <motion.div {...fadeUp(0.15)}>
+        <motion.div {...fadeUp(0.15)} className="flex flex-col gap-5">
           <SecurityCard />
+          <LinkedAccountsCard />
         </motion.div>
 
         <motion.div {...fadeUp(0.2)} className="flex flex-col gap-3">

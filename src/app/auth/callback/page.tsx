@@ -11,6 +11,7 @@ import {
   consumeSocialRetry,
   isLinkedRetryMessage,
   rememberSocialProvider,
+  socialRejectionOf,
 } from "@/lib/auth/social-retry";
 import "@/lib/amplify-config";
 
@@ -32,6 +33,13 @@ export default function AuthCallbackPage() {
     // aborts this attempt with a marker; one automatic retry then signs in.
     const handleFailure = (message: unknown) => {
       if (done) return;
+      const rejection = socialRejectionOf(message);
+      if (rejection) {
+        done = true;
+        clearSocialRetryState();
+        router.replace(`/login?error=${rejection}`);
+        return;
+      }
       const provider = isLinkedRetryMessage(message) ? consumeSocialRetry() : null;
       if (!provider) {
         fail();

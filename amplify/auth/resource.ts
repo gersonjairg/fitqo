@@ -34,6 +34,11 @@ export const auth = defineAuth({
       logoutUrls: APP_URLS.map((url) => `${url}/login`),
     },
   },
+  userAttributes: {
+    // Set by a signed-in user right before linking Facebook from their profile
+    // (epoch ms deadline); read and cleared by the pre sign-up trigger.
+    "custom:link_facebook": { dataType: "String", mutable: true, maxLen: 20 },
+  },
   // Links social sign-ins to the existing native user (one user per email).
   triggers: { preSignUp },
   access: (allow) => [
@@ -42,6 +47,8 @@ export const auth = defineAuth({
       "createUser", // cognito-idp:AdminCreateUser
       "setUserPassword", // cognito-idp:AdminSetUserPassword
       "manageProviderForUser", // cognito-idp:AdminLinkProviderForUser
+      "deleteUser", // cognito-idp:AdminDeleteUser (stale unconfirmed sign-ups)
+      "deleteUserAttributes", // cognito-idp:AdminDeleteUserAttributes (pending link)
     ]),
   ],
   // No phone/SMS: it is not free.

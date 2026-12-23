@@ -70,12 +70,21 @@ export const handler = async (event: Event): Promise<MealAnalysis | NutritionLab
   const userId = userIdOf(event);
 
   // Count the request before paying for it; a full day answers with a stable code.
-  if (!(await consumeAiQuota(aiUsageStore, userId))) {
+  // Internal failures (DynamoDB, missing config) are logged, never sent to the client.
+  let allowed: boolean;
+  let provider: ReturnType<typeof getVisionProvider>;
+  try {
+    allowed = await consumeAiQuota(aiUsageStore, userId);
+    provider = getVisionProvider(process.env);
+  } catch (error) {
+    console.error(`${field}: setup failed:`, error instanceof Error ? error.message : error);
+    throw new Error("Meal analysis failed");
+  }
+  if (!allowed) {
     console.log(`${field}: daily limit reached`);
     throw new Error(DAILY_LIMIT_ERROR);
   }
 
-  const provider = getVisionProvider(process.env);
   let text: string;
   try {
     text = await provider.generate({ ...request, timeoutMs: PROVIDER_TIMEOUT_MS });
