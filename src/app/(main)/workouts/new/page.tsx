@@ -1,3 +1,4 @@
+import { FreshOnNavigation } from "@/components/shared/FreshOnNavigation";
 import NewWorkoutScreen from "./new-workout";
 
 // Client-only page behind the client-side AuthGuard: Next.js can't render it
@@ -5,5 +6,10 @@ import NewWorkoutScreen from "./new-workout";
 export const instant = false;
 
 export default function Page() {
-  return <NewWorkoutScreen />;
+  // A fresh screen on every visit (see FreshOnNavigation).
+  return (
+    <FreshOnNavigation>
+      <NewWorkoutScreen />
+    </FreshOnNavigation>
+  );
 }
