@@ -1,5 +1,6 @@
 "use client";
 
+import { DatePicker, shortDateLabel } from "@/components/shared/DatePicker";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import type { Intensity } from "@/lib/types";
@@ -157,19 +158,14 @@ export function WorkoutForm({
             <button type="button" className={chip(date === yday)} onClick={() => setDate(yday)} disabled={locked}>
               Ayer
             </button>
-            <input
-              type="date"
+            <DatePicker
               value={date}
+              onChange={setDate}
               max={today}
-              onChange={(e) => setDate(e.target.value)}
+              today={today}
+              label={date !== today && date !== yday ? shortDateLabel(date) : "Otra fecha"}
+              active={date !== today && date !== yday}
               disabled={locked}
-              aria-label="Otra fecha"
-              className={[
-                "rounded-full border px-4 py-2 text-sm font-semibold [color-scheme:dark]",
-                date !== today && date !== yday
-                  ? "border-emerald-500 bg-emerald-500/10 text-emerald-300"
-                  : "border-zinc-800/60 bg-zinc-900 text-zinc-400",
-              ].join(" ")}
             />
           </div>
         </div>

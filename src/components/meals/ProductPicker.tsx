@@ -1,5 +1,6 @@
 "use client";
 
+import { MacroInline } from "./Macros";
 import { useState } from "react";
 import {
   type AmountUnit,
@@ -119,8 +120,11 @@ export function AmountPicker({
           {food.calories} <span className="text-sm font-medium text-zinc-500">kcal</span>
         </p>
         <p className="mt-0.5 text-xs text-zinc-500">
-          {describeAmount(product, amount, unit)} · {food.grams} g · P {food.protein} · C {food.carbs} · G {food.fat}
+          {describeAmount(product, amount, unit)} · {food.grams} g
         </p>
+        <div className="mt-1.5 flex justify-center">
+          <MacroInline values={food} />
+        </div>
       </div>
 
       <button

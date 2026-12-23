@@ -1,5 +1,6 @@
 "use client";
 
+import { MacroInline } from "./Macros";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { DetectedFood } from "@/lib/types";
@@ -31,8 +32,9 @@ function FoodLine({ food }: { food: DetectedFood }) {
     <span className="min-w-0 flex-1">
       <span className="block truncate text-sm font-semibold text-zinc-100">{food.name}</span>
       <span className="block text-xs text-zinc-500">
-        {food.grams} g · {food.calories} kcal · P {food.protein} · C {food.carbs} · G {food.fat}
+        {food.grams} g · {food.calories} kcal
       </span>
+      <MacroInline values={food} />
     </span>
   );
 }
@@ -172,9 +174,8 @@ export function QuickAdd({
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <h2 className="text-lg font-bold text-zinc-100">{product.name}</h2>
-              <p className="text-xs text-zinc-500">
-                {servingSummary(product)} · P {product.protein} · C {product.carbs} · G {product.fat}
-              </p>
+              <p className="text-xs text-zinc-500">{servingSummary(product)}</p>
+              <MacroInline values={product} />
             </div>
             <button
               type="button"

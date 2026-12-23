@@ -1,5 +1,7 @@
 "use client";
 
+import { MealWhen, type MealWhenValue } from "@/components/meals/MealWhen";
+import { localDateString } from "@/lib/utils/date";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
@@ -58,6 +60,7 @@ export default function MealResultPage() {
   // Manual entry (no photo, or the AI could not help) starts with "add food" open.
   const [startAdding, setStartAdding] = useState(!photo && !draft?.foods?.length);
   const [saving, setSaving] = useState(false);
+  const [when, setWhen] = useState<MealWhenValue>(() => ({ date: localDateString(), time: null }));
   const [saveError, setSaveError] = useState<string | null>(null);
   const started = useRef(false);
 
@@ -119,7 +122,7 @@ export default function MealResultPage() {
     setSaving(true);
     setSaveError(null);
     try {
-      await saveMeal({ mealType, photo, aiFoods, foods });
+      await saveMeal({ mealType, photo, aiFoods, foods, when });
       leave("/dashboard");
     } catch {
       setSaveError("No pudimos guardar la comida. Revisa tu conexión e intenta de nuevo.");
@@ -163,6 +166,7 @@ export default function MealResultPage() {
         <div className={mealLayout.column}>
           {photoBlock}
           <MealTypeSelector selected={mealType} onChange={setMealType} />
+          <MealWhen value={when} onChange={setWhen} disabled={saving} />
         </div>
 
         <div className={mealLayout.column}>
