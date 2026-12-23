@@ -73,7 +73,7 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 3. **Phase 4: workouts** (the landing already advertises them; Gym tab is empty). Phase 3 leftovers: 3.12 test, 3.14 barcode (optional)
 4. **Before launch**: contact email in `/privacidad`, Gemini billing + budget alert, SES for Cognito emails, publish the Facebook app (privacy URL is ready)
 5. **Phase 5-8** — streaks, body tracking, diet, social
-- Data note: list queries scan + filter per page; `listAll` follows `nextToken`. Add a `date` secondary index to Meal/Workout before data grows.
+- Data note: never use plain `Model.list()` for user data: it scans every user's rows. Query the per-user indexes with `getOwnerId()` (`src/lib/data/profile.ts`, owner = `"<sub>::<username>"`): `listMealsByOwnerAndDate` / `listWorkoutsByOwnerAndDate` (owner + `date`), `listProfilesByOwner`, `listProductsByOwner`. Add the same kind of index to any new owner model that gets listed. `getMyProfile()` is cached per page load (`setCachedProfile` after writes).
 
 ### Known issues & environment notes
 - **Local DNS is flaky**: the router (192.168.40.1) intermittently fails to resolve regional AWS endpoints (ENOTFOUND on cloudformation/ssm/lambda/appsync…). `scripts/dns-fallback.cjs` retries failed lookups via 1.1.1.1/8.8.8.8 for Node processes only. The `aws` CLI (Python) and `curl` are not covered (it also hits `*.amplifyapp.com`) — retry, or use Node with `NODE_OPTIONS='--require ./scripts/dns-fallback.cjs'`.

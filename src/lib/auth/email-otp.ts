@@ -7,6 +7,7 @@ import {
   signOut,
   signUp,
 } from "aws-amplify/auth";
+import "@/lib/amplify-config";
 
 /** Which Cognito flow is waiting for the code. */
 export type OtpMode = "signUp" | "signIn";
