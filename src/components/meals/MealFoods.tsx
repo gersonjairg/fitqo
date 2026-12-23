@@ -1,5 +1,6 @@
 "use client";
 
+import { MacroColumns } from "./Macros";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import type { DetectedFood } from "@/lib/types";
@@ -100,19 +101,7 @@ export function MealFoods({
         <p className="text-emerald-400 text-3xl font-bold">
           {totals.calories} <span className="text-zinc-500 text-base font-medium">kcal</span>
         </p>
-        <div className="flex gap-4 mt-2 text-sm text-zinc-400">
-          <span>
-            <span className="text-zinc-100 font-semibold">P:</span> {totals.protein}g
-          </span>
-          <span className="text-zinc-600">·</span>
-          <span>
-            <span className="text-zinc-100 font-semibold">C:</span> {totals.carbs}g
-          </span>
-          <span className="text-zinc-600">·</span>
-          <span>
-            <span className="text-zinc-100 font-semibold">G:</span> {totals.fat}g
-          </span>
-        </div>
+        <MacroColumns values={totals} />
       </motion.div>
 
       <FoodEditor

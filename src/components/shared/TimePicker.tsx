@@ -2,10 +2,14 @@
 
 import { useCallback, useId, useRef, useState } from "react";
 import { PickerPanel, chipClass } from "./PickerPanel";
+import { Wheel, WheelGroup } from "./Wheel";
 import { shortTime } from "@/lib/meals/meal-types";
 
 const HOURS_12 = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5);
+const WHEEL_HOURS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const WHEEL_MINUTES = Array.from({ length: 60 }, (_, i) => i);
+const PERIODS = ["am", "pm"] as const;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -45,6 +49,8 @@ export function TimePicker({
   // Hour picked in this session (24 h), before choosing the minutes.
   const [hour, setHour] = useState<number | null>(null);
   const [pm, setPm] = useState(false);
+  // Mobile wheel: 12-hour hour, minute and period.
+  const [wheel, setWheel] = useState({ hour12: 12, minute: 0, pm: false });
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogId = useId();
 
@@ -85,6 +91,7 @@ export function TimePicker({
         onClick={() => {
           setHour(null);
           setPm(currentHour >= 12);
+          setWheel({ hour12: currentHour % 12 || 12, minute: Number(current.slice(3, 5)), pm: currentHour >= 12 });
           setOpen(!open);
         }}
         disabled={disabled}
@@ -101,7 +108,66 @@ export function TimePicker({
       </button>
 
       <PickerPanel open={open} onClose={close} id={dialogId} label="Elegir hora">
-        <div className="flex flex-col gap-4">
+        {/* Mobile: iOS-style wheels */}
+        <div className="flex flex-col gap-4 lg:hidden">
+          <div className="flex items-center justify-between">
+            <span className="text-base font-bold text-zinc-100">Hora</span>
+            <button
+              type="button"
+              onClick={() => {
+                onChange(null);
+                close();
+              }}
+              className="rounded-full bg-zinc-800 px-4 py-2 text-sm font-semibold text-zinc-200"
+            >
+              Ahora
+            </button>
+          </div>
+          <WheelGroup>
+            <Wheel
+              label="Hora"
+              items={WHEEL_HOURS}
+              index={WHEEL_HOURS.indexOf(wheel.hour12)}
+              onIndex={(i) => setWheel((w) => ({ ...w, hour12: WHEEL_HOURS[i] }))}
+              render={(h) => String(h)}
+              isDisabled={(h) => to24(h, wheel.pm) > maxHour}
+            />
+            <span className="relative flex items-center text-xl font-semibold text-zinc-50" aria-hidden>
+              :
+            </span>
+            <Wheel
+              label="Minutos"
+              items={WHEEL_MINUTES}
+              index={wheel.minute}
+              onIndex={(i) => setWheel((w) => ({ ...w, minute: i }))}
+              render={(m) => pad(m)}
+            />
+            <Wheel
+              label="am o pm"
+              items={PERIODS}
+              index={wheel.pm ? 1 : 0}
+              onIndex={(i) => setWheel((w) => ({ ...w, pm: i === 1 }))}
+              render={(p) => p}
+              isDisabled={(p) => p === "pm" && maxHour < 12}
+            />
+          </WheelGroup>
+          <button
+            type="button"
+            onClick={() => {
+              let picked = `${pad(to24(wheel.hour12, wheel.pm))}:${pad(wheel.minute)}`;
+              // Never in the future: snap back to the latest allowed time.
+              if (max && picked > max) picked = max;
+              onChange(picked);
+              close();
+            }}
+            className="rounded-2xl bg-emerald-500 py-3.5 text-base font-bold text-zinc-950 active:bg-emerald-600"
+          >
+            Listo
+          </button>
+        </div>
+
+        {/* Desktop: hour and minute grids */}
+        <div className="hidden flex-col gap-4 lg:flex">
           <div className="flex items-center justify-between">
             <span className="text-2xl font-bold text-zinc-100 tabular-nums">
               {hour === null ? shortTime(current) : `${hour % 12 || 12}:·· ${hour < 12 ? "am" : "pm"}`}

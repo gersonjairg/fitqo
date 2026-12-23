@@ -164,3 +164,10 @@
     padding-top: env(safe-area-inset-top);
   }
 }
+/* Hide the scrollbar but keep scrolling (chip rows, picker wheels). */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
