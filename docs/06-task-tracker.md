@@ -94,11 +94,11 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 
 | # | Task | Status | Notes |
 |---|------|--------|-------|
-| 5.1 | Streak calculation logic | ✅ | `src/lib/streaks/streaks.ts`: computed from history (no stored counters), 22 tests |
-| 5.2 | Visual streak component (counter) | ✅ | Dashboard "Rachas" card: count, best, today/this-week status with progress dots; header badge |
-| 5.3 | Workout streak | ✅ | Weeks reaching a weekly goal (default 3, 1–7, editable in Gym); rest days don't break it |
+| 5.1 | Streak calculation logic | ✅ | `src/lib/streaks/` (streaks, goals, messages): computed from history (no stored counters) |
+| 5.2 | Visual streak component (counter) | ✅ | Dashboard "Tu racha" card: nutrition count, week strip, freezes, workout row; header badge always visible |
+| 5.3 | Workout streak | ✅ | Weeks reaching the weekly goal in force that week (1–7, asked in onboarding, changed in Profile from next Monday); rest days don't break it |
 | 5.4 | Nutrition streak | ✅ | Days with calories ±10% of target and protein ≥ 90% |
-| 5.5 | Combined streak | ✅ | "Semanas perfectas": workout goal + 5 nutrition days in the week |
+| 5.5 | Combined streak | ✅ | Dropped (2026-12-23): food is the main streak; freezes (1 per 7 days, max 2) instead |
 | 5.6 | All-time best streak | ✅ | Best run shown when longer than the current one |
 | 5.7 | Motivational messages at milestones | ✅ | Dashboard banner at 7/14/30/60/90/180/365 days and 4/8/12/26/52 weeks (dismissible) |
 | 5.8 | Streak at risk alert | ✅ | In-app banner: nutrition after 17:00, workouts when the goal gets tight; no push yet |

@@ -192,9 +192,9 @@ export default function OnboardingPage() {
         targetProtein: result.targetProtein,
         targetCarbs: result.targetCarbs,
         targetFat: result.targetFat,
-        // The first goal applies now; a change, from next Monday.
+        // New users: applies now. Editing: from next Monday.
         workoutGoals: JSON.stringify(
-          scheduleGoal(savedGoals, formData.workoutGoal as number, localDateString(), savedGoals.length === 0),
+          scheduleGoal(savedGoals, formData.workoutGoal as number, localDateString(), !editing),
         ),
       });
       router.replace(editing ? "/profile" : "/dashboard");

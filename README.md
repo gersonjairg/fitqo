@@ -17,7 +17,7 @@ AI-powered fitness & nutrition tracker (PWA) for Spanish-speaking users. Snap a 
   - **Your products** (saved from labels, matched as you type), **your frequent foods**, **log a meal again**, or type the numbers by hand.
 - **Saved meals** — open, correct (AI answer kept apart from your corrections) or delete them with their photo.
 - **Workouts (Gym tab)** — pick the muscle groups, duration, intensity and notes; monthly calendar with stats and a history filtered by muscle group; edit or delete any workout.
-- **Streaks** — nutrition days on target (calories ±10%, protein ≥ 90%), weeks reaching your workout goal (rest days don't break it) and perfect weeks; best runs, milestone messages and at-risk reminders.
+- **Streaks** — main streak: nutrition days on target (calories ±10%, protein ≥ 90%), with freezes earned every 7 days; plus weeks reaching your workout goal (set in onboarding/profile, changes apply next week). Best runs, milestone messages and at-risk reminders.
 - **Guards** — 25 AI requests per user per day; privacy notice at [`/privacidad`](src/app/(marketing)/privacidad/page.tsx).
 - **Marketing landing** at `/` (mobile + desktop, install QR) and installable PWA.
 

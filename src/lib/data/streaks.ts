@@ -53,12 +53,12 @@ export async function loadStreaks(profile: UserProfile): Promise<Streaks> {
 }
 
 /**
- * Change the weekly workout goal. From next Monday, except the very first
- * goal (onboarding), which applies right away.
+ * Change the weekly workout goal from the profile: always from next Monday
+ * (without history, this week keeps the default). Only onboarding sets a
+ * goal for the current week.
  */
 export async function saveWorkoutGoal(profile: UserProfile, goal: number): Promise<UserProfile> {
-  const current = workoutGoalsOf(profile);
-  const goals = scheduleGoal(current, goal, localDateString(), current.length === 0);
+  const goals = scheduleGoal(workoutGoalsOf(profile), goal, localDateString());
   const { data, errors } = await getDataClient().models.UserProfile.update({
     id: profile.id,
     workoutGoals: JSON.stringify(goals),
