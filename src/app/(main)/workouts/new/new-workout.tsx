@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -14,13 +14,6 @@ import { DEFAULT_DURATION, formatDuration, workoutGroups, workoutTitle } from "@
 export default function NewWorkoutPage() {
   const router = useRouter();
   const [saved, setSaved] = useState<Workout | null>(null);
-
-  // Next.js keeps this page's state when the user leaves it: start with a
-  // blank form next time instead of the confirmation.
-  useEffect(() => {
-    if (!saved) return;
-    return () => setSaved(null);
-  }, [saved]);
 
   if (saved) return <Saved workout={saved} />;
 
