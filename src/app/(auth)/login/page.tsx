@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { getAuthErrorMessage } from "@/lib/auth/errors";
 import {
   type OtpMode,
+  codeLength,
   resendCode,
   startEmailLogin,
   startPasskeyLogin,
@@ -63,6 +64,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [mode, setMode] = useState<OtpMode | null>(null);
+  const digitCount = mode ? codeLength(mode) : 6;
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [cooldown, setCooldown] = useState(0);
@@ -167,9 +169,9 @@ export default function LoginPage() {
   };
 
   const handleCodeChange = (raw: string) => {
-    const digits = raw.replace(/\D/g, "").slice(0, 6);
+    const digits = raw.replace(/\D/g, "").slice(0, digitCount);
     setCode(digits);
-    if (digits.length === 6) void verify(digits);
+    if (digits.length === digitCount) void verify(digits);
   };
 
   const handleResend = async () => {
@@ -348,13 +350,13 @@ export default function LoginPage() {
               inputMode="numeric"
               autoComplete="one-time-code"
               autoFocus
-              maxLength={6}
-              aria-label="Código de 6 dígitos"
+              maxLength={digitCount}
+              aria-label={`Código de ${digitCount} dígitos`}
               value={code}
               disabled={loading}
               onChange={(e) => handleCodeChange(e.target.value)}
-              className={`${INPUT_CLASS} text-center text-2xl tracking-[0.5em] font-semibold`}
-              placeholder="······"
+              className={`${INPUT_CLASS} text-center text-2xl font-semibold ${digitCount > 6 ? "tracking-[0.3em]" : "tracking-[0.5em]"}`}
+              placeholder={"·".repeat(digitCount)}
             />
 
             {error && (
@@ -365,7 +367,7 @@ export default function LoginPage() {
 
             <Button
               type="button"
-              disabled={loading || code.length !== 6}
+              disabled={loading || code.length !== digitCount}
               onClick={() => verify(code)}
               className={BUTTON_CLASS}
             >

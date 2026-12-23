@@ -11,6 +11,14 @@ import {
 /** Which Cognito flow is waiting for the code. */
 export type OtpMode = "signUp" | "signIn";
 
+/**
+ * Cognito's codes differ in length: the sign-up confirmation code has 6 digits,
+ * the passwordless sign-in code (EMAIL_OTP) has 8.
+ */
+export function codeLength(mode: OtpMode): number {
+  return mode === "signUp" ? 6 : 8;
+}
+
 export type StartResult =
   | { status: "code"; mode: OtpMode }
   | { status: "signedIn" };
