@@ -18,35 +18,33 @@ export function usageDay(now: Date = new Date()): string {
 }
 
 export interface UsageStore {
-  /** Requests counted so far for this key, or null when there is no record. */
-  get(key: string): Promise<number | null>;
-  /** Save the new count (create the record when `isNew`). */
-  set(key: string, count: number, isNew: boolean): Promise<void>;
+  /**
+   * Atomically add 1 to the key's count unless it already reached `limit`
+   * (a missing record counts as 0). Returns false, changing nothing, when the
+   * limit is reached. Must be a single conditional write: a read-then-write
+   * lets parallel requests all pass.
+   */
+  incrementBelow(key: string, limit: number): Promise<boolean>;
+  /** Atomically subtract 1 when the count is above 0. */
+  decrement(key: string): Promise<void>;
 }
 
 const usageKey = (userId: string, day: string) => `${userId}#${day}`;
 
 /**
  * Count one AI request for the user. Returns false (and counts nothing) when
- * today's limit is already reached. Not strictly atomic: two requests at the
- * same instant may both pass, which is fine for a soft cap.
+ * today's limit is already reached.
  */
-export async function consumeAiQuota(
+export function consumeAiQuota(
   store: UsageStore,
   userId: string,
   now: Date = new Date(),
   limit: number = DAILY_AI_LIMIT,
 ): Promise<boolean> {
-  const key = usageKey(userId, usageDay(now));
-  const used = await store.get(key);
-  if ((used ?? 0) >= limit) return false;
-  await store.set(key, (used ?? 0) + 1, used === null);
-  return true;
+  return store.incrementBelow(usageKey(userId, usageDay(now)), limit);
 }
 
 /** Give back a request that failed on the provider's side (not the user's fault). */
-export async function refundAiQuota(store: UsageStore, userId: string, now: Date = new Date()): Promise<void> {
-  const key = usageKey(userId, usageDay(now));
-  const used = await store.get(key);
-  if (used && used > 0) await store.set(key, used - 1, false);
+export function refundAiQuota(store: UsageStore, userId: string, now: Date = new Date()): Promise<void> {
+  return store.decrement(usageKey(userId, usageDay(now)));
 }

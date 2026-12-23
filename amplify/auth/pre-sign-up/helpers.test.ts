@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { generatePassword, maskEmail, parseFederatedUserName, pickNativeUser } from "./helpers.js";
+import {
+  EMAIL_NOT_VERIFIED_MARKER,
+  FACEBOOK_NOT_LINKED_MARKER,
+  PENDING_FACEBOOK_LINK_ATTRIBUTE,
+  decideLink,
+  generatePassword,
+  maskEmail,
+  parseFederatedUserName,
+} from "./helpers.js";
 
 describe("parseFederatedUserName", () => {
   it("parses google and facebook usernames with capitalized provider", () => {
@@ -25,26 +33,62 @@ describe("parseFederatedUserName", () => {
   });
 });
 
-describe("pickNativeUser", () => {
-  it("ignores federated users", () => {
-    expect(
-      pickNativeUser([{ Username: "google_1", UserStatus: "EXTERNAL_PROVIDER" }]),
-    ).toBeUndefined();
+describe("decideLink", () => {
+  const now = 1_000_000;
+  const confirmed = { Username: "native-1", UserStatus: "CONFIRMED" };
+  const unconfirmed = { Username: "native-2", UserStatus: "UNCONFIRMED" };
+  const federated = { Username: "google_1", UserStatus: "EXTERNAL_PROVIDER" };
+  const pending = (until: number) => ({
+    ...confirmed,
+    Attributes: [{ Name: PENDING_FACEBOOK_LINK_ATTRIBUTE, Value: String(until) }],
   });
 
-  it("prefers CONFIRMED native users", () => {
-    const picked = pickNativeUser([
-      { Username: "google_1", UserStatus: "EXTERNAL_PROVIDER" },
-      { Username: "a", UserStatus: "UNCONFIRMED" },
-      { Username: "b", UserStatus: "CONFIRMED" },
-    ]);
-    expect(picked?.Username).toBe("b");
+  describe("Google", () => {
+    const google = (users: object[], emailVerified = "true") =>
+      decideLink({ providerName: "Google", emailVerified, users, now });
+
+    it("rejects an email Google hasn't verified", () => {
+      expect(google([confirmed], "false")).toEqual({ action: "reject", marker: EMAIL_NOT_VERIFIED_MARKER });
+      expect(decideLink({ providerName: "Google", emailVerified: undefined, users: [], now }).action).toBe("reject");
+    });
+
+    it("links to the CONFIRMED native user, ignoring federated ones", () => {
+      expect(google([federated, unconfirmed, confirmed])).toEqual({
+        action: "link",
+        nativeUsername: "native-1",
+        clearPendingLink: false,
+      });
+    });
+
+    it("never links to an UNCONFIRMED user: deletes it and creates a fresh one", () => {
+      expect(google([unconfirmed, federated])).toEqual({ action: "create-and-link", deleteUsernames: ["native-2"] });
+      expect(google([])).toEqual({ action: "create-and-link", deleteUsernames: [] });
+    });
   });
 
-  it("falls back to any native user and handles empty input", () => {
-    expect(pickNativeUser([{ Username: "a", UserStatus: "UNCONFIRMED" }])?.Username).toBe("a");
-    expect(pickNativeUser(undefined)).toBeUndefined();
-    expect(pickNativeUser([])).toBeUndefined();
+  describe("Facebook", () => {
+    const facebook = (users: object[] | undefined) =>
+      decideLink({ providerName: "Facebook", emailVerified: undefined, users: users as never, now });
+
+    it("links only when the confirmed user asked for it and the request hasn't expired", () => {
+      expect(facebook([pending(now + 60_000)])).toEqual({
+        action: "link",
+        nativeUsername: "native-1",
+        clearPendingLink: true,
+      });
+      expect(facebook([pending(now - 1)])).toEqual({ action: "reject", marker: FACEBOOK_NOT_LINKED_MARKER });
+    });
+
+    it("never creates accounts or links without a request", () => {
+      expect(facebook([confirmed]).action).toBe("reject");
+      expect(facebook([]).action).toBe("reject");
+      expect(facebook(undefined).action).toBe("reject");
+      expect(facebook([{ ...unconfirmed, Attributes: pending(now + 60_000).Attributes }]).action).toBe("reject");
+    });
+  });
+
+  it("rejects unknown providers", () => {
+    expect(decideLink({ providerName: "Apple", emailVerified: "true", users: [confirmed], now }).action).toBe("reject");
   });
 });
 

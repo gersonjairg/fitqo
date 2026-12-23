@@ -1,6 +1,15 @@
 import { type ClientSchema, a, defineData } from "@aws-amplify/backend";
 import { analyzeMeal } from "../functions/analyze-meal/resource.js";
 
+/**
+ * Explicit owner field on every owner-scoped model: by default an owner could
+ * update `owner` and hand records to another user (e.g. fake meals in someone
+ * else's history). Owners may only read it; delete keeps record deletion working.
+ */
+const ownerField = {
+  owner: a.string().authorization((allow) => [allow.owner().to(["read", "delete"])]),
+};
+
 const schema = a.schema({
   UserProfile: a
     .model({
@@ -31,6 +40,7 @@ const schema = a.schema({
       // Weekly workout goal history, JSON [{ from: Monday, goal }] (see
       // src/lib/streaks/goals.ts): changes apply from the next week.
       workoutGoals: a.json(),
+      ...ownerField,
     })
     .authorization((allow) => [allow.owner()]),
 
@@ -52,13 +62,15 @@ const schema = a.schema({
       finalProtein: a.float(),
       finalCarbs: a.float(),
       finalFat: a.float(),
+      ...ownerField,
     })
     .authorization((allow) => [allow.owner()]),
 
   /**
    * AI requests per user and day ("<sub>#YYYY-MM-DD"), for the daily cap in the
-   * analyze-meal Lambda. Only that function can read or write it (schema-level
-   * rule below); users have no access, so they cannot reset their count.
+   * analyze-meal Lambda, which updates its DynamoDB table directly (atomic
+   * conditional increments, see backend.ts). Users have no access through the
+   * API, so they cannot reset their count.
    */
   AiUsage: a
     .model({
@@ -85,6 +97,7 @@ const schema = a.schema({
       carbs: a.float().required(),
       fat: a.float().required(),
       lastUsedAt: a.datetime(),
+      ...ownerField,
     })
     .authorization((allow) => [allow.owner()]),
 
@@ -106,6 +119,7 @@ const schema = a.schema({
       duration: a.integer(),
       notes: a.string(),
       intensity: a.enum(["light", "moderate", "hard", "extreme"]),
+      ...ownerField,
     })
     .authorization((allow) => [allow.owner()]),
 
@@ -125,6 +139,7 @@ const schema = a.schema({
       photoLeft: a.string(),
       photoRight: a.string(),
       notes: a.string(),
+      ...ownerField,
     })
     .authorization((allow) => [allow.owner()]),
 
@@ -150,6 +165,7 @@ const schema = a.schema({
       recommendationReason: a.string(),
       accepted: a.boolean(),
       acceptedAt: a.datetime(),
+      ...ownerField,
     })
     .authorization((allow) => [allow.owner()]),
 
@@ -170,6 +186,7 @@ const schema = a.schema({
       currentWorkoutStreak: a.integer().default(0),
       currentNutritionStreak: a.integer().default(0),
       currentCombinedStreak: a.integer().default(0),
+      ...ownerField,
     })
     .authorization((allow) => [allow.owner()]),
 
@@ -182,6 +199,7 @@ const schema = a.schema({
       bestStartDate: a.date(),
       bestEndDate: a.date(),
       milestones: a.json(),
+      ...ownerField,
     })
     .authorization((allow) => [allow.owner()]),
 
@@ -242,9 +260,7 @@ const schema = a.schema({
     .returns(a.ref("MealAnalysis"))
     .authorization((allow) => [allow.authenticated()])
     .handler(a.handler.function(analyzeMeal)),
-})
-  // The analyze-meal Lambda reads and writes AiUsage with its own IAM role.
-  .authorization((allow) => [allow.resource(analyzeMeal).to(["query", "mutate"])]);
+});
 
 export type Schema = ClientSchema<typeof schema>;
 

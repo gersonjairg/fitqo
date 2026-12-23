@@ -15,8 +15,8 @@ export const analyzeMeal = defineFunction({
   memoryMB: 256,
   // AppSync gives up after 30 s; the provider call itself times out at 25 s.
   timeoutSeconds: 30,
-  // It is both a data resolver and a data client (AiUsage): grouping it with
-  // the data stack avoids a circular dependency between the two stacks.
+  // It is a data resolver and writes the AiUsage table (granted in backend.ts):
+  // grouping it with the data stack avoids a circular dependency between the two.
   resourceGroupName: "data",
   environment: {
     AI_PROVIDER: "gemini",

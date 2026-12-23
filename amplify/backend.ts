@@ -54,3 +54,19 @@ if (!userPoolDomain) {
   "Domain",
   COGNITO_DOMAIN_PREFIX,
 );
+
+/**
+ * The analyze-meal Lambda keeps the per-user daily AI cap in the AiUsage table
+ * with atomic conditional updates (a read-then-write through the data API let
+ * parallel requests bypass the cap). It may only update that one table: it has
+ * no access to the rest of the data.
+ */
+const aiUsageTable = backend.data.resources.tables["AiUsage"];
+aiUsageTable.grant(backend.analyzeMeal.resources.lambda, "dynamodb:UpdateItem");
+backend.analyzeMeal.addEnvironment("AI_USAGE_TABLE", aiUsageTable.tableName);
+
+/**
+ * No guest (signed-out) AWS credentials: nothing in the app grants them any
+ * access, so the identity pool shouldn't hand them out.
+ */
+backend.auth.resources.cfnResources.cfnIdentityPool.allowUnauthenticatedIdentities = false;

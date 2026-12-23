@@ -28,6 +28,14 @@ const BUTTON_CLASS =
 
 const SOCIAL_PROVIDERS = getEnabledSocialProviders(outputs);
 
+/** Messages for the OAuth callback's ?error= values. */
+const SOCIAL_ERRORS: Record<string, string> = {
+  social: "No pudimos iniciar sesión con esa cuenta. Intenta de nuevo.",
+  "facebook-not-linked":
+    "Ese Facebook no está vinculado a Fitqo. Entra con tu correo y vincúlalo en Perfil; tu Facebook debe usar el mismo correo.",
+  "email-not-verified": "Google no ha verificado ese correo. Entra con tu correo y el código que te enviamos.",
+};
+
 function GoogleIcon() {
   return (
     <svg viewBox="0 0 48 48" className="h-5 w-5" aria-hidden="true">
@@ -78,7 +86,7 @@ export default function LoginPage() {
   const webAuthnSupported = useSyncExternalStore(noopSubscribe, isWebAuthnSupported, () => false);
   // The OAuth callback page sends failures here as ?error=social (client-only read).
   const search = useSyncExternalStore(noopSubscribe, getSearch, () => "");
-  const socialFailed = new URLSearchParams(search).get("error") === "social";
+  const socialError = SOCIAL_ERRORS[new URLSearchParams(search).get("error") ?? ""] ?? null;
   const showPasskey = !!lastEmail && webAuthnSupported && !useOtherEmail;
 
   const finishSignIn = (address: string) => {
@@ -284,9 +292,9 @@ export default function LoginPage() {
                   {notice}
                 </p>
               )}
-              {(error || socialFailed) && (
+              {(error || socialError) && (
                 <p role="alert" className="text-sm text-red-400 text-center">
-                  {error ?? "No pudimos iniciar sesión con esa cuenta. Intenta de nuevo."}
+                  {error ?? socialError}
                 </p>
               )}
 

@@ -4,6 +4,7 @@ import {
   consumeSocialRetry,
   isLinkedRetryMessage,
   rememberSocialProvider,
+  socialRejectionOf,
 } from "./social-retry";
 
 describe("isLinkedRetryMessage", () => {
@@ -40,5 +41,18 @@ describe("consumeSocialRetry", () => {
     rememberSocialProvider("Google", true);
     clearSocialRetryState();
     expect(consumeSocialRetry()).toBeNull();
+  });
+});
+
+describe("socialRejectionOf", () => {
+  it("maps the pre sign-up rejections, plain or URL-encoded", () => {
+    expect(socialRejectionOf("PreSignUp failed with error FITQO_FACEBOOK_NOT_LINKED.")).toBe("facebook-not-linked");
+    expect(socialRejectionOf("PreSignUp+failed+with+error+FITQO_EMAIL_NOT_VERIFIED.")).toBe("email-not-verified");
+  });
+
+  it("ignores the retry marker and anything else", () => {
+    expect(socialRejectionOf("PreSignUp failed with error FITQO_LINKED_RETRY.")).toBeNull();
+    expect(socialRejectionOf("access_denied")).toBeNull();
+    expect(socialRejectionOf(undefined)).toBeNull();
   });
 });

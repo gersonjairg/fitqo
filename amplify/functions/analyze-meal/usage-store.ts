@@ -1,35 +1,69 @@
-import { getAmplifyDataClientConfig } from "@aws-amplify/backend/function/runtime";
-import { Amplify } from "aws-amplify";
-import { generateClient } from "aws-amplify/data";
-import type { Schema } from "../../data/resource.js";
+import { ConditionalCheckFailedException, DynamoDBClient, UpdateItemCommand } from "@aws-sdk/client-dynamodb";
 import type { UsageStore } from "./usage.js";
 
-type Client = ReturnType<typeof generateClient<Schema>>;
-let client: Promise<Client> | null = null;
+const db = new DynamoDBClient({});
 
-/** Amplify data client with the function's own IAM access (see data/resource.ts). */
-function getClient(): Promise<Client> {
-  if (!client) {
-    client = getAmplifyDataClientConfig(process.env as never).then(({ resourceConfig, libraryOptions }) => {
-      Amplify.configure(resourceConfig, libraryOptions);
-      return generateClient<Schema>();
-    });
-  }
-  return client;
+function tableName(): string {
+  const name = process.env.AI_USAGE_TABLE;
+  if (!name) throw new Error("AI_USAGE_TABLE is not configured");
+  return name;
 }
 
-/** UsageStore over the AiUsage model (one record per user and day). */
+/**
+ * UsageStore over the AiUsage table (one item per user and day), written
+ * directly with conditional updates so the daily cap holds under parallel
+ * requests. The function has read/write access to this table only (see
+ * backend.ts); it has no access to the rest of the data API.
+ */
 export const aiUsageStore: UsageStore = {
-  async get(id) {
-    const { data, errors } = await (await getClient()).models.AiUsage.get({ id });
-    if (errors?.length) throw new Error(errors[0].message);
-    return data ? data.count : null;
+  async incrementBelow(id, limit) {
+    const now = new Date().toISOString();
+    try {
+      await db.send(
+        new UpdateItemCommand({
+          TableName: tableName(),
+          Key: { id: { S: id } },
+          UpdateExpression:
+            "ADD #count :one SET #typename = :typename, #updatedAt = :now, #createdAt = if_not_exists(#createdAt, :now)",
+          ConditionExpression: "attribute_not_exists(#count) OR #count < :limit",
+          ExpressionAttributeNames: {
+            "#count": "count",
+            "#typename": "__typename",
+            "#createdAt": "createdAt",
+            "#updatedAt": "updatedAt",
+          },
+          ExpressionAttributeValues: {
+            ":one": { N: "1" },
+            ":limit": { N: String(limit) },
+            ":typename": { S: "AiUsage" },
+            ":now": { S: now },
+          },
+        }),
+      );
+      return true;
+    } catch (error) {
+      if (error instanceof ConditionalCheckFailedException) return false;
+      throw error;
+    }
   },
-  async set(id, count, isNew) {
-    const models = (await getClient()).models;
-    const { errors } = isNew
-      ? await models.AiUsage.create({ id, count })
-      : await models.AiUsage.update({ id, count });
-    if (errors?.length) throw new Error(errors[0].message);
+  async decrement(id) {
+    try {
+      await db.send(
+        new UpdateItemCommand({
+          TableName: tableName(),
+          Key: { id: { S: id } },
+          UpdateExpression: "ADD #count :minus SET #updatedAt = :now",
+          ConditionExpression: "#count > :zero",
+          ExpressionAttributeNames: { "#count": "count", "#updatedAt": "updatedAt" },
+          ExpressionAttributeValues: {
+            ":minus": { N: "-1" },
+            ":zero": { N: "0" },
+            ":now": { S: new Date().toISOString() },
+          },
+        }),
+      );
+    } catch (error) {
+      if (!(error instanceof ConditionalCheckFailedException)) throw error;
+    }
   },
 };

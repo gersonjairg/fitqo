@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { signOut } from "aws-amplify/auth";
+import { usePathname } from "next/navigation";
+import { signOutAndReset } from "@/lib/auth/sign-out";
 import "@/lib/amplify-config";
 import { isTabActive, tabs } from "./BottomTabBar";
 import { Wordmark } from "./Wordmark";
@@ -11,7 +11,6 @@ import { Wordmark } from "./Wordmark";
 /** Desktop (lg+) navigation: a fixed sidebar in place of the bottom tab bar. */
 export function SideNav() {
   const pathname = usePathname();
-  const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
   const [signOutFailed, setSignOutFailed] = useState(false);
   const logMeal = tabs.find((tab) => tab.isCenter);
@@ -22,8 +21,7 @@ export function SideNav() {
     setSigningOut(true);
     setSignOutFailed(false);
     try {
-      await signOut();
-      router.replace("/login");
+      await signOutAndReset();
     } catch {
       setSignOutFailed(true);
       setSigningOut(false);
