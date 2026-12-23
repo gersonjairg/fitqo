@@ -122,7 +122,7 @@ Workout: a.model({
   ]),
 
   // Details
-  muscleGroups: a.string().array(),      // muscle groups worked
+  muscleGroups: a.string().array(),      // groups picked in the UI (type values + 'core'); type = primary one
   duration: a.integer(),                  // minutes
   notes: a.string(),                     // free-form user notes
 

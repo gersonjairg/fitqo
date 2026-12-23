@@ -1,0 +1,9 @@
+import WorkoutsScreen from "./workouts";
+
+// Client-only page behind the client-side AuthGuard: Next.js can't render it
+// ahead of time to validate instant navigation, so opt it out of that check.
+export const instant = false;
+
+export default function Page() {
+  return <WorkoutsScreen />;
+}
