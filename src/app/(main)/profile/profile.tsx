@@ -14,7 +14,7 @@ import {
 import "@/lib/amplify-config";
 import { getMyProfile, type UserProfile } from "@/lib/data/profile";
 import { getAuthErrorMessage } from "@/lib/auth/errors";
-import { isWebAuthnSupported } from "@/lib/auth/passkey";
+import { isPasskeyAlreadyHereError, isWebAuthnSupported, markPasskeyHere } from "@/lib/auth/passkey";
 import { ACTIVITY_OPTIONS, JOB_OPTIONS, GOAL_OPTIONS } from "@/components/onboarding/options";
 import { WorkoutGoalSetting } from "@/components/workouts/WorkoutGoalSetting";
 
@@ -99,6 +99,18 @@ function SecurityCard() {
     }
   }
 
+  async function addPasskey() {
+    await run(async () => {
+      try {
+        await associateWebAuthnCredential();
+      } catch (err) {
+        if (isPasskeyAlreadyHereError(err)) markPasskeyHere();
+        throw err;
+      }
+      markPasskeyHere();
+    }, "Face ID activado ✓");
+  }
+
   const active = (credentials?.length ?? 0) > 0;
 
   return (
@@ -114,7 +126,9 @@ function SecurityCard() {
         <>
           <p className="mt-1 text-sm text-zinc-400">
             {active
-              ? `Face ID o huella activo (${credentials.length}).`
+              ? credentials.length === 1
+                ? "Face ID o huella activo en 1 dispositivo."
+                : `Face ID o huella activo en ${credentials.length} dispositivos.`
               : "Entra más rápido con Face ID o huella."}
           </p>
           {credentials.map((c, i) => {
@@ -167,11 +181,25 @@ function SecurityCard() {
               </div>
             );
           })}
-          {!active && (
+          {active ? (
+            <>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={addPasskey}
+                className="mt-4 w-full rounded-2xl bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-700 disabled:opacity-60 text-white font-semibold text-sm py-3.5 transition-colors"
+              >
+                {busy && !confirmId ? "Activando…" : "Agregar este dispositivo"}
+              </button>
+              <p className="mt-2 text-xs text-zinc-500 text-center">
+                Actívalo en cada teléfono o computadora donde entres.
+              </p>
+            </>
+          ) : (
             <button
               type="button"
               disabled={busy}
-              onClick={() => run(associateWebAuthnCredential, "Face ID activado ✓")}
+              onClick={addPasskey}
               className="mt-4 w-full rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 disabled:opacity-60 text-white font-bold text-base py-4 transition-colors shadow-sm"
             >
               {busy ? "Activando…" : "Activar Face ID o huella"}

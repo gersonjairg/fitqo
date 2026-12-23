@@ -2,12 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { associateWebAuthnCredential, getCurrentUser, listWebAuthnCredentials } from "aws-amplify/auth";
+import { associateWebAuthnCredential, getCurrentUser } from "aws-amplify/auth";
 import "@/lib/amplify-config";
 import { getAuthErrorMessage } from "@/lib/auth/errors";
 import {
   dismissPrompt,
+  hasPasskeyHere,
+  isPasskeyAlreadyHereError,
   isPromptDismissed,
+  markPasskeyHere,
   isWebAuthnSupported,
   setLastEmail,
   shouldShowPasskeyPrompt,
@@ -34,15 +37,12 @@ export function PasskeyPrompt() {
       const loginId = signInDetails?.loginId;
       // Keep the "last email" hint fresh for passkey login on the next visit.
       if (loginId) setLastEmail(loginId);
-      const dismissed = isPromptDismissed();
-      if (!loginId || dismissed) return;
-      const { credentials } = await listWebAuthnCredentials({ pageSize: 1 });
       if (
         !cancelled &&
         shouldShowPasskeyPrompt({
           supported,
-          dismissed,
-          credentialCount: credentials.length,
+          dismissed: isPromptDismissed(),
+          registeredHere: hasPasskeyHere(),
           hasLoginId: !!loginId,
         })
       ) {
@@ -68,9 +68,17 @@ export function PasskeyPrompt() {
     setError(null);
     try {
       await associateWebAuthnCredential();
+      markPasskeyHere();
       setOpen(false);
       setToast({ kind: "ok", text: "Face ID activado ✓" });
     } catch (err) {
+      if (isPasskeyAlreadyHereError(err)) {
+        // Already set up here (e.g. synced from another device): nothing to do.
+        markPasskeyHere();
+        setOpen(false);
+        setToast({ kind: "ok", text: "Face ID ya está activo en este dispositivo ✓" });
+        return;
+      }
       setError(getAuthErrorMessage(err));
     } finally {
       setBusy(false);
