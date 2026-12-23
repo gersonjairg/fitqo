@@ -1,0 +1,65 @@
+import { localDateString } from "@/lib/utils/date";
+import {
+  DEFAULT_WEEKLY_WORKOUT_GOAL,
+  type DayTotals,
+  type Streaks,
+  computeStreaks,
+} from "@/lib/streaks/streaks";
+import { getDataClient, listAll, type UserProfile } from "./profile";
+
+/** Calories and protein per day, from every meal (corrected values first). */
+async function loadDayTotals(): Promise<Map<string, DayTotals>> {
+  const models = getDataClient().models;
+  // Only the fields the streaks need: the photo/foods JSON stays on the server.
+  const meals = await listAll((nextToken) =>
+    models.Meal.list({
+      selectionSet: ["date", "totalCalories", "finalCalories", "totalProtein", "finalProtein"],
+      nextToken,
+    }),
+  );
+  const byDate = new Map<string, DayTotals>();
+  for (const meal of meals) {
+    const day = byDate.get(meal.date) ?? { calories: 0, protein: 0 };
+    day.calories += meal.finalCalories ?? meal.totalCalories ?? 0;
+    day.protein += meal.finalProtein ?? meal.totalProtein ?? 0;
+    byDate.set(meal.date, day);
+  }
+  return byDate;
+}
+
+export async function loadWorkoutDates(): Promise<string[]> {
+  const models = getDataClient().models;
+  const workouts = await listAll((nextToken) =>
+    models.Workout.list({ selectionSet: ["date"], nextToken }),
+  );
+  return workouts.map((w) => w.date);
+}
+
+export function weeklyGoalOf(profile: UserProfile): number {
+  return profile.weeklyWorkoutGoal ?? DEFAULT_WEEKLY_WORKOUT_GOAL;
+}
+
+/**
+ * The user's streaks from their whole history. Targets are the profile's
+ * current ones (past targets aren't stored).
+ */
+export async function loadStreaks(profile: UserProfile): Promise<Streaks> {
+  const [totalsByDate, workoutDates] = await Promise.all([loadDayTotals(), loadWorkoutDates()]);
+  return computeStreaks({
+    totalsByDate,
+    workoutDates,
+    targets: { calories: profile.targetCalories ?? 0, protein: profile.targetProtein ?? 0 },
+    weeklyGoal: weeklyGoalOf(profile),
+    today: localDateString(),
+  });
+}
+
+export async function saveWeeklyGoal(profile: UserProfile, goal: number): Promise<UserProfile> {
+  const { data, errors } = await getDataClient().models.UserProfile.update({
+    id: profile.id,
+    weeklyWorkoutGoal: goal,
+  });
+  if (errors?.length) throw new Error(errors[0].message);
+  if (!data) throw new Error("Profile not updated");
+  return data;
+}

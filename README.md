@@ -2,7 +2,7 @@
 
 AI-powered fitness & nutrition tracker (PWA) for Spanish-speaking users. Snap a meal or describe it, get calories and macros with AI, and track your progress against targets calculated from your profile.
 
-> **Status:** in active development (~57 % of the [task tracker](docs/06-task-tracker.md)). Nutrition and workout logging are usable end to end; streaks, body tracking, diet adjustments and sharing are planned.
+> **Status:** in active development (~66 % of the [task tracker](docs/06-task-tracker.md)). Nutrition, workout logging and streaks are usable end to end; body tracking, diet adjustments and sharing are planned.
 
 ## Features
 
@@ -17,11 +17,12 @@ AI-powered fitness & nutrition tracker (PWA) for Spanish-speaking users. Snap a 
   - **Your products** (saved from labels, matched as you type), **your frequent foods**, **log a meal again**, or type the numbers by hand.
 - **Saved meals** — open, correct (AI answer kept apart from your corrections) or delete them with their photo.
 - **Workouts (Gym tab)** — pick the muscle groups, duration, intensity and notes; monthly calendar with stats and a history filtered by muscle group; edit or delete any workout.
+- **Streaks** — nutrition days on target (calories ±10%, protein ≥ 90%), weeks reaching your workout goal (rest days don't break it) and perfect weeks; best runs, milestone messages and at-risk reminders.
 - **Guards** — 25 AI requests per user per day; privacy notice at [`/privacidad`](src/app/(marketing)/privacidad/page.tsx).
 - **Marketing landing** at `/` (mobile + desktop, install QR) and installable PWA.
 
 ### Planned
-Streaks · body tracking (weight, measurements, photos) · weekly diet adjustments · social share cards. See [MVP features](docs/02-features-mvp.md).
+Body tracking (weight, measurements, photos) · weekly diet adjustments · social share cards. See [MVP features](docs/02-features-mvp.md).
 
 ## Tech stack
 

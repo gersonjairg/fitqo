@@ -45,6 +45,7 @@ UserProfile: a.model({
   // Settings
   weeklyReviewInterval: a.integer().default(4),  // weeks between reviews
   streakReminderEnabled: a.boolean().default(true),
+  weeklyWorkoutGoal: a.integer().default(3), // workouts/week that keep the workout streak (1-7)
 
   // Relations
   meals: a.hasMany('Meal', 'userId'),
@@ -214,6 +215,8 @@ WeeklyReview: a.model({
 
 Computed daily summary (dashboard cache).
 
+> **Not used yet (2026-12-23):** the dashboard sums the day's meals directly; see the Streak note below.
+
 ```typescript
 DailyLog: a.model({
   userId: a.id().required(),
@@ -248,6 +251,8 @@ DailyLog: a.model({
 ## Streak
 
 Historical streak record (for records and achievements).
+
+> **Not used yet (2026-12-23):** streaks are computed on the client from Meal and Workout history (`src/lib/streaks/`), so edits and back-dated entries never leave stored counters out of sync. The workout streak counts weeks reaching `UserProfile.weeklyWorkoutGoal`, not consecutive days. Persist here only if history gets too large to scan.
 
 ```typescript
 Streak: a.model({

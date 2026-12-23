@@ -94,14 +94,14 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 
 | # | Task | Status | Notes |
 |---|------|--------|-------|
-| 5.1 | Streak calculation logic | ⬜ | |
-| 5.2 | Visual streak component (counter) | ⬜ | |
-| 5.3 | Workout streak | ⬜ | |
-| 5.4 | Nutrition streak | ⬜ | |
-| 5.5 | Combined streak | ⬜ | |
-| 5.6 | All-time best streak | ⬜ | |
-| 5.7 | Motivational messages at milestones | ⬜ | |
-| 5.8 | Streak at risk alert | ⬜ | |
+| 5.1 | Streak calculation logic | ✅ | `src/lib/streaks/streaks.ts`: computed from history (no stored counters), 22 tests |
+| 5.2 | Visual streak component (counter) | ✅ | Dashboard "Rachas" card: count, best, today/this-week status with progress dots; header badge |
+| 5.3 | Workout streak | ✅ | Weeks reaching a weekly goal (default 3, 1–7, editable in Gym); rest days don't break it |
+| 5.4 | Nutrition streak | ✅ | Days with calories ±10% of target and protein ≥ 90% |
+| 5.5 | Combined streak | ✅ | "Semanas perfectas": workout goal + 5 nutrition days in the week |
+| 5.6 | All-time best streak | ✅ | Best run shown when longer than the current one |
+| 5.7 | Motivational messages at milestones | ✅ | Dashboard banner at 7/14/30/60/90/180/365 days and 4/8/12/26/52 weeks (dismissible) |
+| 5.8 | Streak at risk alert | ✅ | In-app banner: nutrition after 17:00, workouts when the goal gets tight; no push yet |
 
 ---
 
@@ -168,9 +168,9 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | Phase 2: Onboarding | 12 | 12 | 100% |
 | Phase 3: Dashboard + AI | 16 | 12 | 75% |
 | Phase 4: Workouts | 6 | 6 | 100% |
-| Phase 5: Streaks | 8 | 0 | 0% |
+| Phase 5: Streaks | 8 | 8 | 100% |
 | Phase 6: Body Tracking | 6 | 0 | 0% |
 | Phase 7: Diet Adjustment | 5 | 0 | 0% |
 | Phase 8: Social | 3 | 0 | 0% |
 | Phase 9: Polish | 12 | 4 | 33% |
-| **Total** | **83** | **47** | **57%** |
+| **Total** | **83** | **55** | **66%** |
