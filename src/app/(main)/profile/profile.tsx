@@ -335,11 +335,12 @@ export default function ProfilePage() {
             type="button"
             onClick={handleSignOut}
             disabled={signingOut}
-            className="rounded-2xl bg-zinc-900 border border-zinc-800/60 text-red-400 font-semibold text-base py-4 active:bg-zinc-800 disabled:opacity-60 transition-colors shadow-sm"
+            className="lg:hidden rounded-2xl bg-zinc-900 border border-zinc-800/60 text-red-400 font-semibold text-base py-4 active:bg-zinc-800 disabled:opacity-60 transition-colors shadow-sm"
           >
+            {/* Desktop: in the sidebar (SideNav). */}
             {signingOut ? "Cerrando sesión…" : "Cerrar sesión"}
           </button>
-          {signOutError && <p className="text-sm text-red-400 text-center">{signOutError}</p>}
+          {signOutError && <p className="lg:hidden text-sm text-red-400 text-center">{signOutError}</p>}
         </motion.div>
       </div>
     </div>

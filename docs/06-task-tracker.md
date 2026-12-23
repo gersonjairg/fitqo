@@ -81,12 +81,12 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 
 | # | Task | Status | Notes |
 |---|------|--------|-------|
-| 4.1 | Workout logging screen | ⬜ | |
-| 4.2 | Visual muscle group selector | ⬜ | |
-| 4.3 | Duration, intensity, notes fields | ⬜ | |
-| 4.4 | Save workout to DynamoDB | ⬜ | |
-| 4.5 | Monthly workout calendar | ⬜ | |
-| 4.6 | Workout history with filters | ⬜ | |
+| 4.1 | Workout logging screen | ✅ | `/workouts/new`; edit/delete at `/workouts/[id]`; dashboard links to both |
+| 4.2 | Visual muscle group selector | ✅ | Multi-select grid (9 groups incl. Abdomen); `type` = primary group |
+| 4.3 | Duration, intensity, notes fields | ✅ | Slider + presets, 4-level intensity, notes; date Hoy/Ayer/other |
+| 4.4 | Save workout to DynamoDB | ✅ | `src/lib/data/workouts.ts` (no schema change) |
+| 4.5 | Monthly workout calendar | ✅ | Monday-first grid on the Gym tab, month stats, tap a day to filter |
+| 4.6 | Workout history with filters | ✅ | Grouped by day, filter chips by muscle group |
 
 ---
 
@@ -167,10 +167,10 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | Phase 1: Setup | 9 | 7 | 78% |
 | Phase 2: Onboarding | 12 | 12 | 100% |
 | Phase 3: Dashboard + AI | 16 | 12 | 75% |
-| Phase 4: Workouts | 6 | 0 | 0% |
+| Phase 4: Workouts | 6 | 6 | 100% |
 | Phase 5: Streaks | 8 | 0 | 0% |
 | Phase 6: Body Tracking | 6 | 0 | 0% |
 | Phase 7: Diet Adjustment | 5 | 0 | 0% |
 | Phase 8: Social | 3 | 0 | 0% |
 | Phase 9: Polish | 12 | 4 | 33% |
-| **Total** | **83** | **41** | **49%** |
+| **Total** | **83** | **47** | **57%** |

@@ -20,7 +20,9 @@ export const auth = defineAuth({
         clientId: secret("GOOGLE_CLIENT_ID"),
         clientSecret: secret("GOOGLE_CLIENT_SECRET"),
         scopes: ["openid", "email", "profile"],
-        attributeMapping: { email: "email", fullname: "name" },
+        // Map email_verified too: without it Cognito marks the linked user's
+        // email as unverified after every Google sign-in.
+        attributeMapping: { email: "email", emailVerified: "email_verified", fullname: "name" },
       },
       facebook: {
         clientId: secret("FACEBOOK_CLIENT_ID"),

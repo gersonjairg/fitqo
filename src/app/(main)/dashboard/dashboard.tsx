@@ -10,6 +10,7 @@ import { localDateString } from "@/lib/utils/date";
 import { mealTypeInfo, shortTime } from "@/lib/meals/meal-types";
 import { parseFoods } from "@/lib/meals/foods";
 import { PasskeyPrompt } from "@/components/shared/PasskeyPrompt";
+import { formatDuration, workoutGroups, workoutTitle } from "@/lib/workouts/workout-types";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -34,16 +35,6 @@ function capitalise(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-const WORKOUT_TYPE_LABEL: Record<string, string> = {
-  chest: "Pecho",
-  back: "Espalda",
-  legs: "Piernas",
-  shoulders: "Hombros",
-  arms: "Brazos",
-  cardio: "Cardio",
-  full_body: "Cuerpo completo",
-  other: "Entreno",
-};
 
 interface DashboardData {
   profile: UserProfile;
@@ -386,7 +377,11 @@ export default function DashboardPage() {
       {workouts.length > 0 ? (
         <div className="flex flex-col gap-3">
           {workouts.map((w) => (
-            <div key={w.id} className="flex items-center gap-3">
+            <Link
+              key={w.id}
+              href={`/workouts/${w.id}`}
+              className="flex items-center gap-3 rounded-2xl -mx-2 px-2 py-1 hover:bg-zinc-800/40 active:bg-zinc-800/60 transition-colors"
+            >
               <div className="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0">
                 <svg
                   className="w-4 h-4 text-emerald-400"
@@ -398,20 +393,26 @@ export default function DashboardPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
               </div>
-              <div className="flex flex-col">
-                <span className="text-sm font-semibold text-zinc-200">
-                  {WORKOUT_TYPE_LABEL[w.type ?? "other"] ?? "Entreno"}
+              <div className="flex flex-col min-w-0">
+                <span className="text-sm font-semibold text-zinc-200 truncate">
+                  {workoutTitle(workoutGroups(w))}
                 </span>
                 {w.duration ? (
-                  <span className="text-xs text-zinc-500">{w.duration} min</span>
+                  <span className="text-xs text-zinc-500">{formatDuration(w.duration)}</span>
                 ) : null}
               </div>
-            </div>
+            </Link>
           ))}
+          <Link
+            href="/workouts/new"
+            className="text-sm font-semibold text-emerald-400 hover:text-emerald-300 self-start"
+          >
+            + Registrar otro
+          </Link>
         </div>
       ) : (
         <Link
-          href="/workouts"
+          href="/workouts/new"
           className="block w-full py-3 rounded-2xl border border-zinc-700 text-center text-zinc-400 text-sm font-semibold hover:bg-zinc-800/50 active:bg-zinc-800 transition-colors"
         >
           Registrar entreno

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BackLink } from "@/components/shared/BackLink";
 
 export const metadata: Metadata = {
   title: "Privacidad · Fitqo",
@@ -22,8 +23,9 @@ function Section({ id, title, children }: { id: string; title: string; children:
 /** Privacy notice in plain Spanish. Public URL in Spanish: /privacidad. */
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
-      <p className="text-xs font-semibold uppercase tracking-widest text-emerald-400">Privacidad</p>
+    <main className="scroll-mt-16 mx-auto w-full max-w-3xl px-5 pt-6 pb-12 sm:px-8 sm:pt-8 sm:pb-16">
+      <BackLink />
+      <p className="mt-8 text-xs font-semibold uppercase tracking-widest text-emerald-400">Privacidad</p>
       <h1 className="mt-2 text-3xl font-black tracking-tight text-zinc-50 sm:text-4xl">
         Tus datos, en palabras simples
       </h1>
