@@ -7,6 +7,7 @@ export type StepId =
   | "height"
   | "weight"
   | "activity"
+  | "training"
   | "job"
   | "goal"
   | "level";
@@ -22,6 +23,8 @@ export interface OnboardingData {
   goal: "" | "deficit" | "maintenance" | "surplus";
   deficitLevel: "light" | "moderate";
   surplusLevel: "light" | "moderate";
+  /** Weekly workout goal (days), for the workout streak. */
+  workoutGoal: number | "";
 }
 
 export const INITIAL_DATA: OnboardingData = {
@@ -35,6 +38,7 @@ export const INITIAL_DATA: OnboardingData = {
   goal: "",
   deficitLevel: "light",
   surplusLevel: "light",
+  workoutGoal: "",
 };
 
 const BASE_ORDER: StepId[] = [
@@ -44,6 +48,7 @@ const BASE_ORDER: StepId[] = [
   "height",
   "weight",
   "activity",
+  "training",
   "job",
   "goal",
 ];
@@ -69,6 +74,8 @@ export function isStepValid(step: StepId, data: OnboardingData): boolean {
       return isInRange(data.weight, RANGES.weight);
     case "activity":
       return data.activityLevel !== "";
+    case "training":
+      return data.workoutGoal !== "";
     case "job":
       return data.jobType !== "";
     case "goal":

@@ -1,3 +1,4 @@
+import { FreshOnNavigation } from "@/components/shared/FreshOnNavigation";
 import MealResultScreen from "./meal-result";
 
 // Client-only page behind the client-side AuthGuard: Next.js can't render it
@@ -5,5 +6,10 @@ import MealResultScreen from "./meal-result";
 export const instant = false;
 
 export default function Page() {
-  return <MealResultScreen />;
+  // A fresh screen on every visit (see FreshOnNavigation).
+  return (
+    <FreshOnNavigation>
+      <MealResultScreen />
+    </FreshOnNavigation>
+  );
 }

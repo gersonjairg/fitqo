@@ -27,6 +27,10 @@ const schema = a.schema({
       targetFat: a.float(),
       weeklyReviewInterval: a.integer().default(4),
       streakReminderEnabled: a.boolean().default(true),
+      /** Workouts per week that keep the workout streak (1–7). */
+      // Weekly workout goal history, JSON [{ from: Monday, goal }] (see
+      // src/lib/streaks/goals.ts): changes apply from the next week.
+      workoutGoals: a.json(),
     })
     .authorization((allow) => [allow.owner()]),
 

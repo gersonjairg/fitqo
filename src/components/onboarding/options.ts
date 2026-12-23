@@ -93,3 +93,14 @@ export const SURPLUS_LEVEL_OPTIONS: Option<"light" | "moderate">[] = [
   { value: "light", label: "Volumen limpio", description: "+300 kcal/día, poca grasa extra", emoji: "🌱" },
   { value: "moderate", label: "Volumen rápido", description: "+500 kcal/día, ganancia más veloz", emoji: "🚀" },
 ];
+
+/** Weekly workout goal (days). */
+export const WORKOUT_GOAL_OPTIONS: Option<"1" | "2" | "3" | "4" | "5" | "6" | "7">[] = [
+  { value: "1", label: "1 día", description: "Para empezar", emoji: "🌱" },
+  { value: "2", label: "2 días", description: "Ritmo suave", emoji: "🚶" },
+  { value: "3", label: "3 días", description: "Lo más común", emoji: "🏃" },
+  { value: "4", label: "4 días", description: "Constante", emoji: "💪" },
+  { value: "5", label: "5 días", description: "Exigente", emoji: "🔥" },
+  { value: "6", label: "6 días", description: "Casi a diario", emoji: "🏆" },
+  { value: "7", label: "Todos los días", description: "Sin días de descanso", emoji: "⚡" },
+];

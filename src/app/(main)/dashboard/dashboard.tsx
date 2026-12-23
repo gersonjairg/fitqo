@@ -10,6 +10,10 @@ import { localDateString } from "@/lib/utils/date";
 import { mealTypeInfo, shortTime } from "@/lib/meals/meal-types";
 import { parseFoods } from "@/lib/meals/foods";
 import { PasskeyPrompt } from "@/components/shared/PasskeyPrompt";
+import { StreakBanner } from "@/components/streaks/StreakBanner";
+import { StreakSummary } from "@/components/streaks/StreakSummary";
+import { loadStreaks } from "@/lib/data/streaks";
+import { type Streaks, formatCount } from "@/lib/streaks/streaks";
 import { formatDuration, workoutGroups, workoutTitle } from "@/lib/workouts/workout-types";
 
 // ---------------------------------------------------------------------------
@@ -195,17 +199,6 @@ function MealRow({
   );
 }
 
-/** Streak list item */
-function StreakItem({ icon, label, days }: { icon: string; label: string; days: number }) {
-  return (
-    <div className="flex items-center gap-3 py-2 border-b border-zinc-800/60 last:border-0">
-      <span className="text-xl">{icon}</span>
-      <span className="flex-1 text-sm text-zinc-300">{label}</span>
-      <span className="text-sm font-bold text-emerald-400">{days} días</span>
-    </div>
-  );
-}
-
 // ---------------------------------------------------------------------------
 // Framer Motion variants
 // ---------------------------------------------------------------------------
@@ -225,6 +218,9 @@ export default function DashboardPage() {
   const router = useRouter();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loadError, setLoadError] = useState(false);
+  // Loaded after the day's data, so the dashboard shows up first.
+  const [streaks, setStreaks] = useState<Streaks | null>(null);
+  const [streaksFailed, setStreaksFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -235,6 +231,14 @@ export default function DashboardPage() {
         router.replace("/onboarding");
         return;
       }
+      // Streaks scan the whole history: don't make the day's data wait.
+      loadStreaks(profile)
+        .then((result) => {
+          if (!cancelled) setStreaks(result);
+        })
+        .catch(() => {
+          if (!cancelled) setStreaksFailed(true);
+        });
       const now = new Date();
       const date = localDateString(now);
       const [meals, workouts] = await Promise.all([
@@ -285,8 +289,6 @@ export default function DashboardPage() {
     carbs: Math.round(profile.targetCarbs ?? 0),
     fat: Math.round(profile.targetFat ?? 0),
   };
-  // Streak logic is not implemented yet.
-  const streaks = { workout: 0, nutrition: 0, combined: 0 };
 
   const sections = [
     // 0 — header
@@ -297,11 +299,21 @@ export default function DashboardPage() {
         </h1>
         <p className="text-sm text-zinc-400 mt-0.5">{todayLabel}</p>
       </div>
-      {/* Streak badge */}
-      <div className="flex items-center gap-1.5 bg-zinc-900 border border-zinc-800 rounded-full px-3 py-1.5 mt-1">
-        <span className="text-sm font-bold text-zinc-50">{streaks.workout} días</span>
-        <span className="text-base">🔥</span>
-      </div>
+      {/* Nutrition streak: always visible (even at 0); lit once today is on target */}
+      {streaks ? (
+        <a
+          href="#rachas"
+          className="flex items-center gap-1.5 bg-zinc-900 border border-zinc-800 rounded-full px-3 py-1.5 mt-1 hover:border-zinc-700"
+          aria-label={`Racha de nutrición: ${formatCount(streaks.nutrition.current.count, "day")}`}
+        >
+          <span className={`text-base ${streaks.nutrition.today === "done" ? "" : "grayscale opacity-60"}`} aria-hidden>
+            🔥
+          </span>
+          <span className="text-sm font-bold text-zinc-50 tabular-nums">{streaks.nutrition.current.count}</span>
+        </a>
+      ) : (
+        !streaksFailed && <div className="h-9 w-16 rounded-full bg-zinc-900 animate-pulse mt-1" aria-hidden />
+      )}
     </section>,
 
     // 1 — calories ring card
@@ -421,11 +433,13 @@ export default function DashboardPage() {
     </section>,
 
     // 5 — streaks section
-    <section key="streaks" className="bg-zinc-900/60 border border-zinc-800/60 rounded-3xl px-4 py-4 flex flex-col gap-1">
-      <h2 className="text-base font-bold text-zinc-100 mb-2">Rachas</h2>
-      <StreakItem icon="🏋️" label="Entreno" days={streaks.workout} />
-      <StreakItem icon="🥗" label="Nutrición" days={streaks.nutrition} />
-      <StreakItem icon="⭐" label="Combinada" days={streaks.combined} />
+    <section key="streaks" id="rachas" className="scroll-mt-4 bg-zinc-900/60 border border-zinc-800/60 rounded-3xl px-4 pt-4 pb-1 flex flex-col">
+      <h2 className="text-base font-bold text-zinc-100 mb-3">Tu racha</h2>
+      {streaksFailed ? (
+        <p className="pb-3 text-sm text-zinc-500">No pudimos calcular tus rachas. Recarga para intentar de nuevo.</p>
+      ) : (
+        <StreakSummary streaks={streaks} />
+      )}
     </section>,
   ];
 
@@ -435,13 +449,13 @@ export default function DashboardPage() {
   const ORDER: Record<string, string> = {
     header: "order-0 lg:col-span-2",
     calories: "order-1",
-    macros: "order-2",
-    meals: "order-3",
-    workout: "order-4",
-    streaks: "order-5",
+    streaks: "order-2",
+    macros: "order-3",
+    meals: "order-4",
+    workout: "order-5",
   };
   const columns = [
-    ["calories", "macros", "streaks"],
+    ["calories", "streaks", "macros"],
     ["meals", "workout"],
   ];
   const animated = (key: string) => {
@@ -464,6 +478,10 @@ export default function DashboardPage() {
     <div className="min-h-dvh bg-zinc-950">
       <div className="max-w-lg lg:max-w-5xl mx-auto px-4 lg:px-8 pb-8 flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
         {animated("header")}
+        {/* Milestone / streak at risk (empty: takes no room) */}
+        <div className="order-0 lg:col-span-2 empty:hidden">
+          <StreakBanner streaks={streaks} />
+        </div>
         {columns.map((keys) => (
           <div key={keys[0]} className="contents lg:flex lg:flex-col lg:gap-6">
             {keys.map(animated)}

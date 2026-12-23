@@ -1,3 +1,4 @@
+import { FreshOnNavigation } from "@/components/shared/FreshOnNavigation";
 import DashboardScreen from "./dashboard";
 
 // Client-only page behind the client-side AuthGuard: Next.js can't render it
@@ -5,5 +6,10 @@ import DashboardScreen from "./dashboard";
 export const instant = false;
 
 export default function Page() {
-  return <DashboardScreen />;
+  // A fresh screen on every visit (see FreshOnNavigation).
+  return (
+    <FreshOnNavigation>
+      <DashboardScreen />
+    </FreshOnNavigation>
+  );
 }

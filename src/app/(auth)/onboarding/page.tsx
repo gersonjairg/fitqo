@@ -6,6 +6,9 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { fetchUserAttributes } from "aws-amplify/auth";
 import "@/lib/amplify-config";
 import { getMyProfile, saveMyProfile } from "@/lib/data/profile";
+import { type GoalChange, goalForWeek, parseGoals, scheduleGoal } from "@/lib/streaks/goals";
+import { addDays, weekStart } from "@/lib/streaks/streaks";
+import { localDateString } from "@/lib/utils/date";
 import { RANGES } from "@/lib/utils/number-input";
 import { calculateTDEE } from "@/lib/utils/tdee";
 import {
@@ -29,6 +32,7 @@ import {
   JOB_OPTIONS,
   type Option,
   SURPLUS_LEVEL_OPTIONS,
+  WORKOUT_GOAL_OPTIONS,
 } from "@/components/onboarding/options";
 
 const AUTO_ADVANCE_MS = 350;
@@ -42,7 +46,11 @@ function firstName(name: string): string {
   return name.trim().split(/\s+/)[0] ?? "";
 }
 
-function getCopy(step: StepId, data: OnboardingData): { title: string; helper: string } {
+function getCopy(
+  step: StepId,
+  data: OnboardingData,
+  editing: boolean,
+): { title: string; helper: string } {
   switch (step) {
     case "name":
       return { title: "¿Cómo te llamas?", helper: "Así te saludaremos en la app." };
@@ -61,6 +69,13 @@ function getCopy(step: StepId, data: OnboardingData): { title: string; helper: s
       return {
         title: "¿Cuánto entrenas?",
         helper: "Solo ejercicio y deporte, sin contar tu trabajo.",
+      };
+    case "training":
+      return {
+        title: "¿Cuántos días por semana quieres entrenar?",
+        helper: editing
+          ? "Si la cambias, aplica desde el próximo lunes."
+          : "Tu racha de entreno cuenta las semanas en que lo cumples.",
       };
     case "job":
       return { title: "¿Cómo es tu trabajo?", helper: "Tu día a día también gasta energía." };
@@ -86,6 +101,7 @@ export default function OnboardingPage() {
   const [attrsLoaded, setAttrsLoaded] = useState(false);
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [savedGoals, setSavedGoals] = useState<GoalChange[]>([]);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -126,6 +142,8 @@ export default function OnboardingPage() {
       .then((p) => {
         if (cancelled) return;
         if (p) {
+          const goals = parseGoals(p.workoutGoals);
+          setSavedGoals(goals);
           setEditing(true);
           setFormData((prev) => ({
             ...prev,
@@ -139,6 +157,8 @@ export default function OnboardingPage() {
             goal: p.goal ?? "",
             deficitLevel: p.deficitLevel ?? "light",
             surplusLevel: p.surplusLevel ?? "light",
+            // The goal the next week will have (a pending change, if any).
+            workoutGoal: goalForWeek(goals, addDays(weekStart(localDateString()), 7)),
           }));
         }
         setProfileLoaded(true);
@@ -172,6 +192,10 @@ export default function OnboardingPage() {
         targetProtein: result.targetProtein,
         targetCarbs: result.targetCarbs,
         targetFat: result.targetFat,
+        // New users: applies now. Editing: from next Monday.
+        workoutGoals: JSON.stringify(
+          scheduleGoal(savedGoals, formData.workoutGoal as number, localDateString(), !editing),
+        ),
       });
       router.replace(editing ? "/profile" : "/dashboard");
     } catch {
@@ -244,7 +268,7 @@ export default function OnboardingPage() {
   const canProceed = isStepValid(step, formData);
   const canGoBack = showResults || getPrevStep(step, formData) !== null || editing;
   const progress = getProgress(showResults ? null : step, formData);
-  const copy = getCopy(step, formData);
+  const copy = getCopy(step, formData, editing);
 
   const variants = reduceMotion
     ? {
@@ -331,6 +355,14 @@ export default function OnboardingPage() {
             options={ACTIVITY_OPTIONS}
             value={formData.activityLevel}
             onSelect={(activityLevel) => handleChoice({ activityLevel })}
+          />
+        );
+      case "training":
+        return (
+          <ChoiceStep
+            options={WORKOUT_GOAL_OPTIONS}
+            value={formData.workoutGoal === "" ? "" : (String(formData.workoutGoal) as "1")}
+            onSelect={(goal) => handleChoice({ workoutGoal: Number(goal) })}
           />
         );
       case "job":

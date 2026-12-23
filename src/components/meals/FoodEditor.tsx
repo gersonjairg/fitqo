@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { DetectedFood } from "@/lib/types";
 import { scaleFood } from "@/lib/meals/foods";
@@ -185,6 +185,7 @@ export function FoodEditor({ open, onClose, onAddMany, ...rest }: FoodEditorProp
   // Adding starts with the quick options; the numeric form is one tap away.
   const [manual, setManual] = useState(false);
   const quick = rest.food === null && !manual;
+  const pressedBackdrop = useRef(false);
 
   return (
     <AnimatePresence>
@@ -194,7 +195,15 @@ export function FoodEditor({ open, onClose, onAddMany, ...rest }: FoodEditorProp
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          onClick={onClose}
+          // Close only when the press started on the backdrop: selecting text
+          // in an input and releasing outside the sheet must not close it.
+          onPointerDown={(e) => {
+            pressedBackdrop.current = e.target === e.currentTarget;
+          }}
+          onClick={(e) => {
+            if (pressedBackdrop.current && e.target === e.currentTarget) onClose();
+            pressedBackdrop.current = false;
+          }}
           onKeyDown={(e) => {
             if (e.key === "Escape") onClose();
           }}

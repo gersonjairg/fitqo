@@ -14,7 +14,7 @@ const base = (over: Partial<OnboardingData> = {}): OnboardingData => ({ ...INITI
 describe("getSteps", () => {
   it("asks name first and goal last for maintenance", () => {
     expect(getSteps(base({ goal: "maintenance" }))).toEqual([
-      "name", "sex", "age", "height", "weight", "activity", "job", "goal",
+      "name", "sex", "age", "height", "weight", "activity", "training", "job", "goal",
     ]);
   });
 

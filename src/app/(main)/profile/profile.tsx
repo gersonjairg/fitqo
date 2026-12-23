@@ -16,6 +16,7 @@ import { getMyProfile, type UserProfile } from "@/lib/data/profile";
 import { getAuthErrorMessage } from "@/lib/auth/errors";
 import { isWebAuthnSupported } from "@/lib/auth/passkey";
 import { ACTIVITY_OPTIONS, JOB_OPTIONS, GOAL_OPTIONS } from "@/components/onboarding/options";
+import { WorkoutGoalSetting } from "@/components/workouts/WorkoutGoalSetting";
 
 const SEX_LABEL: Record<string, string> = { male: "Hombre", female: "Mujer" };
 const LEVEL_LABEL: Record<string, string> = { light: "Ligero", moderate: "Moderado" };
@@ -297,6 +298,10 @@ export default function ProfilePage() {
           <Row label="Trabajo" value={labelFor(JOB_OPTIONS, profile.jobType)} />
           <Row label="Objetivo" value={goalText(profile)} />
         </motion.section>
+
+        <motion.div {...fadeUp(0.11)}>
+          <WorkoutGoalSetting profile={profile} onSaved={setProfile} />
+        </motion.div>
 
         <motion.div {...fadeUp(0.12)} className="flex flex-col overflow-hidden rounded-3xl border border-zinc-800/60 bg-zinc-900/60">
           {[

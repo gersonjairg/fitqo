@@ -10,6 +10,7 @@ import {
   subscribeWorkouts,
 } from "@/lib/data/workouts";
 import { localDateString } from "@/lib/utils/date";
+import { WeeklyGoalCard } from "@/components/workouts/WeeklyGoalCard";
 import { shortTime } from "@/lib/meals/meal-types";
 import {
   WEEKDAY_INITIALS,
@@ -126,6 +127,9 @@ export default function WorkoutsPage() {
       </div>
 
       <div className="px-5 flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
+        <div className="flex flex-col gap-5">
+        <WeeklyGoalCard />
+
         {/* Calendar + month summary */}
         <section className={`${card} p-4 flex flex-col gap-4`} aria-label="Calendario de entrenos">
           <div className="flex items-center justify-between">
@@ -208,6 +212,7 @@ export default function WorkoutsPage() {
             />
           </div>
         </section>
+        </div>
 
         {/* History */}
         <section className="flex flex-col gap-4" aria-label="Historial">
