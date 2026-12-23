@@ -40,7 +40,7 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 
 | Branch | Environment | URL | Deploys |
 |--------|-------------|-----|---------|
-| `develop` | Staging | https://develop.d24d001swfy0fr.amplifyapp.com | On push/merge |
+| `develop` | Staging | https://develop.d24d001swfy0fr.amplifyapp.com | Manual (auto-build off) |
 | `main` | Production | _not connected yet_ | On push/merge |
 | local | Sandbox | http://localhost:3000 | `npm run sandbox` |
 
@@ -48,7 +48,8 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 - Build status and logs are only in the Amplify console: classic Hosting posts no commit statuses to GitHub. Planned: GitHub Actions check (task 1.9) once `main` is connected.
 - CLI check: `aws amplify list-jobs --region us-east-1 --app-id d24d001swfy0fr --branch-name develop`
 - Pipeline runs `npm test` before `next build`: a failing test blocks the deploy.
-- Every push builds the full pipeline (no path filtering). For docs-only changes, end the commit subject — and the PR title, since the merge commit is what gets built — with `[skip-cd]` to skip the Amplify build.
+- **Builds cost money**: this account has no 12-month free tier left, so Amplify build minutes are billed at $0.01/min (~$0.06 per build after trimming `amplify.yml`; the rest of the stack stays at $0). So auto-build is OFF on `develop` (2026-12-23): merges don't deploy; deploy staging only when the user asks, with `aws amplify start-job --region us-east-1 --app-id d24d001swfy0fr --branch-name develop --job-type RELEASE` (or "Run build" in the console). Re-enable: `aws amplify update-branch --region us-east-1 --app-id d24d001swfy0fr --branch-name develop --enable-auto-build`.
+- A build runs the full pipeline (no path filtering). On a branch with auto-build on, end the commit subject — and the PR title, since the merge commit is what gets built — with `[skip-cd]` to skip the build.
 - Next.js 16.5 is supported by Amplify Hosting SSR (docs: 15.5.15+ supported, 16.2+ recommended; server runtime Node 24). Verified: first green build 2026-12-19 with `cacheComponents` enabled.
 - Before connecting `main`: promote `develop` → `main` first (main lacks the Lambda memory clamp, `amplify.yml` and the jest-dom fix, so its build would fail).
 - Each environment has its own Cognito user pool: sandbox users don't exist in staging.

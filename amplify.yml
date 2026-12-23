@@ -3,7 +3,9 @@ backend:
   phases:
     preBuild:
       commands:
-        - nvm install 22
+        # Skip nvm's default global packages (Amplify CLI Gen 1, Cypress…):
+        # unused here and ~50 s of build time.
+        - nvm install 22 --skip-default-packages
         - nvm use 22
         - node --version
     build:
@@ -26,8 +28,9 @@ frontend:
     baseDirectory: .next
     files:
       - "**/*"
+  # No node_modules: `npm ci` deletes it anyway, and caching it made the
+  # cache slow to upload and download (~2 min a build). .npm keeps installs fast.
   cache:
     paths:
       - .next/cache/**/*
       - .npm/**/*
-      - node_modules/**/*
