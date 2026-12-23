@@ -3,6 +3,8 @@
 import { BottomTabBar } from "@/components/shared/BottomTabBar";
 import { AuthGuard } from "@/components/shared/AuthGuard";
 import { SideNav } from "@/components/shared/SideNav";
+// Configures Amplify for the app only: the public landing doesn't load it.
+import "@/lib/amplify-config";
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   return (

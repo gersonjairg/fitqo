@@ -1,7 +1,7 @@
 import type { Intensity } from "@/lib/types";
 import { localDateString } from "@/lib/utils/date";
 import { type MuscleGroup, primaryType } from "@/lib/workouts/workout-types";
-import { getDataClient, listAll } from "./profile";
+import { getDataClient, getOwnerId, listAll } from "./profile";
 import type { Workout } from "./today";
 
 export type { Workout };
@@ -86,7 +86,8 @@ export async function getWorkout(id: string): Promise<Workout | null> {
 /** Workouts between two local dates (YYYY-MM-DD), both included. */
 export async function listWorkoutsBetween(start: string, end: string): Promise<Workout[]> {
   const models = getDataClient().models;
+  const owner = await getOwnerId();
   return listAll((nextToken) =>
-    models.Workout.list({ filter: { date: { between: [start, end] } }, nextToken }),
+    models.Workout.listWorkoutsByOwnerAndDate({ owner, date: { between: [start, end] } }, { nextToken }),
   );
 }

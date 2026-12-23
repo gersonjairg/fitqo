@@ -42,6 +42,8 @@ const schema = a.schema({
       workoutGoals: a.json(),
       ...ownerField,
     })
+    // Query the user's own rows by owner (and date) instead of scanning the table.
+    .secondaryIndexes((index) => [index("owner").queryField("listProfilesByOwner")])
     .authorization((allow) => [allow.owner()]),
 
   Meal: a
@@ -64,6 +66,8 @@ const schema = a.schema({
       finalFat: a.float(),
       ...ownerField,
     })
+    // Query the user's own rows by owner (and date) instead of scanning the table.
+    .secondaryIndexes((index) => [index("owner").sortKeys(["date"]).queryField("listMealsByOwnerAndDate")])
     .authorization((allow) => [allow.owner()]),
 
   /**
@@ -99,6 +103,8 @@ const schema = a.schema({
       lastUsedAt: a.datetime(),
       ...ownerField,
     })
+    // Query the user's own rows by owner (and date) instead of scanning the table.
+    .secondaryIndexes((index) => [index("owner").queryField("listProductsByOwner")])
     .authorization((allow) => [allow.owner()]),
 
   Workout: a
@@ -121,6 +127,8 @@ const schema = a.schema({
       intensity: a.enum(["light", "moderate", "hard", "extreme"]),
       ...ownerField,
     })
+    // Query the user's own rows by owner (and date) instead of scanning the table.
+    .secondaryIndexes((index) => [index("owner").sortKeys(["date"]).queryField("listWorkoutsByOwnerAndDate")])
     .authorization((allow) => [allow.owner()]),
 
   BodyRecord: a

@@ -1,4 +1,5 @@
 import "@/lib/amplify-config";
+import { getCurrentUser } from "aws-amplify/auth";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "../../../amplify/data/resource";
 
@@ -38,10 +39,29 @@ type ListPage<T> = {
   nextToken?: string | null;
 };
 
+let ownerPromise: Promise<string> | null = null;
+
 /**
- * Follow nextToken until the end. List queries scan the table and apply the
- * owner/filter rules per page, so a page can be empty while later pages still
- * hold matches: never trust the first page alone.
+ * The signed-in user's `owner` value ("<sub>::<username>", Amplify's default
+ * owner claim), the partition key of the per-user indexes (listMealsByOwnerAndDate…).
+ * Querying an index reads only this user's rows; a plain `list` scans every
+ * user's. Cached per page load (sign-out reloads the page).
+ */
+export function getOwnerId(): Promise<string> {
+  if (!ownerPromise) {
+    ownerPromise = getCurrentUser()
+      .then(({ userId, username }) => `${userId}::${username}`)
+      .catch((error) => {
+        ownerPromise = null;
+        throw error;
+      });
+  }
+  return ownerPromise;
+}
+
+/**
+ * Follow nextToken until the end. Filters apply per page, so a page can be
+ * empty while later pages still hold matches: never trust the first page alone.
  */
 export async function listAll<T>(
   fetchPage: (nextToken?: string) => Promise<ListPage<T>>,
@@ -59,14 +79,34 @@ export async function listAll<T>(
   return items;
 }
 
-/** The signed-in user's profile (owner-scoped), or null if none exists yet. */
-export async function getMyProfile(): Promise<UserProfile | null> {
-  const models = getDataClient().models;
-  const found = await listAll(
-    (nextToken) => models.UserProfile.list({ nextToken }),
-    (items) => items.length > 0,
-  );
-  return found[0] ?? null;
+let profileCache: Promise<UserProfile | null> | null = null;
+
+/**
+ * The signed-in user's profile, or null if none exists yet. Cached per page
+ * load: the dashboard, the weekly goal card and the profile screen all need
+ * it. Every write goes through setCachedProfile.
+ */
+export function getMyProfile(): Promise<UserProfile | null> {
+  if (!profileCache) {
+    profileCache = (async () => {
+      const owner = await getOwnerId();
+      const models = getDataClient().models;
+      const found = await listAll(
+        (nextToken) => models.UserProfile.listProfilesByOwner({ owner }, { nextToken }),
+        (items) => items.length > 0,
+      );
+      return found[0] ?? null;
+    })().catch((error) => {
+      profileCache = null; // retry next time
+      throw error;
+    });
+  }
+  return profileCache;
+}
+
+/** Keep the cached profile in step after saving it. */
+export function setCachedProfile(profile: UserProfile): void {
+  profileCache = Promise.resolve(profile);
 }
 
 /** Update the existing profile, or create one if the user has none. */
@@ -78,5 +118,6 @@ export async function saveMyProfile(input: ProfileInput): Promise<UserProfile> {
     : await models.UserProfile.create(input);
   if (res.errors?.length) throw new Error(res.errors[0].message);
   if (!res.data) throw new Error("No se pudo guardar el perfil");
+  setCachedProfile(res.data);
   return res.data;
 }

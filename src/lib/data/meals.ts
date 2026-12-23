@@ -3,7 +3,7 @@ import type { DetectedFood, MealType } from "@/lib/types";
 import { foodsChanged, parseFoods, sumFoods } from "@/lib/meals/foods";
 import type { PreparedPhoto } from "@/lib/meals/image";
 import { localDateString } from "@/lib/utils/date";
-import { getDataClient, listAll } from "./profile";
+import { getDataClient, getOwnerId, listAll } from "./profile";
 import { frequentFoods } from "@/lib/meals/frequent";
 import type { Meal } from "./today";
 
@@ -100,9 +100,12 @@ export function getFrequentFoods(): Promise<DetectedFood[]> {
     const since = new Date();
     since.setDate(since.getDate() - FREQUENT_DAYS);
     const models = getDataClient().models;
-    frequentCache = listAll((nextToken) =>
-      models.Meal.list({ filter: { date: { ge: localDateString(since) } }, nextToken }),
-    )
+    frequentCache = getOwnerId()
+      .then((owner) =>
+        listAll((nextToken) =>
+          models.Meal.listMealsByOwnerAndDate({ owner, date: { ge: localDateString(since) } }, { nextToken }),
+        ),
+      )
       .then((meals) => frequentFoods(meals))
       .catch((error) => {
         frequentCache = null; // retry next time

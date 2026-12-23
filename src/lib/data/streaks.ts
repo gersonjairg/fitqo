@@ -1,17 +1,18 @@
 import { localDateString } from "@/lib/utils/date";
 import { type DayTotals, type Streaks, computeStreaks } from "@/lib/streaks/streaks";
 import { type GoalChange, goalForWeek, parseGoals, scheduleGoal } from "@/lib/streaks/goals";
-import { getDataClient, listAll, type UserProfile } from "./profile";
+import { getDataClient, getOwnerId, listAll, setCachedProfile, type UserProfile } from "./profile";
 
 /** Calories and protein per day, from every meal (corrected values first). */
 async function loadDayTotals(): Promise<Map<string, DayTotals>> {
   const models = getDataClient().models;
+  const owner = await getOwnerId();
   // Only the fields the streaks need: the photo/foods JSON stays on the server.
   const meals = await listAll((nextToken) =>
-    models.Meal.list({
-      selectionSet: ["date", "totalCalories", "finalCalories", "totalProtein", "finalProtein"],
-      nextToken,
-    }),
+    models.Meal.listMealsByOwnerAndDate(
+      { owner },
+      { selectionSet: ["date", "totalCalories", "finalCalories", "totalProtein", "finalProtein"], nextToken },
+    ),
   );
   const byDate = new Map<string, DayTotals>();
   for (const meal of meals) {
@@ -25,8 +26,9 @@ async function loadDayTotals(): Promise<Map<string, DayTotals>> {
 
 export async function loadWorkoutDates(): Promise<string[]> {
   const models = getDataClient().models;
+  const owner = await getOwnerId();
   const workouts = await listAll((nextToken) =>
-    models.Workout.list({ selectionSet: ["date"], nextToken }),
+    models.Workout.listWorkoutsByOwnerAndDate({ owner }, { selectionSet: ["date"], nextToken }),
   );
   return workouts.map((w) => w.date);
 }
@@ -65,5 +67,6 @@ export async function saveWorkoutGoal(profile: UserProfile, goal: number): Promi
   });
   if (errors?.length) throw new Error(errors[0].message);
   if (!data) throw new Error("Profile not updated");
+  setCachedProfile(data);
   return data;
 }

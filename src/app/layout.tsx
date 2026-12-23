@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Montserrat } from "next/font/google";
 import "./globals.css";
-import { ConfigureAmplify } from "@/components/shared/ConfigureAmplify";
 
 const montserrat = Montserrat({
   variable: "--font-montserrat",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
+  // No `weight`: Montserrat is a variable font, so one file covers 100–900
+  // (listing weights downloads a static file per weight).
 });
 
 export const viewport: Viewport = {
@@ -46,7 +46,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         className="min-h-full flex flex-col bg-zinc-950 text-zinc-50"
         suppressHydrationWarning
       >
-        <ConfigureAmplify />
         {children}
       </body>
     </html>

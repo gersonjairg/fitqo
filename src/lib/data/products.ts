@@ -2,7 +2,7 @@ import type { Schema } from "../../../amplify/data/resource";
 import type { PreparedPhoto } from "@/lib/meals/image";
 import type { ProductInfo } from "@/lib/meals/products";
 import { throwAiError } from "./meals";
-import { getDataClient, listAll } from "./profile";
+import { getDataClient, getOwnerId, listAll } from "./profile";
 
 export type Product = Schema["Product"]["type"];
 
@@ -36,7 +36,8 @@ let cache: Promise<Product[]> | null = null;
 export function listProducts(): Promise<Product[]> {
   if (!cache) {
     const models = getDataClient().models;
-    cache = listAll((nextToken) => models.Product.list({ nextToken }))
+    cache = getOwnerId()
+      .then((owner) => listAll((nextToken) => models.Product.listProductsByOwner({ owner }, { nextToken })))
       .then((items) =>
         [...items].sort((a, b) =>
           (b.lastUsedAt ?? b.updatedAt ?? "").localeCompare(a.lastUsedAt ?? a.updatedAt ?? ""),

@@ -1,4 +1,5 @@
 import { signOut } from "aws-amplify/auth";
+import "@/lib/amplify-config";
 
 /**
  * Sign out and load the login page fresh. A full page load (not a client-side
