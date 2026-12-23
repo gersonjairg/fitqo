@@ -124,6 +124,8 @@ export interface SaveMealInput {
   aiFoods: DetectedFood[];
   /** What the user confirmed. */
   foods: DetectedFood[];
+  /** When it was eaten (time "HH:MM", null = now); default: now. */
+  when?: { date: string; time: string | null };
 }
 
 /** Current local time as HH:MM:SS (AWSTime). */
@@ -134,7 +136,7 @@ function localTimeString(date: Date): string {
 }
 
 /** Upload the photo (if any) to S3 and create the Meal record. */
-export async function saveMeal({ mealType, photo, aiFoods, foods }: SaveMealInput): Promise<void> {
+export async function saveMeal({ mealType, photo, aiFoods, foods, when }: SaveMealInput): Promise<void> {
   let photoKey: string | undefined;
   if (photo) {
     const id = crypto.randomUUID();
@@ -155,8 +157,8 @@ export async function saveMeal({ mealType, photo, aiFoods, foods }: SaveMealInpu
 
   const { errors } = await getDataClient().models.Meal.create({
     mealType,
-    date: localDateString(now),
-    time: localTimeString(now),
+    date: when?.date ?? localDateString(now),
+    time: when?.time ? `${when.time}:00` : localTimeString(now),
     photoKey,
     detectedFoods: JSON.stringify(original),
     totalCalories: totals.calories,
@@ -214,7 +216,11 @@ export async function getMeal(id: string): Promise<SavedMeal | null> {
  */
 export async function updateMeal(
   saved: SavedMeal,
-  { mealType, foods }: { mealType: MealType; foods: DetectedFood[] },
+  {
+    mealType,
+    foods,
+    when,
+  }: { mealType: MealType; foods: DetectedFood[]; when?: { date: string; time: string | null } },
 ): Promise<void> {
   const finals = sumFoods(foods);
   const fromPhoto = Boolean(saved.meal.photoKey);
@@ -232,6 +238,7 @@ export async function updateMeal(
   const { errors } = await getDataClient().models.Meal.update({
     id: saved.meal.id,
     mealType,
+    ...(when ? { date: when.date, time: when.time ? `${when.time}:00` : localTimeString(new Date()) } : {}),
     ...original,
     wasCorrected: corrected,
     correctedFoods: corrected ? JSON.stringify(foods) : null,

@@ -1,5 +1,6 @@
 "use client";
 
+import { MealWhen, type MealWhenValue } from "@/components/meals/MealWhen";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useParams, useRouter } from "next/navigation";
@@ -102,19 +103,22 @@ function MealDetailForm({ saved, onDone }: { saved: SavedMeal; onDone: () => voi
     : "lunch";
 
   const [mealType, setMealType] = useState<MealType>(initialType);
+  const initialWhen = { date: meal.date, time: meal.time ? meal.time.slice(0, 5) : null };
+  const [when, setWhen] = useState<MealWhenValue>(initialWhen);
+  const whenChanged = when.date !== initialWhen.date || when.time !== initialWhen.time;
   const [foods, setFoods] = useState<DetectedFood[]>(saved.foods);
   const [busy, setBusy] = useState<"saving" | "deleting" | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const dirty = mealType !== initialType || foodsChanged(saved.foods, foods);
+  const dirty = mealType !== initialType || whenChanged || foodsChanged(saved.foods, foods);
   const fromPhoto = Boolean(meal.photoKey);
 
   async function handleSave() {
     setBusy("saving");
     setError(null);
     try {
-      await updateMeal(saved, { mealType, foods });
+      await updateMeal(saved, { mealType, foods, when: whenChanged ? when : undefined });
       onDone();
     } catch {
       setError("No pudimos guardar los cambios. Revisa tu conexión e intenta de nuevo.");
@@ -163,6 +167,7 @@ function MealDetailForm({ saved, onDone }: { saved: SavedMeal; onDone: () => voi
             </motion.div>
           )}
           <MealTypeSelector selected={mealType} onChange={setMealType} />
+          <MealWhen value={when} onChange={setWhen} disabled={busy !== null} />
         </div>
 
         <div className={mealLayout.column}>
