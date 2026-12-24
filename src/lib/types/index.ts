@@ -1,10 +1,16 @@
+/**
+ * Sex for the metabolism formula only (not gender identity). "unspecified":
+ * the user preferred not to say; the formula uses the midpoint.
+ */
+export type Sex = 'male' | 'female' | 'unspecified';
+
 // User Profile
 export interface UserProfile {
   id: string;
   name: string;
   email: string;
   age: number;
-  sex: 'male' | 'female';
+  sex: Sex;
   weight: number; // kg
   height: number; // cm
   activityLevel: 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active';
@@ -177,7 +183,7 @@ export interface TDEEInput {
   weight: number;
   height: number;
   age: number;
-  sex: 'male' | 'female';
+  sex: Sex;
   activityLevel: UserProfile['activityLevel'];
   jobType: UserProfile['jobType'];
   goal: UserProfile['goal'];

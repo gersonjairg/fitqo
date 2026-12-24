@@ -25,6 +25,8 @@ import NumberField from "@/components/onboarding/NumberField";
 import NameStep from "@/components/onboarding/NameStep";
 import ChoiceStep from "@/components/onboarding/ChoiceStep";
 import ResultsScreen from "@/components/onboarding/ResultsScreen";
+import { normalizeName } from "@/lib/utils/names";
+import type { Sex } from "@/lib/types";
 import {
   ACTIVITY_OPTIONS,
   DEFICIT_LEVEL_OPTIONS,
@@ -37,9 +39,10 @@ import {
 
 const AUTO_ADVANCE_MS = 350;
 
-const SEX_OPTIONS: Option<"male" | "female">[] = [
+const SEX_OPTIONS: Option<Sex>[] = [
   { value: "male", label: "Hombre", description: "", emoji: "👨" },
   { value: "female", label: "Mujer", description: "", emoji: "👩" },
+  { value: "unspecified", label: "Prefiero no decirlo", description: "Usamos un promedio de ambos", emoji: "🙂" },
 ];
 
 function firstName(name: string): string {
@@ -56,8 +59,9 @@ function getCopy(
       return { title: "¿Cómo te llamas?", helper: "Así te saludaremos en la app." };
     case "sex":
       return {
-        title: `Encantado, ${firstName(data.name)} 👋\n¿Cuál es tu sexo?`,
-        helper: "Lo usamos para calcular tu metabolismo con precisión.",
+        title: `Encantado, ${firstName(data.name)} 👋\n¿Qué sexo usamos para tu cálculo?`,
+        helper:
+          "Solo sirve para estimar tu metabolismo. Si sigues una terapia hormonal, elige el que corresponda a tus hormonas actuales.",
       };
     case "age":
       return { title: "¿Cuántos años tienes?", helper: "La edad influye en cuántas calorías quemas." };
@@ -122,7 +126,7 @@ export default function OnboardingPage() {
         if (cancelled) return;
         const name = attrs.name?.trim() ?? "";
         setEmail(attrs.email ?? "");
-        if (name) setFormData((prev) => ({ ...prev, name: prev.name || name }));
+        if (name) setFormData((prev) => ({ ...prev, name: prev.name || normalizeName(name) }));
         setAttrsLoaded(true);
       })
       .catch(() => {
@@ -177,10 +181,10 @@ export default function OnboardingPage() {
     setSaveError(null);
     try {
       await saveMyProfile({
-        name: formData.name.trim() || email.split("@")[0] || "Usuario",
+        name: normalizeName(formData.name) || email.split("@")[0] || "Usuario",
         email,
         age: formData.age as number,
-        sex: formData.sex as "male" | "female",
+        sex: formData.sex as Sex,
         weight: formData.weight as number,
         height: formData.height as number,
         activityLevel: formData.activityLevel as Exclude<OnboardingData["activityLevel"], "">,
@@ -218,7 +222,7 @@ export default function OnboardingPage() {
         weight: data.weight as number,
         height: data.height as number,
         age: data.age as number,
-        sex: data.sex as "male" | "female",
+        sex: data.sex as Sex,
         activityLevel: data.activityLevel as Exclude<OnboardingData["activityLevel"], "">,
         jobType: data.jobType as Exclude<OnboardingData["jobType"], "">,
         goal: data.goal as Exclude<OnboardingData["goal"], "">,

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { signInWithRedirect } from "aws-amplify/auth";
+import { getCurrentUser, signInWithRedirect } from "aws-amplify/auth";
 import { Button } from "@/components/ui/button";
 import { getAuthErrorMessage } from "@/lib/auth/errors";
 import {
@@ -93,6 +93,21 @@ export default function LoginPage() {
     setLastEmail(address);
     router.replace("/dashboard");
   };
+
+  // Already signed in (e.g. opened /login from a bookmark): go to the app.
+  useEffect(() => {
+    let cancelled = false;
+    getCurrentUser()
+      .then(() => {
+        if (!cancelled) router.replace("/dashboard");
+      })
+      .catch(() => {
+        // Not signed in: stay on the login screen.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -344,9 +359,15 @@ export default function LoginPage() {
             transition={{ duration: 0.2 }}
             className="space-y-4"
           >
+            {/* The email on its own line, never split: a very long one is cut with "…". */}
             <p className="text-sm text-zinc-400 text-center">
-              Te enviamos un código a{" "}
-              <span className="font-medium text-zinc-200 break-all">{email.trim().toLowerCase()}</span>
+              Te enviamos un código a
+              <span
+                className="block truncate font-medium text-zinc-200"
+                title={email.trim().toLowerCase()}
+              >
+                {email.trim().toLowerCase()}
+              </span>
             </p>
             {notice && (
               <p role="status" className="text-sm text-emerald-400 text-center">

@@ -7,9 +7,10 @@ const detected = [
 ];
 
 const macros = [
-  { label: "Proteína", value: 52, goal: 150, color: "bg-emerald-400" },
-  { label: "Carbos", value: 41, goal: 220, color: "bg-sky-400" },
-  { label: "Grasas", value: 9, goal: 65, color: "bg-amber-400" },
+  // Same colors as the app (src/components/meals/Macros.tsx).
+  { label: "Proteína", value: 52, goal: 150, color: "bg-blue-400" },
+  { label: "Carbos", value: 41, goal: 220, color: "bg-amber-400" },
+  { label: "Grasa", value: 9, goal: 65, color: "bg-rose-400" },
 ];
 
 /**

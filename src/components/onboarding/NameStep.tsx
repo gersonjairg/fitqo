@@ -1,5 +1,7 @@
 "use client";
 
+import { capitalizeName } from "@/lib/utils/names";
+
 interface NameStepProps {
   value: string;
   onChange: (value: string) => void;
@@ -11,7 +13,7 @@ export default function NameStep({ value, onChange, onEnter }: NameStepProps) {
     <input
       type="text"
       value={value}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={(e) => onChange(capitalizeName(e.target.value))}
       onKeyDown={(e) => {
         if (e.key === "Enter") {
           e.preventDefault();
@@ -19,7 +21,8 @@ export default function NameStep({ value, onChange, onEnter }: NameStepProps) {
         }
       }}
       autoFocus
-      autoComplete="given-name"
+      autoComplete="name"
+      autoCapitalize="words"
       enterKeyHint="next"
       maxLength={40}
       placeholder="Tu nombre"

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import type { TDEEResult } from "@/lib/types";
+import { macroStyle } from "@/components/meals/Macros";
 
 interface ResultsScreenProps {
   result: TDEEResult;
@@ -121,21 +122,21 @@ export default function ResultsScreen({ result, onStart, saving = false, error =
             label="Proteína"
             value={result.targetProtein}
             unit="g"
-            color="text-emerald-400"
+            color={macroStyle("protein").text}
             delay={0.6}
           />
           <MacroCard
-            label="Carbohidratos"
+            label="Carbos"
             value={result.targetCarbs}
             unit="g"
-            color="text-sky-400"
+            color={macroStyle("carbs").text}
             delay={0.75}
           />
           <MacroCard
             label="Grasa"
             value={result.targetFat}
             unit="g"
-            color="text-amber-400"
+            color={macroStyle("fat").text}
             delay={0.9}
           />
         </div>

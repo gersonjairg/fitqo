@@ -3,10 +3,28 @@
  * amber, fat rose), instead of bare "P / C / G" initials.
  */
 export const MACROS = [
-  { key: "protein", label: "Proteína", short: "prot", dot: "bg-blue-400" },
-  { key: "carbs", label: "Carbos", short: "carb", dot: "bg-amber-400" },
-  { key: "fat", label: "Grasa", short: "grasa", dot: "bg-rose-400" },
+  { key: "protein", label: "Proteína", short: "prot", dot: "bg-blue-400", text: "text-blue-400" },
+  { key: "carbs", label: "Carbos", short: "carb", dot: "bg-amber-400", text: "text-amber-400" },
+  { key: "fat", label: "Grasa", short: "grasa", dot: "bg-rose-400", text: "text-rose-400" },
 ] as const;
+
+export type MacroKey = (typeof MACROS)[number]["key"];
+
+/** Color classes of a macro (dot background and text). */
+export function macroStyle(key: MacroKey): { dot: string; text: string } {
+  const macro = MACROS.find((m) => m.key === key) ?? MACROS[0];
+  return { dot: macro.dot, text: macro.text };
+}
+
+/** A label with the macro's colored dot, e.g. for form fields: "● Proteína (g)". */
+export function MacroDotLabel({ macro, children }: { macro: MacroKey; children: React.ReactNode }) {
+  return (
+    <span className="flex items-center gap-1.5">
+      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${macroStyle(macro).dot}`} aria-hidden />
+      {children}
+    </span>
+  );
+}
 
 type MacroValues = { protein: number; carbs: number; fat: number };
 
