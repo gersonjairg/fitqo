@@ -1,6 +1,8 @@
 import "@/lib/amplify-config";
 import { fetchUserAttributes } from "aws-amplify/auth";
-import { getUrl, remove, uploadData } from "aws-amplify/storage";
+import { remove, uploadData } from "aws-amplify/storage";
+import { forgetSignedUrl, signedUrl } from "@/lib/data/storage-url";
+import { resizeImage } from "@/lib/utils/resize-image";
 import { getDataClient, setCachedProfile, type UserProfile } from "@/lib/data/profile";
 
 /** Side of the stored square photo, in px: sharp at the 64–96 px it is shown. */
@@ -44,31 +46,9 @@ export function providerFrom(identities: string | undefined | null): PhotoProvid
   return null;
 }
 
-/** Centered square crop of a w×h image: { sx, sy, side }. */
-export function squareCrop(width: number, height: number): { sx: number; sy: number; side: number } {
-  const side = Math.min(width, height);
-  return { sx: Math.round((width - side) / 2), sy: Math.round((height - side) / 2), side };
-}
-
-/** Crop to a centered square and resize to PHOTO_SIZE, as JPEG (every browser encodes it). */
-export async function resizePhoto(source: Blob): Promise<Blob> {
-  const bitmap = await createImageBitmap(source, { imageOrientation: "from-image" });
-  try {
-    const { sx, sy, side } = squareCrop(bitmap.width, bitmap.height);
-    const size = Math.min(PHOTO_SIZE, side);
-    const canvas = document.createElement("canvas");
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Canvas not available");
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(bitmap, sx, sy, side, side, 0, 0, size, size);
-    return await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Could not encode photo"))), "image/jpeg", 0.85),
-    );
-  } finally {
-    bitmap.close();
-  }
+/** Crop to a centered square and resize to PHOTO_SIZE. */
+export function resizePhoto(source: Blob): Promise<Blob> {
+  return resizeImage(source, { maxSide: PHOTO_SIZE, square: true });
 }
 
 /** The photo the user's Google/Facebook account offers, if any. */
@@ -105,7 +85,7 @@ export async function setProfilePhoto(profile: UserProfile, source: Blob): Promi
   }).result;
   const updated = await updateProfile(profile, { photoKey: path, photoImported: true });
   removeQuietly(profile.photoKey);
-  urlCache.delete(profile.photoKey ?? "");
+  forgetSignedUrl(profile.photoKey);
   return updated;
 }
 
@@ -138,13 +118,6 @@ export async function importProviderPhotoOnce(profile: UserProfile): Promise<Use
   return setProfilePhotoFromProvider(profile, photo.url);
 }
 
-// Signed URLs are valid for an hour; reuse them within the page load.
-const urlCache = new Map<string, { url: string; expires: number }>();
-
-export async function profilePhotoUrl(path: string): Promise<string> {
-  const cached = urlCache.get(path);
-  if (cached && cached.expires > Date.now() + 60_000) return cached.url;
-  const { url, expiresAt } = await getUrl({ path, options: { expiresIn: 3600 } });
-  urlCache.set(path, { url: url.toString(), expires: expiresAt.getTime() });
-  return url.toString();
+export function profilePhotoUrl(path: string): Promise<string> {
+  return signedUrl(path);
 }

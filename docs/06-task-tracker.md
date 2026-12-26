@@ -109,12 +109,12 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 
 | # | Task | Status | Notes |
 |---|------|--------|-------|
-| 6.1 | Weight logging | ⬜ | |
-| 6.2 | Body measurements logging | ⬜ | |
-| 6.3 | Photo capture (4 angles) | ⬜ | |
-| 6.4 | Weight over time chart | ⬜ | |
-| 6.5 | Measurements chart | ⬜ | |
-| 6.6 | Side-by-side photo comparator | ⬜ | |
+| 6.1 | Weight logging | ✅ | `/progress/new` (date, weight prefilled with the last one), edit/delete at `/progress/[id]`; one record per day (`listBodyRecordsByOwnerAndDate`). Offers to update the plan when the weight differs from the profile |
+| 6.2 | Body measurements logging | ✅ | Optional waist, chest, hips, arms, legs (cm) in the same form |
+| 6.3 | Photo capture (4 angles) | ✅ | Front/back/left/right, resized to 1080 px JPEG on the device, `body-photos/{identityId}/`; replaced/removed/deleted photos are removed from S3 (verified 2026-12-26) |
+| 6.4 | Weight over time chart | ✅ | SVG line chart with crosshair tooltip (touch, mouse, arrow keys), 1/3 months/all; trend = least-squares slope over 4 weeks (kg/week, stable under 0.1) |
+| 6.5 | Measurements chart | ✅ | Tiles with last value, change and sparkline; tapping one shows its chart |
+| 6.6 | Side-by-side photo comparator | ✅ | "Antes y después": angle chips + two dates (default first and last) with the weight change |
 
 ---
 
@@ -169,7 +169,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | Phase 3: Dashboard + AI | 16 | 12 | 75% |
 | Phase 4: Workouts | 6 | 6 | 100% |
 | Phase 5: Streaks | 8 | 8 | 100% |
-| Phase 6: Body Tracking | 6 | 0 | 0% |
+| Phase 6: Body Tracking | 6 | 6 | 100% |
 | Phase 7: Diet Adjustment | 5 | 0 | 0% |
 | Phase 8: Social | 3 | 0 | 0% |
 | Phase 9: Polish | 12 | 4 | 33% |

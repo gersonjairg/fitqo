@@ -155,6 +155,8 @@ const schema = a.schema({
       notes: a.string(),
       ...ownerField,
     })
+    // One record per day (saving the same date again updates it).
+    .secondaryIndexes((index) => [index("owner").sortKeys(["date"]).queryField("listBodyRecordsByOwnerAndDate")])
     .authorization((allow) => [allow.owner()]),
 
   WeeklyReview: a
