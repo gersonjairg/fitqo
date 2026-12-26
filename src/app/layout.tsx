@@ -37,6 +37,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
+      // globals.css sets smooth scrolling; this tells Next.js to skip it on route changes.
+      data-scroll-behavior="smooth"
       className={`${montserrat.variable} h-full antialiased bg-zinc-950`}
     >
       {/* Browser extensions (e.g. ColorZilla's cz-shortcut-listen) inject
