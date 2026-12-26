@@ -13,6 +13,8 @@ import { PasskeyPrompt } from "@/components/shared/PasskeyPrompt";
 import { StreakBanner } from "@/components/streaks/StreakBanner";
 import { StreakRules, StreakSummary } from "@/components/streaks/StreakSummary";
 import { SectionHeader } from "@/components/shared/SectionHeader";
+import { Avatar } from "@/components/profile/ProfilePhoto";
+import { importProviderPhotoOnce } from "@/lib/profile/photo";
 import { loadStreaks } from "@/lib/data/streaks";
 import { type Streaks, formatCount } from "@/lib/streaks/streaks";
 import { formatDuration, workoutGroups, workoutTitle } from "@/lib/workouts/workout-types";
@@ -252,6 +254,12 @@ export default function DashboardPage() {
       if (!cancelled) {
         setData({ profile, meals, workouts, todayLabel: capitalise(formatSpanishDate(now)) });
       }
+      // First visit after a Google/Facebook sign-in: bring their photo.
+      importProviderPhotoOnce(profile)
+        .then((updated) => {
+          if (updated && !cancelled) setData((d) => (d ? { ...d, profile: updated } : d));
+        })
+        .catch(() => {}); // the initial stays
     }
     load().catch(() => {
       if (!cancelled) setLoadError(true);
@@ -296,9 +304,12 @@ export default function DashboardPage() {
 
   const sections = [
     // 0 — header
-    <section key="header" className="pt-4 lg:pt-10 pb-2 flex items-start justify-between">
-      <div>
-        <h1 className="text-2xl font-bold text-zinc-50">
+    <section key="header" className="pt-4 lg:pt-10 pb-2 flex items-center justify-between gap-3">
+      <Link href="/profile" aria-label="Tu perfil" className="shrink-0 rounded-full active:scale-95 transition-transform">
+        <Avatar profile={profile} size={48} />
+      </Link>
+      <div className="min-w-0 flex-1">
+        <h1 className="truncate text-xl sm:text-2xl font-bold text-zinc-50">
           Hola, {profile.name.trim().split(/\s+/)[0]} <Emoji emoji="👋" size="1em" />
         </h1>
         <p className="text-sm text-zinc-400 mt-0.5">{todayLabel}</p>
@@ -307,14 +318,14 @@ export default function DashboardPage() {
       {streaks ? (
         <a
           href="#rachas"
-          className="flex items-center gap-1.5 bg-zinc-900 border border-zinc-800 rounded-full px-3 py-1.5 mt-1 hover:border-zinc-700"
+          className="flex items-center gap-1.5 bg-zinc-900 border border-zinc-800 rounded-full px-3 py-1.5 shrink-0 hover:border-zinc-700"
           aria-label={`Racha de nutrición: ${formatCount(streaks.nutrition.current.count, "day")}`}
         >
           <Emoji emoji="🔥" size={18} className={streaks.nutrition.today === "done" ? "" : "grayscale opacity-60"} />
           <span className="text-sm font-bold text-zinc-50 tabular-nums">{streaks.nutrition.current.count}</span>
         </a>
       ) : (
-        !streaksFailed && <div className="h-9 w-16 rounded-full bg-zinc-900 animate-pulse mt-1" aria-hidden />
+        !streaksFailed && <div className="h-9 w-16 shrink-0 rounded-full bg-zinc-900 animate-pulse" aria-hidden />
       )}
     </section>,
 
