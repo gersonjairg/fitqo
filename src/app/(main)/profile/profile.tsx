@@ -20,7 +20,7 @@ import { LinkedAccountsCard } from "@/components/profile/LinkedAccountsCard";
 import { type MacroKey, macroStyle } from "@/components/meals/Macros";
 import { signOutAndReset } from "@/lib/auth/sign-out";
 
-const SEX_LABEL: Record<string, string> = { male: "Masculino", female: "Femenino", unspecified: "Promedio" };
+const SEX_LABEL: Record<string, string> = { male: "Masculino", female: "Femenino" };
 const LEVEL_LABEL: Record<string, string> = { light: "Ligero", moderate: "Moderado" };
 
 function colorsOf(key: MacroKey): { color: string; dot: string } {

@@ -9,10 +9,9 @@ import type { Option } from "./options";
 /**
  * The metabolic profile for the calorie formula. It asks about the body
  * (hormones), not identity: Mifflin-St Jeor only has male and female
- * constants. "Prefer not to say" stays available, secondary, with its cost
- * stated up front (a midpoint estimate, less precise at first).
+ * constants. The "¿Cuál elijo?" help explains which one to pick.
  */
-const PROFILE_OPTIONS: Option<Exclude<Sex, "unspecified">>[] = [
+const PROFILE_OPTIONS: Option<Sex>[] = [
   { value: "male", label: "Masculino", description: "", emoji: "♂️" },
   { value: "female", label: "Femenino", description: "", emoji: "♀️" },
 ];
@@ -24,11 +23,10 @@ interface SexStepProps {
 
 export default function SexStep({ value, onSelect }: SexStepProps) {
   const [helpOpen, setHelpOpen] = useState(false);
-  const unspecified = value === "unspecified";
 
   return (
     <div className="flex flex-col gap-4">
-      <ChoiceStep grid options={PROFILE_OPTIONS} value={unspecified ? "" : value} onSelect={onSelect} />
+      <ChoiceStep grid options={PROFILE_OPTIONS} value={value} onSelect={onSelect} />
 
       <div className="rounded-3xl border border-zinc-800/60 bg-zinc-900/60">
         <button
@@ -66,20 +64,6 @@ export default function SexStep({ value, onSelect }: SexStepProps) {
         </AnimatePresence>
       </div>
 
-      <button
-        type="button"
-        role="radio"
-        aria-checked={unspecified}
-        onClick={() => onSelect("unspecified")}
-        className={`flex flex-col items-center gap-0.5 rounded-2xl px-4 py-3 text-center transition-colors ${
-          unspecified ? "bg-emerald-500/10 text-emerald-400" : "text-zinc-400 active:bg-zinc-900"
-        }`}
-      >
-        <span className="text-sm font-semibold">Prefiero no decirlo {unspecified && "✓"}</span>
-        <span className="text-xs text-zinc-500">
-          Usaremos un promedio: será menos preciso al principio y se irá ajustando con tu progreso.
-        </span>
-      </button>
     </div>
   );
 }

@@ -51,7 +51,7 @@ export default function PrivacyPage() {
               guarda la llave; nosotros solo guardamos su parte pública.
             </li>
             <li>
-              <strong>Tu perfil:</strong> edad, perfil metabólico (masculino, femenino o sin especificar), peso, altura, nivel de actividad, tipo de trabajo y
+              <strong>Tu perfil:</strong> edad, perfil metabólico (masculino o femenino), peso, altura, nivel de actividad, tipo de trabajo y
               objetivo, para calcular tus calorías y macros.
             </li>
             <li>
