@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { MealHeader, mealLayout } from "@/components/meals/MealFoods";
 import { BodyForm } from "@/components/progress/BodyForm";
 import { type BodyRecord, deleteBodyRecord, getBodyRecord } from "@/lib/data/body";
+import { getMyProfile } from "@/lib/data/profile";
 import { dayLabel } from "@/lib/workouts/calendar";
 
 type LoadState = { status: "loading" } | { status: "missing" } | { status: "error" } | { status: "ready"; record: BodyRecord };
@@ -17,10 +18,14 @@ export default function BodyRecordScreen() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sex, setSex] = useState<"male" | "female" | null>(null);
   const back = () => router.push("/progress");
 
   useEffect(() => {
     let cancelled = false;
+    getMyProfile()
+      .then((p) => !cancelled && setSex(p?.sex ?? null))
+      .catch(() => {});
     getBodyRecord(id)
       .then((record) => !cancelled && setLoad(record ? { status: "ready", record } : { status: "missing" }))
       .catch(() => !cancelled && setLoad({ status: "error" }));
@@ -60,6 +65,7 @@ export default function BodyRecordScreen() {
           <BodyForm
             key={`${load.record.id}@${load.record.updatedAt}`}
             initial={load.record}
+            sex={sex}
             onSaved={back}
             footer={
               <div className="flex flex-col gap-3">

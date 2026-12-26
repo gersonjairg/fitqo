@@ -1,15 +1,25 @@
-/** Body measurements (cm) recorded with the weight, in display order. */
+/**
+ * Tape measurements (cm) recorded with the weight: waist, neck and hips (the
+ * widest part of the glutes), what the US Navy body-fat estimate uses.
+ */
 export const MEASUREMENTS = [
-  { key: "waist", label: "Cintura" },
-  { key: "chest", label: "Pecho" },
-  { key: "hips", label: "Cadera" },
-  { key: "armLeft", label: "Brazo izq." },
-  { key: "armRight", label: "Brazo der." },
-  { key: "legLeft", label: "Pierna izq." },
-  { key: "legRight", label: "Pierna der." },
+  { key: "waist", label: "Cintura", hint: "A la altura del ombligo, sin apretar" },
+  { key: "neck", label: "Cuello", hint: "Justo debajo de la nuez" },
+  { key: "hips", label: "Cadera", hint: "En la parte más ancha de los glúteos" },
 ] as const;
 
 export type MeasurementKey = (typeof MEASUREMENTS)[number]["key"];
+
+export type MetabolicSex = "male" | "female";
+
+/**
+ * The measurements in the order that matters for each metabolic profile; the
+ * hips are called "Glúteo" for men (same tape position, more familiar word).
+ */
+export function measurementsFor(sex: MetabolicSex | null | undefined): { key: MeasurementKey; label: string; hint: string }[] {
+  const [waist, neck, hips] = MEASUREMENTS;
+  return sex === "female" ? [waist, hips, neck] : [waist, neck, { ...hips, label: "Glúteo" }];
+}
 
 export const PHOTO_ANGLES = [
   { key: "photoFront", label: "Frente" },

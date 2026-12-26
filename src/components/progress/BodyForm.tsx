@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, ImagePlus, X } from "lucide-react";
 import { type BodyRecord, type PhotoChanges, saveBodyRecord } from "@/lib/data/body";
-import { MEASUREMENTS, type MeasurementKey, PHOTO_ANGLES, type PhotoAngle } from "@/lib/body/stats";
+import { MEASUREMENTS, type MeasurementKey, type MetabolicSex, PHOTO_ANGLES, type PhotoAngle, measurementsFor } from "@/lib/body/stats";
 import { RANGES, isInRange, parseNumberText, sanitizeNumberText } from "@/lib/utils/number-input";
 import { localDateString } from "@/lib/utils/date";
 import NumberField from "@/components/onboarding/NumberField";
@@ -21,18 +21,23 @@ function yesterday(today: string): string {
 /** One optional measurement, in cm (plain input: seven steppers would be a wall). */
 function MeasureInput({
   label,
+  hint,
   text,
   onChange,
 }: {
   label: string;
+  hint: string;
   text: string;
   onChange: (text: string) => void;
 }) {
   const value = parseNumberText(text);
   const invalid = value !== "" && !isInRange(value, MEASURE_RANGE);
   return (
-    <label className="flex flex-col gap-1">
-      <span className="text-xs font-medium text-zinc-400">{label}</span>
+    <label className="grid grid-cols-[minmax(0,1fr)_7.5rem] items-center gap-3">
+      <span className="min-w-0">
+        <span className="block text-sm font-semibold text-zinc-200">{label}</span>
+        <span className="block text-xs text-zinc-500">{hint}</span>
+      </span>
       <span className={`flex items-center rounded-2xl border bg-zinc-950/60 px-3 ${invalid ? "border-red-500/60" : "border-zinc-800 focus-within:border-emerald-500/60"}`}>
         <input
           inputMode="decimal"
@@ -120,10 +125,13 @@ const sectionLabel = "text-xs font-semibold uppercase tracking-wider text-zinc-5
 export function BodyForm({
   initial,
   lastWeight,
+  sex,
   onSaved,
   footer,
 }: {
   initial?: BodyRecord | null;
+  /** Metabolic profile: which measurements to ask for, and their names. */
+  sex?: MetabolicSex | null;
   /** Prefills a new entry: people weigh within a kilo or two of last time. */
   lastWeight?: number;
   onSaved: (record: BodyRecord) => void;
@@ -225,9 +233,9 @@ export function BodyForm({
           <ChevronDown size={18} className={`text-zinc-500 transition-transform ${showMeasures ? "rotate-180" : ""}`} aria-hidden />
         </button>
         {showMeasures && (
-          <div className="grid grid-cols-2 gap-3">
-            {MEASUREMENTS.map(({ key, label }) => (
-              <MeasureInput key={key} label={label} text={measures[key]} onChange={(text) => setMeasures((m) => ({ ...m, [key]: text }))} />
+          <div className="flex flex-col gap-3 rounded-2xl border border-zinc-800/60 bg-zinc-900/40 p-4">
+            {measurementsFor(sex).map(({ key, label, hint }) => (
+              <MeasureInput key={key} label={label} hint={hint} text={measures[key]} onChange={(text) => setMeasures((m) => ({ ...m, [key]: text }))} />
             ))}
           </div>
         )}

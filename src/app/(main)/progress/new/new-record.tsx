@@ -12,12 +12,15 @@ export default function NewBodyRecordScreen() {
   const router = useRouter();
   // Prefill with the last weight (or the profile's): it rarely moves much.
   const [lastWeight, setLastWeight] = useState<number | null | undefined>(undefined);
+  const [sex, setSex] = useState<"male" | "female" | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     Promise.all([listBodyRecords(), getMyProfile()])
       .then(([records, profile]) => {
-        if (!cancelled) setLastWeight(records.at(-1)?.weight ?? profile?.weight ?? null);
+        if (cancelled) return;
+        setLastWeight(records.at(-1)?.weight ?? profile?.weight ?? null);
+        setSex(profile?.sex ?? null);
       })
       .catch(() => !cancelled && setLastWeight(null));
     return () => {
@@ -27,12 +30,12 @@ export default function NewBodyRecordScreen() {
 
   return (
     <div className={mealLayout.page}>
-      <MealHeader title="Registrar peso" onBack={() => router.push("/progress")} />
+      <MealHeader title="Registrar progreso" onBack={() => router.push("/progress")} />
       <div className="px-5 lg:max-w-md">
         {lastWeight === undefined ? (
           <div className="h-64 animate-pulse rounded-3xl bg-zinc-900/60" aria-hidden />
         ) : (
-          <BodyForm lastWeight={lastWeight ?? undefined} onSaved={() => router.push("/progress")} />
+          <BodyForm lastWeight={lastWeight ?? undefined} sex={sex} onSaved={() => router.push("/progress")} />
         )}
       </div>
     </div>

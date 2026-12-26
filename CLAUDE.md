@@ -61,7 +61,7 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 - Phase 1: Project setup (78%) — Next.js, Tailwind, shadcn, PWA, Amplify config, sandbox + staging (`develop`) deployed via Amplify Hosting
 - Phase 2: Onboarding & auth (100%) — landing; passwordless email code, Google, Facebook and passkeys (Face ID/fingerprint), one Cognito user per email; Duolingo-style onboarding (metabolic profile step, gender-neutral copy); TDEE calc; profile in DynamoDB
 - Phase 3: Dashboard + meals (75%) — log meals by photo (AI), text (AI), nutrition label photo (AI), saved products, frequent foods, repeat a meal or by hand; view/correct/delete saved meals; 25 AI requests/user/day
-- Phase 4: Workouts (100%), Phase 5: Streaks (100%) and Phase 6: Body tracking (100%: weight, measurements, 4-angle photos, charts with trend, before/after comparator, plan update from the latest weight; PR #34)
+- Phase 4: Workouts (100%), Phase 5: Streaks (100%) and Phase 6: Body tracking (100%: weight, waist/neck/hips measurements by metabolic profile, 4-angle photos, charts with trend, before/after comparator, plan update from the latest weight; PR #34)
 - Phase 9 polish (50%): Fluent Emoji 3D artwork + SVG muscle map (#29), profile redesign + Ajustes (#30), Inicio/Gym in titled sections (#31), profile photo imported from Google/Facebook or uploaded (#32), marketing landing, `/privacidad`, desktop layout
 - PRs #26-#32 merged into `develop` (2026-12-26); sandbox deployed. **Staging NOT deployed since job 19 (2026-12-23)**
 

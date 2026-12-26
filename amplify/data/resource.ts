@@ -141,8 +141,12 @@ const schema = a.schema({
     .model({
       date: a.date().required(),
       weight: a.float().required(),
+      // Tape measurements (cm). The app asks for waist, neck and hips (the
+      // widest part of the glutes): the inputs of the US Navy body-fat
+      // estimate. chest/arm/leg are unused (kept so old rows stay valid).
       chest: a.float(),
       waist: a.float(),
+      neck: a.float(),
       hips: a.float(),
       armLeft: a.float(),
       armRight: a.float(),

@@ -9,6 +9,7 @@ import { profileInputWith } from "@/lib/profile/edit";
 import {
   type BodyEntry,
   MEASUREMENTS,
+  measurementsFor,
   type MeasurementKey,
   PHOTO_ANGLES,
   type PhotoAngle,
@@ -103,12 +104,12 @@ export default function ProgressScreen() {
         ) : load.records.length === 0 ? (
           <div className={`${card} flex flex-col items-center gap-3 px-6 py-10 text-center`}>
             <Emoji emoji="⚖️" size={52} />
-            <p className="text-base font-bold text-white">Registra tu primer peso</p>
+            <p className="text-base font-bold text-white">Registra tu progreso</p>
             <p className="max-w-xs text-sm text-zinc-400">
-              Con un registro por semana verás tu tendencia, tus medidas y tus fotos de antes y después.
+              Tu peso, tus medidas y fotos, una vez por semana: así verás tu tendencia y tu antes y después.
             </p>
             <Link href="/progress/new" className="mt-1 rounded-2xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-zinc-950">
-              Registrar peso
+              Registrar progreso
             </Link>
           </div>
         ) : (
@@ -185,7 +186,7 @@ function Progress({
           {profile && <PlanWeight profile={profile} weight={latest.weight} onSaved={onProfile} />}
         </section>
 
-        {hasMeasures && <Measurements entries={entries} />}
+        {hasMeasures && <Measurements entries={entries} sex={profile?.sex} />}
       </div>
 
       <div className="flex flex-col gap-6">
@@ -266,8 +267,8 @@ function PlanWeight({ profile, weight, onSaved }: { profile: UserProfile; weight
   );
 }
 
-function Measurements({ entries }: { entries: BodyEntry[] }) {
-  const available = MEASUREMENTS.filter(({ key }) => change(entries, (e) => e[key]));
+function Measurements({ entries, sex }: { entries: BodyEntry[]; sex?: "male" | "female" | null }) {
+  const available = measurementsFor(sex).filter(({ key }) => change(entries, (e) => e[key]));
   const [selected, setSelected] = useState<MeasurementKey>(available[0].key);
   const active = available.find((m) => m.key === selected) ?? available[0];
   const points = sortByDate(entries)

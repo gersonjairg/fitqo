@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type BodyEntry, change, inRange, niceDomain, signed, weightTrend, withPhotos } from "./stats";
+import { type BodyEntry, change, inRange, measurementsFor, niceDomain, signed, weightTrend, withPhotos } from "./stats";
 
 const e = (date: string, weight: number, extra: Partial<BodyEntry> = {}): BodyEntry => ({ id: date, date, weight, ...extra });
 
@@ -31,7 +31,7 @@ describe("change", () => {
     const entries = [e("2026-12-20", 80, { waist: 90 }), e("2026-12-01", 82, { waist: null }), e("2026-12-26", 79, { waist: 88.5 })];
     expect(change(entries, (x) => x.weight)).toEqual({ first: 82, last: 79, delta: -3, count: 3 });
     expect(change(entries, (x) => x.waist)).toEqual({ first: 90, last: 88.5, delta: -1.5, count: 2 });
-    expect(change(entries, (x) => x.chest)).toBeNull();
+    expect(change(entries, (x) => x.neck)).toBeNull();
   });
 });
 
@@ -62,5 +62,13 @@ describe("niceDomain", () => {
 describe("withPhotos", () => {
   it("keeps only entries with a photo", () => {
     expect(withPhotos([e("2026-12-01", 80), e("2026-12-08", 80, { photoBack: "k" })]).map((x) => x.date)).toEqual(["2026-12-08"]);
+  });
+});
+
+describe("measurementsFor", () => {
+  it("asks men for waist, neck and glutes, women for waist, hips and neck", () => {
+    expect(measurementsFor("male").map((m) => m.label)).toEqual(["Cintura", "Cuello", "Glúteo"]);
+    expect(measurementsFor("female").map((m) => m.label)).toEqual(["Cintura", "Cadera", "Cuello"]);
+    expect(measurementsFor("female").map((m) => m.key)).toEqual(["waist", "hips", "neck"]);
   });
 });
