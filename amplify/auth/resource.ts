@@ -22,13 +22,16 @@ export const auth = defineAuth({
         scopes: ["openid", "email", "profile"],
         // Map email_verified too: without it Cognito marks the linked user's
         // email as unverified after every Google sign-in.
-        attributeMapping: { email: "email", emailVerified: "email_verified", fullname: "name" },
+        // picture: imported once into the profile (copied to our storage).
+        attributeMapping: { email: "email", emailVerified: "email_verified", fullname: "name", profilePicture: "picture" },
       },
       facebook: {
         clientId: secret("FACEBOOK_CLIENT_ID"),
         clientSecret: secret("FACEBOOK_CLIENT_SECRET"),
         scopes: ["public_profile", "email"],
-        attributeMapping: { email: "email", fullname: "name" },
+        // Facebook's picture arrives as JSON ({"data":{"url":…}}); its URL expires,
+        // so the app copies the image to storage (src/lib/profile/photo.ts).
+        attributeMapping: { email: "email", fullname: "name", profilePicture: "picture" },
       },
       callbackUrls: APP_URLS.map((url) => `${url}/auth/callback`),
       logoutUrls: APP_URLS.map((url) => `${url}/login`),

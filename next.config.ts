@@ -15,7 +15,8 @@ const CSP = [
   "img-src 'self' data: blob: https://*.amazonaws.com https://github.com https://avatars.githubusercontent.com",
   "font-src 'self'",
   // AppSync (HTTPS + realtime), Cognito, S3 uploads.
-  "connect-src 'self' https://*.amazonaws.com wss://*.amazonaws.com https://*.amazoncognito.com",
+  // Google/Facebook profile photos are fetched once to copy them to storage.
+  "connect-src 'self' https://*.amazonaws.com wss://*.amazonaws.com https://*.amazoncognito.com https://*.googleusercontent.com https://*.fbcdn.net https://*.fbsbx.com https://graph.facebook.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self' https://*.amazoncognito.com",

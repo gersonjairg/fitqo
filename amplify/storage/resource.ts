@@ -9,6 +9,10 @@ export const storage = defineStorage({
     "body-photos/{entity_id}/*": [
       allow.entity("identity").to(["read", "write", "delete"]),
     ],
+    // Profile photo: copied from Google/Facebook or uploaded, resized on the client.
+    "profile-photos/{entity_id}/*": [
+      allow.entity("identity").to(["read", "write", "delete"]),
+    ],
     "share-cards/{entity_id}/*": [
       allow.entity("identity").to(["read", "write", "delete"]),
     ],

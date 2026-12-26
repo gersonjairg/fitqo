@@ -11,6 +11,7 @@ import { WorkoutGoalSetting } from "@/components/workouts/WorkoutGoalSetting";
 import { type MacroKey, macroStyle } from "@/components/meals/Macros";
 import { Achievements } from "@/components/profile/Achievements";
 import { ProfileData } from "@/components/profile/ProfileData";
+import { ProfilePhoto } from "@/components/profile/ProfilePhoto";
 
 function colorsOf(key: MacroKey): { color: string; dot: string } {
   const { text, dot } = macroStyle(key);
@@ -80,7 +81,6 @@ export default function ProfilePage() {
 
   if (!profile) return <ProfileSkeleton />;
 
-  const initial = (profile.name?.trim().charAt(0) || profile.email?.charAt(0) || "?").toUpperCase();
   const since = memberSince(profile.createdAt);
   const targets = [
     { label: "Calorías", value: Math.round(profile.targetCalories ?? 0).toLocaleString("es-MX"), unit: "kcal", color: "text-emerald-400", dot: null },
@@ -99,9 +99,7 @@ export default function ProfilePage() {
     <div className="min-h-dvh bg-zinc-950">
       <div className="max-w-lg mx-auto px-4 pb-8 pt-6 flex flex-col gap-6">
         <motion.header {...fadeUp(0)} className="flex items-center gap-4 px-1">
-          <div className="size-16 shrink-0 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-2xl font-bold text-emerald-400">
-            {initial}
-          </div>
+          <ProfilePhoto profile={profile} onSaved={setProfile} />
           <div className="min-w-0 flex-1">
             <h1 className="text-xl font-bold text-white truncate">{profile.name}</h1>
             <p className="text-sm text-zinc-500 truncate">{since ? `Miembro desde ${since}` : profile.email}</p>

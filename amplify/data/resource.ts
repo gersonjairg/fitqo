@@ -41,6 +41,11 @@ const schema = a.schema({
       // Weekly workout goal history, JSON [{ from: Monday, goal }] (see
       // src/lib/streaks/goals.ts): changes apply from the next week.
       workoutGoals: a.json(),
+      // Profile photo in storage (profile-photos/<identityId>/…), 256 px JPEG.
+      photoKey: a.string(),
+      // The Google/Facebook photo was already imported once: never re-import
+      // it after the user removes or replaces it.
+      photoImported: a.boolean(),
       ...ownerField,
     })
     // Query the user's own rows by owner (and date) instead of scanning the table.
