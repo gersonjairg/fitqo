@@ -151,9 +151,10 @@ export default function WorkoutsPage() {
           />
 
           <div className="grid grid-cols-3 gap-2 border-t border-zinc-800/60 pt-4">
-            <Stat value={state.status === "ready" ? String(byDate.size) : "–"} label="días activos" />
-            <Stat value={state.status === "ready" ? String(workouts.length) : "–"} label="entrenos" />
+            <Stat emoji="📅" value={state.status === "ready" ? String(byDate.size) : "–"} label="días activos" />
+            <Stat emoji="💪" value={state.status === "ready" ? String(workouts.length) : "–"} label="entrenos" />
             <Stat
+              emoji="⏱️"
               value={state.status === "ready" ? formatDuration(totalMinutes) || "0 min" : "–"}
               label="en total"
             />
@@ -247,9 +248,10 @@ export default function WorkoutsPage() {
   );
 }
 
-function Stat({ value, label }: { value: string; label: string }) {
+function Stat({ emoji, value, label }: { emoji: string; value: string; label: string }) {
   return (
     <div className="flex flex-col items-center gap-0.5">
+      <Emoji emoji={emoji} size={24} className="mb-1" />
       <span className="text-base font-bold text-zinc-100 tabular-nums">{value}</span>
       <span className="text-[11px] text-zinc-500">{label}</span>
     </div>

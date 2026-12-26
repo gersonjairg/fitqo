@@ -48,6 +48,7 @@ const FLUENT_EMOJI: Record<string, string> = {
   "📝": "memo",
   "🚪": "door",
   "📅": "calendar",
+  "⏱️": "stopwatch",
   "👟": "running-shoe",
   "🚲": "bicycle",
 };
