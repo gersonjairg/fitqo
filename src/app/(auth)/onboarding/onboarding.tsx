@@ -54,8 +54,8 @@ function getCopy(
     case "sex":
       return {
         // Gender-neutral greeting ("Encantado/a" is gendered in Spanish).
-        title: `¡Hola, ${firstName(data.name)}! 👋\n¿Qué perfil usamos para calcular tu metabolismo?`,
-        helper: "Depende de tus hormonas, no de cómo te identificas.",
+        title: `¡Hola, ${firstName(data.name)}! 👋\n¿Qué perfil usamos para tu cálculo?`,
+        helper: "Lo usamos para estimar tu metabolismo; depende de tus hormonas, no de tu identidad.",
       };
     case "age":
       return { title: "¿Cuántos años tienes?", helper: "La edad influye en cuántas calorías quemas." };
