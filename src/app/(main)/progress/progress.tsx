@@ -61,7 +61,10 @@ export default function ProgressScreen() {
     let cancelled = false;
     Promise.all([listBodyRecords(), getMyProfile()])
       .then(([records, profile]) => !cancelled && setLoad({ version, records, profile }))
-      .catch(() => !cancelled && setLoad({ version, error: true }));
+      .catch((error) => {
+        console.error("Progreso: no se pudo cargar", error);
+        if (!cancelled) setLoad({ version, error: true });
+      });
     return () => {
       cancelled = true;
     };
@@ -93,7 +96,7 @@ export default function ProgressScreen() {
         ) : "error" in load ? (
           <div className={`${card} p-5 flex flex-col items-start gap-3`}>
             <p className="text-sm text-zinc-400">No pudimos cargar tu progreso.</p>
-            <button type="button" onClick={() => setLoad(null)} className="rounded-2xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-zinc-950">
+            <button type="button" onClick={() => window.location.reload()} className="rounded-2xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-zinc-950">
               Reintentar
             </button>
           </div>
