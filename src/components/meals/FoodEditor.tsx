@@ -6,6 +6,7 @@ import type { DetectedFood } from "@/lib/types";
 import { scaleFood } from "@/lib/meals/foods";
 import { parseNumberText, sanitizeNumberText } from "@/lib/utils/number-input";
 import { QuickAdd } from "./QuickAdd";
+import { MacroDotLabel } from "./Macros";
 
 type MacroKey = "calories" | "protein" | "carbs" | "fat";
 
@@ -13,7 +14,7 @@ const MACRO_FIELDS: { key: MacroKey; label: string; unit: string; decimal: boole
   { key: "calories", label: "Calorías", unit: "kcal", decimal: false },
   { key: "protein", label: "Proteína", unit: "g", decimal: true },
   { key: "carbs", label: "Carbos", unit: "g", decimal: true },
-  { key: "fat", label: "Grasas", unit: "g", decimal: true },
+  { key: "fat", label: "Grasa", unit: "g", decimal: true },
 ];
 
 const EMPTY_FOOD: DetectedFood = { name: "", grams: 0, calories: 0, protein: 0, carbs: 0, fat: 0 };
@@ -146,7 +147,13 @@ function EditorBody({ food, onSave, onDelete, onClose }: Omit<FoodEditorProps, "
         {MACRO_FIELDS.map((field) => (
           <label key={field.key} className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-zinc-500">
-              {field.label} ({field.unit})
+              {field.key === "calories" ? (
+                `${field.label} (${field.unit})`
+              ) : (
+                <MacroDotLabel macro={field.key}>
+                  {field.label} ({field.unit})
+                </MacroDotLabel>
+              )}
             </span>
             <input
               className={inputClass}

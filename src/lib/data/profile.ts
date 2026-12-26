@@ -2,6 +2,7 @@ import "@/lib/amplify-config";
 import { getCurrentUser } from "aws-amplify/auth";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "../../../amplify/data/resource";
+import type { Sex } from "@/lib/types";
 
 export type UserProfile = Schema["UserProfile"]["type"];
 
@@ -9,7 +10,7 @@ export interface ProfileInput {
   name: string;
   email: string;
   age: number;
-  sex: "male" | "female";
+  sex: Sex;
   weight: number;
   height: number;
   activityLevel: "sedentary" | "light" | "moderate" | "active" | "very_active";

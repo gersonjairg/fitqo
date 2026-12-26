@@ -125,7 +125,7 @@ export default function MealsPage() {
         </p>
       </div>
 
-      <div className="flex-1 px-5 flex flex-col gap-5 lg:order-2 lg:pb-12">
+      <div className="flex-1 px-5 pb-32 flex flex-col gap-5 order-2 lg:pb-12">
         {/* Viewfinder (touch) / drop zone (mouse): both open the picker. */}
         <motion.button
           type="button"
@@ -135,7 +135,7 @@ export default function MealsPage() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.35, ease: "easeOut" }}
           className={[
-            "group relative w-full rounded-3xl border overflow-hidden aspect-[4/3] lg:aspect-[16/9] transition-colors duration-200",
+            "group relative w-full rounded-3xl border overflow-hidden aspect-[3/2] lg:aspect-[16/9] transition-colors duration-200",
             "pointer-fine:border-2 pointer-fine:border-dashed pointer-fine:cursor-pointer",
             dragging
               ? "border-emerald-400 bg-emerald-500/10"
@@ -249,12 +249,13 @@ export default function MealsPage() {
         </div>
       </div>
 
-      {/* Meal type selector: at the bottom on mobile (thumb reach), under the title on desktop */}
+      {/* Meal type selector: under the title, visible without scrolling
+          (it starts on the type that fits the time of day). */}
       <motion.div
-        initial={{ y: 24, opacity: 0 }}
+        initial={{ y: -8, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.3, delay: 0.1, ease: "easeOut" }}
-        className="mt-auto px-5 pb-32 pt-5 border-t border-zinc-800/60 lg:order-1 lg:mt-0 lg:pt-1 lg:pb-5 lg:border-0"
+        className="order-1 px-5 pb-5 pt-1"
       >
         <p className="text-zinc-500 text-xs font-medium mb-3 uppercase tracking-wider">
           Tipo de comida

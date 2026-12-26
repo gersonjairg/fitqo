@@ -26,14 +26,22 @@ function getGoalAdjustment(input: TDEEInput): number {
   return 0; // maintenance
 }
 
+/**
+ * Mifflin-St Jeor's sex constant. There is no validated constant beyond male
+ * and female, so "prefer not to say" uses their midpoint; the weekly adaptive
+ * adjustment corrects any remaining error from real data.
+ */
+const SEX_CONSTANT: Record<TDEEInput["sex"], number> = {
+  male: 5,
+  female: -161,
+  unspecified: -78,
+};
+
 export function calculateTDEE(input: TDEEInput): TDEEResult {
   const { weight, height, age, sex, activityLevel, jobType } = input;
 
   // 1. BMR — Mifflin-St Jeor
-  const bmr =
-    sex === 'male'
-      ? 10 * weight + 6.25 * height - 5 * age + 5
-      : 10 * weight + 6.25 * height - 5 * age - 161;
+  const bmr = 10 * weight + 6.25 * height - 5 * age + SEX_CONSTANT[sex];
 
   // 2. TDEE = BMR × activity multiplier
   const tdee = bmr * ACTIVITY_MULTIPLIERS[activityLevel];

@@ -1,3 +1,4 @@
+import type { Sex } from "@/lib/types";
 import { RANGES, isInRange } from "@/lib/utils/number-input";
 
 export type StepId =
@@ -15,7 +16,7 @@ export type StepId =
 export interface OnboardingData {
   name: string;
   age: number | "";
-  sex: "male" | "female" | "";
+  sex: Sex | "";
   weight: number | "";
   height: number | "";
   activityLevel: "" | "sedentary" | "light" | "moderate" | "active" | "very_active";

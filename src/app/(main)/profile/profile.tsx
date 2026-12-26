@@ -17,10 +17,16 @@ import { isPasskeyAlreadyHereError, isWebAuthnSupported, markPasskeyHere } from 
 import { ACTIVITY_OPTIONS, JOB_OPTIONS, GOAL_OPTIONS } from "@/components/onboarding/options";
 import { WorkoutGoalSetting } from "@/components/workouts/WorkoutGoalSetting";
 import { LinkedAccountsCard } from "@/components/profile/LinkedAccountsCard";
+import { type MacroKey, macroStyle } from "@/components/meals/Macros";
 import { signOutAndReset } from "@/lib/auth/sign-out";
 
-const SEX_LABEL: Record<string, string> = { male: "Hombre", female: "Mujer" };
+const SEX_LABEL: Record<string, string> = { male: "Hombre", female: "Mujer", unspecified: "Prefiero no decirlo" };
 const LEVEL_LABEL: Record<string, string> = { light: "Ligero", moderate: "Moderado" };
+
+function colorsOf(key: MacroKey): { color: string; dot: string } {
+  const { text, dot } = macroStyle(key);
+  return { color: text, dot };
+}
 
 function labelFor(
   options: { value: string; label: string }[],
@@ -278,10 +284,10 @@ export default function ProfilePage() {
 
   const initial = (profile.name?.trim().charAt(0) || profile.email?.charAt(0) || "?").toUpperCase();
   const targets = [
-    { label: "Calorías", value: Math.round(profile.targetCalories ?? 0).toLocaleString("es-MX"), unit: "kcal" },
-    { label: "Proteína", value: `${Math.round(profile.targetProtein ?? 0)}`, unit: "g" },
-    { label: "Carbos", value: `${Math.round(profile.targetCarbs ?? 0)}`, unit: "g" },
-    { label: "Grasa", value: `${Math.round(profile.targetFat ?? 0)}`, unit: "g" },
+    { label: "Calorías", value: Math.round(profile.targetCalories ?? 0).toLocaleString("es-MX"), unit: "kcal", color: "text-emerald-400", dot: null },
+    { label: "Proteína", value: `${Math.round(profile.targetProtein ?? 0)}`, unit: "g", ...colorsOf("protein") },
+    { label: "Carbos", value: `${Math.round(profile.targetCarbs ?? 0)}`, unit: "g", ...colorsOf("carbs") },
+    { label: "Grasa", value: `${Math.round(profile.targetFat ?? 0)}`, unit: "g", ...colorsOf("fat") },
   ];
 
   const fadeUp = (delay: number) => ({
@@ -308,9 +314,12 @@ export default function ProfilePage() {
           <div className="grid grid-cols-4 gap-2">
             {targets.map((t) => (
               <div key={t.label} className="flex flex-col items-center rounded-2xl bg-zinc-950/60 py-3">
-                <span className="text-lg font-bold text-emerald-400">{t.value}</span>
+                <span className={`text-lg font-bold ${t.color}`}>{t.value}</span>
                 <span className="text-[10px] text-zinc-500">{t.unit}</span>
-                <span className="text-[11px] text-zinc-400 mt-0.5">{t.label}</span>
+                <span className="mt-0.5 flex items-center gap-1 text-[11px] text-zinc-400">
+                  {t.dot && <span className={`h-1.5 w-1.5 rounded-full ${t.dot}`} aria-hidden />}
+                  {t.label}
+                </span>
               </div>
             ))}
           </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { MacroInline } from "./Macros";
+import { MacroDotLabel, MacroInline, type MacroKey } from "./Macros";
 import { useState } from "react";
 import {
   type AmountUnit,
@@ -220,7 +220,13 @@ export function ProductFields({
       <div className="grid grid-cols-2 gap-2">
         {LABEL_FIELDS.map((field) => (
           <label key={field.key} className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-zinc-500">{field.label} por porción</span>
+            <span className="text-xs font-medium text-zinc-500">
+              {field.key === "calories" ? (
+                `${field.label} por porción`
+              ) : (
+                <MacroDotLabel macro={field.key as MacroKey}>{field.label} por porción</MacroDotLabel>
+              )}
+            </span>
             <input
               className={inputClass}
               inputMode={field.decimal ? "decimal" : "numeric"}
