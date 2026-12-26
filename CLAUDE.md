@@ -54,25 +54,26 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 - Before connecting `main`: promote `develop` → `main` first (main lacks the Lambda memory clamp, `amplify.yml` and the jest-dom fix, so its build would fail).
 - Each environment has its own Cognito user pool: sandbox users don't exist in staging.
 
-## Current State (as of 2026-12-22, end of day)
+## Current State (as of 2026-12-26)
 
 ### What's done
 - Phase 0: Planning & specs (100%) — all docs in `docs/`
 - Phase 1: Project setup (78%) — Next.js, Tailwind, shadcn, PWA, Amplify config, sandbox + staging (`develop`) deployed via Amplify Hosting
-- Phase 2: Onboarding & auth (100%) — landing; passwordless email code, Google, Facebook and passkeys (Face ID/fingerprint), one Cognito user per email; Duolingo-style onboarding (name asked here, not at sign-up); TDEE calc; profile in DynamoDB; profile screen + edit + sign out
-- Phase 3: Dashboard + meals (75%) — dashboard on real data; log meals by photo (AI), text (AI), nutrition label photo (AI, amounts in units), saved products, frequent foods, repeat a meal or by hand; view/correct/delete saved meals (`/meals/[id]`); "Mis productos"; 25 AI requests/user/day
-- Marketing landing (`src/app/(marketing)/`, static, mobile + desktop), `/privacidad`, PWA icons, and the app on desktop (sidebar, multi-column screens)
-- PRs #11-#15 merged into `develop` (2026-12-22); staging deployed
+- Phase 2: Onboarding & auth (100%) — landing; passwordless email code, Google, Facebook and passkeys (Face ID/fingerprint), one Cognito user per email; Duolingo-style onboarding (metabolic profile step, gender-neutral copy); TDEE calc; profile in DynamoDB
+- Phase 3: Dashboard + meals (75%) — log meals by photo (AI), text (AI), nutrition label photo (AI), saved products, frequent foods, repeat a meal or by hand; view/correct/delete saved meals; 25 AI requests/user/day
+- Phase 4: Workouts (100%) and Phase 5: Streaks (100%)
+- Phase 9 polish (50%): Fluent Emoji 3D artwork + SVG muscle map (#29), profile redesign + Ajustes (#30), Inicio/Gym in titled sections (#31), profile photo imported from Google/Facebook or uploaded (#32), marketing landing, `/privacidad`, desktop layout
+- PRs #26-#32 merged into `develop` (2026-12-26); sandbox deployed. **Staging NOT deployed since job 19 (2026-12-23)**
 
 ### What's in progress
-- Nothing open. Pending manual checks on staging: label photo → save product → edit/delete in Mis productos; manual entry and "Registrar de nuevo hoy" end to end.
+- Phase 6: body tracking (next PR).
+- Pending manual checks: profile photo upload/replace/remove from a phone; manual entry and "Registrar de nuevo hoy" end to end (3.9, 3.10, 3.12).
 
 ### What's next (priority order)
-1. **Verify auth on staging** after merging (email code, Google, Facebook, Face ID on iPhone) and re-test the account linking there
-2. **Promote `develop` → `main`**, connect `main` as production in Amplify, then add the GitHub Actions build check (1.9). Later: custom domains for production and staging (9.8, approach TBD)
-3. **Phase 4: workouts** (the landing already advertises them; Gym tab is empty). Phase 3 leftovers: 3.12 test, 3.14 barcode (optional)
-4. **Before launch**: contact email in `/privacidad`, Gemini billing + budget alert, SES for Cognito emails, publish the Facebook app (privacy URL is ready)
-5. **Phase 5-8** — streaks, body tracking, diet, social
+1. **Phase 6: body tracking** (Progreso tab is "Muy pronto" and the landing advertises it), then **Phase 7** (weekly diet adjustment) and **Phase 8** (share card)
+2. **Deploy staging** and verify auth (email code, Google, Facebook, Face ID on iPhone), the new profile and the photo import there
+3. **Promote `develop` → `main`**, connect `main` as production in Amplify, then the GitHub Actions build check (1.9). Later: custom domains (9.8)
+4. **Before launch**: contact email in `/privacidad`, Gemini billing + budget alert, SES for Cognito emails, publish the Facebook app, enforce the CSP
 - Data note: never use plain `Model.list()` for user data: it scans every user's rows. Query the per-user indexes with `getOwnerId()` (`src/lib/data/profile.ts`, owner = `"<sub>::<username>"`): `listMealsByOwnerAndDate` / `listWorkoutsByOwnerAndDate` (owner + `date`), `listProfilesByOwner`, `listProductsByOwner`. Add the same kind of index to any new owner model that gets listed. `getMyProfile()` is cached per page load (`setCachedProfile` after writes).
 
 ### Known issues & environment notes
@@ -115,7 +116,7 @@ All specs are in `docs/`:
 - `03-architecture.md` — Stack, architecture diagram, project structure
 - `04-data-models.md` — data models (spec; source of truth is `amplify/data/resource.ts`)
 - `05-user-flows.md` — 7 user flows with wireframes
-- `06-task-tracker.md` — All tasks organized in 10 phases (49% complete)
+- `06-task-tracker.md` — All tasks organized in 10 phases (68% complete)
 
 ## Development Guidelines
 
