@@ -11,7 +11,8 @@ import { mealTypeInfo, shortTime } from "@/lib/meals/meal-types";
 import { parseFoods } from "@/lib/meals/foods";
 import { PasskeyPrompt } from "@/components/shared/PasskeyPrompt";
 import { StreakBanner } from "@/components/streaks/StreakBanner";
-import { StreakSummary } from "@/components/streaks/StreakSummary";
+import { StreakRules, StreakSummary } from "@/components/streaks/StreakSummary";
+import { SectionHeader } from "@/components/shared/SectionHeader";
 import { loadStreaks } from "@/lib/data/streaks";
 import { type Streaks, formatCount } from "@/lib/streaks/streaks";
 import { formatDuration, workoutGroups, workoutTitle } from "@/lib/workouts/workout-types";
@@ -147,7 +148,7 @@ function MacroCard({
   const pct = target > 0 ? Math.min((consumed / target) * 100, 100) : 0;
 
   return (
-    <div className="flex-1 bg-zinc-900/60 border border-zinc-800/60 rounded-3xl p-3 flex flex-col gap-2">
+    <div className="flex-1 rounded-2xl bg-zinc-950/50 p-3 flex flex-col gap-2">
       <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wide">
         {label}
       </span>
@@ -298,7 +299,7 @@ export default function DashboardPage() {
     <section key="header" className="pt-4 lg:pt-10 pb-2 flex items-start justify-between">
       <div>
         <h1 className="text-2xl font-bold text-zinc-50">
-          Hola, {profile.name} <Emoji emoji="👋" size="1em" />
+          Hola, {profile.name.trim().split(/\s+/)[0]} <Emoji emoji="👋" size="1em" />
         </h1>
         <p className="text-sm text-zinc-400 mt-0.5">{todayLabel}</p>
       </div>
@@ -317,44 +318,33 @@ export default function DashboardPage() {
       )}
     </section>,
 
-    // 1 — calories ring card
-    <section key="calories" className="flex flex-col items-center bg-zinc-900/60 border border-zinc-800/60 rounded-3xl py-6 shadow-xl">
-      <span className="text-xs font-semibold text-zinc-500 uppercase tracking-widest mb-4">
-        Calorías de hoy
-      </span>
-      <CaloriesRing consumed={consumed.calories} target={targets.calories} />
-    </section>,
-
-    // 2 — macros row
-    <section key="macros" className="flex gap-3">
-      <MacroCard
-        label="Proteína"
-        consumed={consumed.protein}
-        target={targets.protein}
-        accentColor="#60a5fa" /* blue-400 */
-      />
-      <MacroCard
-        label="Carbos"
-        consumed={consumed.carbs}
-        target={targets.carbs}
-        accentColor="#fbbf24" /* amber-400 */
-      />
-      <MacroCard
-        label="Grasa"
-        consumed={consumed.fat}
-        target={targets.fat}
-        accentColor="#fb7185" /* rose-400 */
-      />
+    // 1 — the day: calories ring and macros together
+    <section key="day" className="flex flex-col gap-3" aria-label="Tu día">
+      <SectionHeader title="Tu día" action={{ href: "/profile", label: "Ver plan" }} />
+      <div className="flex flex-col items-center gap-5 bg-zinc-900/60 border border-zinc-800/60 rounded-3xl px-3 pt-6 pb-3 shadow-xl">
+        <CaloriesRing consumed={consumed.calories} target={targets.calories} />
+        <div className="flex w-full gap-2">
+          <MacroCard label="Proteína" consumed={consumed.protein} target={targets.protein} accentColor="#60a5fa" /* blue-400 */ />
+          <MacroCard label="Carbos" consumed={consumed.carbs} target={targets.carbs} accentColor="#fbbf24" /* amber-400 */ />
+          <MacroCard label="Grasa" consumed={consumed.fat} target={targets.fat} accentColor="#fb7185" /* rose-400 */ />
+        </div>
+      </div>
     </section>,
 
     // 3 — today's meals
-    <section key="meals" className="flex flex-col gap-3">
-      <h2 className="text-base font-bold text-zinc-100">Comidas de hoy</h2>
+    <section key="meals" className="flex flex-col gap-3" aria-label="Comidas de hoy">
+      <SectionHeader title="Comidas de hoy" action={meals.length > 0 ? { href: "/meals", label: "Registrar" } : undefined} />
       <div className="flex flex-col gap-2">
         {meals.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-2xl bg-zinc-900/60 border border-zinc-800/60 px-4 py-5 text-center">
             <Emoji emoji="🍽️" size={40} />
             <p className="text-sm text-zinc-500">Aún no registras comidas hoy</p>
+            <Link
+              href="/meals"
+              className="mt-1 rounded-2xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-zinc-950 hover:bg-emerald-400 active:scale-[0.98] transition-all"
+            >
+              Registrar comida
+            </Link>
           </div>
         ) : (
           [...meals].sort((a, b) => (a.time ?? "").localeCompare(b.time ?? "")).map((meal) => {
@@ -376,18 +366,12 @@ export default function DashboardPage() {
           })
         )}
       </div>
-      {/* Log meal CTA */}
-      <Link
-        href="/meals"
-        className="block w-full mt-1 py-3 rounded-2xl border border-emerald-500/50 text-center text-emerald-400 text-sm font-semibold hover:bg-emerald-500/10 active:bg-emerald-500/20 transition-colors"
-      >
-        + Registrar comida
-      </Link>
     </section>,
 
     // 4 — workout section
-    <section key="workout" className="bg-zinc-900/60 border border-zinc-800/60 rounded-3xl px-4 py-4 flex flex-col gap-3">
-      <h2 className="text-base font-bold text-zinc-100">Entreno de hoy</h2>
+    <section key="workout" className="flex flex-col gap-3" aria-label="Entreno de hoy">
+      <SectionHeader title="Entreno de hoy" action={{ href: "/workouts", label: "Ver Gym" }} />
+      <div className="bg-zinc-900/60 border border-zinc-800/60 rounded-3xl px-4 py-4 flex flex-col gap-3">
       {workouts.length > 0 ? (
         <div className="flex flex-col gap-3">
           {workouts.map((w) => (
@@ -432,16 +416,19 @@ export default function DashboardPage() {
           Registrar entreno
         </Link>
       )}
+      </div>
     </section>,
 
     // 5 — streaks section
-    <section key="streaks" id="rachas" className="scroll-mt-4 bg-zinc-900/60 border border-zinc-800/60 rounded-3xl px-4 pt-4 pb-1 flex flex-col">
-      <h2 className="text-base font-bold text-zinc-100 mb-3">Tu racha</h2>
-      {streaksFailed ? (
-        <p className="pb-3 text-sm text-zinc-500">No pudimos calcular tus rachas. Recarga para intentar de nuevo.</p>
-      ) : (
-        <StreakSummary streaks={streaks} />
-      )}
+    <section key="streaks" id="rachas" className="scroll-mt-4 flex flex-col gap-3" aria-label="Tu racha">
+      <SectionHeader title="Tu racha" info={<StreakRules />} infoLabel="Cómo funcionan las rachas" />
+      <div className="bg-zinc-900/60 border border-zinc-800/60 rounded-3xl px-4 pt-4 pb-1 flex flex-col">
+        {streaksFailed ? (
+          <p className="pb-3 text-sm text-zinc-500">No pudimos calcular tus rachas. Recarga para intentar de nuevo.</p>
+        ) : (
+          <StreakSummary streaks={streaks} />
+        )}
+      </div>
     </section>,
   ];
 
@@ -450,14 +437,13 @@ export default function DashboardPage() {
   // `display: contents` on mobile, so `order-*` keeps the mobile sequence.
   const ORDER: Record<string, string> = {
     header: "order-0 lg:col-span-2",
-    calories: "order-1",
-    streaks: "order-2",
-    macros: "order-3",
-    meals: "order-4",
-    workout: "order-5",
+    day: "order-1",
+    meals: "order-2",
+    workout: "order-3",
+    streaks: "order-4",
   };
   const columns = [
-    ["calories", "streaks", "macros"],
+    ["day", "streaks"],
     ["meals", "workout"],
   ];
   const animated = (key: string) => {

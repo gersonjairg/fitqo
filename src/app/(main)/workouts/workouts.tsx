@@ -34,6 +34,7 @@ import {
 } from "@/lib/workouts/workout-types";
 import { Emoji } from "@/components/shared/Emoji";
 import { MuscleIcon } from "@/components/workouts/MuscleIcon";
+import { SectionHeader } from "@/components/shared/SectionHeader";
 
 type MonthState = { status: "loading" } | { status: "error" } | { status: "ready"; workouts: Workout[] };
 
@@ -112,7 +113,7 @@ export default function WorkoutsPage() {
       <div className="pt-14 lg:pt-10 pb-4 px-5 flex items-center justify-between gap-3">
         <div>
           <h1 className="text-zinc-100 text-xl lg:text-2xl font-bold">Gym</h1>
-          <p className="text-zinc-500 text-sm mt-0.5">Tus entrenos del mes</p>
+          <p className="text-zinc-500 text-sm mt-0.5">Tu semana, tu mes y tu historial</p>
         </div>
         <Link
           href="/workouts/new"
@@ -130,7 +131,9 @@ export default function WorkoutsPage() {
         <WeeklyGoalCard />
 
         {/* Calendar + month summary */}
-        <section className={`${card} p-4 flex flex-col gap-4`} aria-label="Calendario de entrenos">
+        <section className="flex flex-col gap-3" aria-label="Tu mes">
+          <SectionHeader title="Tu mes" />
+          <div className={`${card} p-4 flex flex-col gap-4`}>
           <MonthCalendar
             month={month}
             onMonthChange={changeMonth}
@@ -159,11 +162,13 @@ export default function WorkoutsPage() {
               label="en total"
             />
           </div>
+          </div>
         </section>
         </div>
 
         {/* History */}
         <section className="flex flex-col gap-4" aria-label="Historial">
+          <SectionHeader title="Historial" />
           {monthGroups.length > 1 && (
             <div className="flex gap-2 overflow-x-auto scrollbar-none -mx-5 px-5 lg:mx-0 lg:px-0 lg:flex-wrap" role="group" aria-label="Filtrar por grupo muscular">
               <FilterChip active={filter === null} onClick={() => setFilter(null)}>
