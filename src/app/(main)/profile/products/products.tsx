@@ -45,7 +45,7 @@ export default function ProductsPage() {
 
   return (
     <div className="min-h-dvh bg-zinc-950 flex flex-col pb-32 lg:pb-12 mx-auto w-full max-w-lg lg:max-w-2xl">
-      <MealHeader title="Mis productos" subtitle="Productos empacados guardados desde su tabla nutricional" onBack={() => router.push("/profile")} />
+      <MealHeader title="Mis productos" subtitle="Productos empacados guardados desde su tabla nutricional" onBack={() => router.push("/profile/settings")} />
 
       <div className="px-5 flex flex-col gap-2">
         {loadError ? (
