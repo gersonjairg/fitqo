@@ -7,6 +7,7 @@ import outputs from "../../../amplify_outputs.json";
 import { getAuthErrorMessage } from "@/lib/auth/errors";
 import { getEnabledSocialProviders } from "@/lib/auth/providers";
 import { rememberSocialProvider } from "@/lib/auth/social-retry";
+import { Emoji } from "@/components/shared/Emoji";
 
 const FACEBOOK_ENABLED = getEnabledSocialProviders(outputs).includes("Facebook");
 /** How long the link request stays valid (it is used by the very next Facebook sign-in). */
@@ -71,7 +72,10 @@ export function LinkedAccountsCard() {
 
   return (
     <section className="rounded-3xl bg-zinc-900 border border-zinc-800/60 p-5 shadow-sm">
-      <h2 className="text-base font-bold text-white">Cuentas vinculadas</h2>
+      <h2 className="flex items-center gap-2 text-base font-bold text-white">
+        <Emoji emoji="🔗" size={22} />
+        Cuentas vinculadas
+      </h2>
       {linked === null ? (
         <div className="mt-3 h-10 rounded-2xl bg-zinc-800/60 animate-pulse" />
       ) : linked ? (

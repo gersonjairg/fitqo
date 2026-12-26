@@ -7,6 +7,7 @@ import { MealHeader, Spinner, primaryButton, secondaryButton } from "@/component
 import { ProductFields, isValidProduct, servingSummary } from "@/components/meals/ProductPicker";
 import { type Product, deleteProduct, listProducts, saveProduct } from "@/lib/data/products";
 import type { ProductInfo } from "@/lib/meals/products";
+import { Emoji } from "@/components/shared/Emoji";
 
 function toInfo(product: Product): ProductInfo {
   return {
@@ -45,7 +46,7 @@ export default function ProductsPage() {
 
   return (
     <div className="min-h-dvh bg-zinc-950 flex flex-col pb-32 lg:pb-12 mx-auto w-full max-w-lg lg:max-w-2xl">
-      <MealHeader title="Mis productos" subtitle="Productos empacados guardados desde su tabla nutricional" onBack={() => router.push("/profile")} />
+      <MealHeader title="Mis productos" subtitle="Productos empacados guardados desde su tabla nutricional" onBack={() => router.push("/profile/settings")} />
 
       <div className="px-5 flex flex-col gap-2">
         {loadError ? (
@@ -59,10 +60,14 @@ export default function ProductsPage() {
             ))}
           </div>
         ) : products.length === 0 ? (
-          <div className="rounded-3xl border border-zinc-800/60 bg-zinc-900/60 p-5 text-sm leading-relaxed text-zinc-400">
-            Aún no tienes productos. Al registrar una comida, en “Agregar alimento” toca{" "}
-            <span className="font-semibold text-zinc-200">Foto de la tabla nutricional</span>: el
-            producto se guarda aquí con los valores exactos del empaque.
+          <div className="flex flex-col items-center gap-3 rounded-3xl border border-zinc-800/60 bg-zinc-900/60 p-6 text-center">
+            <Emoji emoji="📦" size={48} />
+            <p className="text-base font-bold text-white">Aún no tienes productos</p>
+            <p className="text-sm leading-relaxed text-zinc-400">
+              Al registrar una comida, en “Agregar alimento” toca{" "}
+              <span className="font-semibold text-zinc-200">Foto de la tabla nutricional</span>: el producto se guarda
+              aquí con los valores exactos del empaque.
+            </p>
           </div>
         ) : (
           products.map((product) => (

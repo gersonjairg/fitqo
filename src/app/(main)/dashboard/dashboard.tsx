@@ -352,9 +352,10 @@ export default function DashboardPage() {
       <h2 className="text-base font-bold text-zinc-100">Comidas de hoy</h2>
       <div className="flex flex-col gap-2">
         {meals.length === 0 ? (
-          <p className="rounded-2xl bg-zinc-900/60 border border-zinc-800/60 px-4 py-5 text-center text-sm text-zinc-500">
-            Aún no registras comidas hoy
-          </p>
+          <div className="flex flex-col items-center gap-2 rounded-2xl bg-zinc-900/60 border border-zinc-800/60 px-4 py-5 text-center">
+            <Emoji emoji="🍽️" size={40} />
+            <p className="text-sm text-zinc-500">Aún no registras comidas hoy</p>
+          </div>
         ) : (
           [...meals].sort((a, b) => (a.time ?? "").localeCompare(b.time ?? "")).map((meal) => {
             const info = mealTypeInfo(meal.mealType);

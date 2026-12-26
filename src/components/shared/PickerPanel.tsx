@@ -4,22 +4,21 @@ import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
 /**
- * Shell for the app's pickers: a bottom sheet on mobile, a popover under the
- * trigger on desktop (the trigger's wrapper must be `relative`).
+ * Shell for the app's pickers and edit sheets: a bottom sheet on mobile, a
+ * dialog in the middle of the screen on desktop (never falls off-screen,
+ * wherever its trigger is).
  */
 export function PickerPanel({
   open,
   onClose,
   id,
   label,
-  align = "left",
   children,
 }: {
   open: boolean;
   onClose: () => void;
   id: string;
   label: string;
-  align?: "left" | "right";
   children: React.ReactNode;
 }) {
   useEffect(() => {
@@ -37,28 +36,29 @@ export function PickerPanel({
         <>
           <motion.div
             key="backdrop"
-            className="fixed inset-0 z-[60] bg-black/60 lg:bg-transparent"
+            className="fixed inset-0 z-[60] bg-black/60"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
             aria-hidden
           />
-          <motion.div
-            key="panel"
-            id={id}
-            role="dialog"
-            aria-modal="true"
-            aria-label={label}
-            className={`fixed inset-x-0 bottom-0 z-[61] max-h-[85dvh] overflow-y-auto rounded-t-3xl border-t border-zinc-800 bg-zinc-900 px-5 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:absolute lg:inset-x-auto lg:bottom-auto lg:top-full lg:mt-2 lg:w-80 lg:rounded-3xl lg:border lg:p-4 lg:shadow-2xl ${align === "right" ? "lg:right-0" : "lg:left-0"}`}
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 24 }}
-            transition={{ type: "spring", damping: 30, stiffness: 320 }}
-          >
-            <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-zinc-700 lg:hidden" aria-hidden />
-            {children}
-          </motion.div>
+          <div key="dialog" className="pointer-events-none fixed inset-0 z-[61] flex items-end justify-center lg:items-center lg:p-6">
+            <motion.div
+              id={id}
+              role="dialog"
+              aria-modal="true"
+              aria-label={label}
+              className="pointer-events-auto max-h-[85dvh] w-full overflow-y-auto rounded-t-3xl border-t border-zinc-800 bg-zinc-900 px-5 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:w-[26rem] lg:rounded-3xl lg:border lg:p-6 lg:shadow-2xl"
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 24 }}
+              transition={{ type: "spring", damping: 30, stiffness: 320 }}
+            >
+              <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-zinc-700 lg:hidden" aria-hidden />
+              {children}
+            </motion.div>
+          </div>
         </>
       )}
     </AnimatePresence>
