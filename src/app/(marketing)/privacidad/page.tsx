@@ -60,7 +60,8 @@ export default function PrivacyPage() {
             </li>
             <li>
               <strong>Lo que registras:</strong> comidas (alimentos, cantidades, calorías y macros), las
-              fotos de tus comidas, tus productos guardados y, más adelante, entrenos y medidas.
+              fotos de tus comidas, tus productos guardados, tus entrenos, y tu peso, medidas y fotos de
+              progreso. Las fotos de progreso no se envían a la IA.
             </li>
             <li>
               <strong>Uso de la IA:</strong> cuántos análisis haces al día, para aplicar el límite diario.
@@ -98,7 +99,7 @@ export default function PrivacyPage() {
           <ul className="list-disc space-y-2 pl-5">
             <li>
               <strong>Corregir o eliminar</strong> cualquier comida (con su foto) y tus productos desde la
-              app, y cambiar o quitar tu foto de perfil.
+              app, y cambiar o quitar tu foto de perfil y tus registros de peso, medidas y fotos de progreso.
             </li>
             <li>
               <strong>Registrar sin foto</strong>, escribiendo o a mano, si prefieres no enviar imágenes a
