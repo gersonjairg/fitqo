@@ -73,6 +73,17 @@ function todayText(nutrition: NutritionStreak): string {
   return missing.length > 0 ? `Para cumplir hoy te faltan ${missing.join(" y ")}.` : "Registra lo que comes hoy.";
 }
 
+/** How the streaks work: shown behind the ⓘ of the "Tu racha" section. */
+export function StreakRules() {
+  return (
+    <>
+      Un día cuenta con tus calorías a ±10% de la meta y al menos el 90% de tu proteína. Cada 7 días seguidos ganas un
+      protector <Emoji emoji="🧊" size="1.15em" /> (máx. 2), que salva un día sin cumplir. Tu racha de entreno suma cada
+      semana en que cumples tu meta de días; los descansos no la rompen.
+    </>
+  );
+}
+
 export function StreakSummary({ streaks }: { streaks: Streaks | null }) {
   if (!streaks) {
     return (
@@ -116,10 +127,6 @@ export function StreakSummary({ streaks }: { streaks: Streaks | null }) {
         </div>
         <WeekStrip week={nutrition.week} />
         <p className="text-xs text-zinc-400">{todayText(nutrition)}</p>
-        <p className="text-[11px] text-zinc-600">
-          Un día cuenta con tus calorías a ±10% de la meta y al menos el 90% de tu proteína. Cada 7 días seguidos ganas un
-          protector <Emoji emoji="🧊" size="1.15em" /> (máx. 2), que salva un día sin cumplir.
-        </p>
       </div>
 
       {/* Workouts: secondary, by weeks */}
