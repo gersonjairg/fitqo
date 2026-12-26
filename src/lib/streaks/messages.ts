@@ -118,7 +118,7 @@ export function streakAlert(streaks: Streaks, hour: number, today: string): Stre
     return {
       key: `risk:workout:${workout.current.start}:${workout.current.count}:${workout.thisWeek.done}`,
       tone: "warning",
-      emoji: "🏋️",
+      emoji: "💪",
       title: `No pierdas tu racha de ${formatCount(workout.current.count, "week")}`,
       body: `Te ${needed === 1 ? "falta 1 entreno" : `faltan ${needed} entrenos`} esta semana para cumplir tu meta.`,
     };

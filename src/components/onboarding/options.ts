@@ -20,13 +20,13 @@ export const ACTIVITY_OPTIONS: Option<ActivityLevel>[] = [
     value: "light",
     label: "Ligero",
     description: "Ejercicio 1–3 días/semana",
-    emoji: "🚶",
+    emoji: "👟",
   },
   {
     value: "moderate",
     label: "Moderado",
     description: "Ejercicio 3–5 días/semana",
-    emoji: "🏃",
+    emoji: "🚲",
   },
   {
     value: "active",
@@ -97,8 +97,8 @@ export const SURPLUS_LEVEL_OPTIONS: Option<"light" | "moderate">[] = [
 /** Weekly workout goal (days). */
 export const WORKOUT_GOAL_OPTIONS: Option<"1" | "2" | "3" | "4" | "5" | "6" | "7">[] = [
   { value: "1", label: "1 día", description: "Para empezar", emoji: "🌱" },
-  { value: "2", label: "2 días", description: "Ritmo suave", emoji: "🚶" },
-  { value: "3", label: "3 días", description: "Lo más común", emoji: "🏃" },
+  { value: "2", label: "2 días", description: "Ritmo suave", emoji: "👟" },
+  { value: "3", label: "3 días", description: "Lo más común", emoji: "🚲" },
   { value: "4", label: "4 días", description: "Constante", emoji: "💪" },
   { value: "5", label: "5 días", description: "Exigente", emoji: "🔥" },
   { value: "6", label: "6 días", description: "Casi a diario", emoji: "🏆" },

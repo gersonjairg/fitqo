@@ -2,6 +2,8 @@
  * Emojis the app shows, mapped to Microsoft's Fluent Emoji 3D artwork
  * (MIT, github.com/microsoft/fluentui-emoji) in /public/emoji, 128 px WebP.
  * Same look on every device instead of each OS's own emoji font.
+ * Pick by idea, not by literal emoji, and prefer objects over people:
+ * full-body figures turn into blobs below ~32 px.
  * To add one: download its 3D PNG (default skin tone), convert it to
  * 128 px WebP in /public/emoji and add it here.
  */
@@ -9,10 +11,7 @@ const FLUENT_EMOJI: Record<string, string> = {
   "🔥": "fire",
   "💪": "flexed-biceps",
   "🧊": "ice",
-  "🏋️": "person-lifting-weights",
-  "🏃": "person-running",
   "🥗": "green-salad",
-  "🚶": "person-walking",
   "🚀": "rocket",
   "👋": "waving-hand",
   "🎯": "bullseye",
@@ -20,12 +19,9 @@ const FLUENT_EMOJI: Record<string, string> = {
   "🍳": "cooking",
   "🌱": "seedling",
   "⚡": "high-voltage",
-  "🧘": "person-in-lotus-position",
   "🦵": "leg",
   "🥑": "avocado",
-  "🤸": "person-cartwheeling",
   "🛋️": "couch-and-lamp",
-  "🚣": "person-rowing-boat",
   "🙌": "raising-hands",
   "🔄": "counterclockwise-arrows-button",
   "📈": "chart-increasing",
@@ -45,9 +41,16 @@ const FLUENT_EMOJI: Record<string, string> = {
   "✅": "check-mark-button",
   "📸": "camera-with-flash",
   "🍎": "red-apple",
+  "👟": "running-shoe",
+  "🚲": "bicycle",
+  "🫁": "lungs",
+  "🎒": "backpack",
+  "🥊": "boxing-glove",
+  "❤️‍🔥": "heart-on-fire",
+  "🌟": "glowing-star",
 };
 
-/** Strip the variation selector so "🏋️" and "🏋" match. */
+/** Strip the variation selector so "⚖️" and "⚖" match. */
 function normalize(emoji: string): string {
   return emoji.replace(/\uFE0F/g, "");
 }

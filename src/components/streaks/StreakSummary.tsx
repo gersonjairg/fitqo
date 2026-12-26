@@ -131,7 +131,7 @@ export function StreakSummary({ streaks }: { streaks: Streaks | null }) {
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${workout.thisWeek.met ? "bg-emerald-500/15" : "bg-zinc-800/80"}`}
           aria-hidden
         >
-          <Emoji emoji="🏋️" size={24} />
+          <Emoji emoji="💪" size={28} />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold text-zinc-200">Entreno</span>

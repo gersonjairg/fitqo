@@ -207,7 +207,7 @@ export default function WorkoutsPage() {
             </div>
           ) : visibleDays.length === 0 ? (
             <div className={`${card} p-6 flex flex-col items-center gap-3 text-center`}>
-              <Emoji emoji="🏋️" size={48} />
+              <Emoji emoji="💪" size={48} />
               <p className="text-sm text-zinc-400">
                 {sameMonth(month, thisMonth)
                   ? "Aún no registras entrenos este mes."
