@@ -145,7 +145,7 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | # | Task | Status | Notes |
 |---|------|--------|-------|
 | 9.1 | Framer Motion animations | ⬜ | Screen transitions |
-| 9.2 | Skeleton loaders | ⬜ | |
+| 9.2 | Skeleton loaders | ✅ | Dashboard, profile, achievements, Gym (weekly card, history), settings lists |
 | 9.3 | Optimistic updates | ⬜ | |
 | 9.4 | Basic offline (service worker) | ⬜ | |
 | 9.5 | General testing | ⬜ | |
@@ -156,6 +156,10 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | 9.10 | App on desktop, stage 1 | ✅ | `(main)` content and tab bar centered in a `max-w-lg` column |
 | 9.11 | App on desktop, stage 2 | ✅ | `SideNav` replaces the tab bar at `lg:`; two-column dashboard and meal screens; capture screen is a drag / paste / click drop zone on mouse devices (`pointer-fine:`); food editor is a centered dialog |
 | 9.12 | Privacy notice | ✅ | `/privacidad` (Spanish, plain language): data kept, services (AWS, Gemini free tier may use content), user choices. Linked from the landing footer, Perfil and the capture screen. Contact is the developer's GitHub until there is an email |
+| 9.13 | Illustrated UI (Fluent Emoji 3D + muscle map) | ✅ | `<Emoji>` draws Microsoft Fluent Emoji 3D (MIT, `public/emoji/`); artwork chosen by idea, objects over people; muscle groups use the SVG `MuscleIcon`. PR #29 (2026-12-26) |
+| 9.14 | Profile redesign + Ajustes screen | ✅ | Header, "Tus logros", data tiles that edit one value with a calorie preview (`profileInputWith`), `/profile/settings` (products, questionnaire, privacy, Face ID, linked accounts, sign-out). Pickers are bottom sheets on mobile, centered dialogs on desktop. PR #30 |
+| 9.15 | Inicio and Gym in titled sections | ✅ | `SectionHeader` (title, quick link, ⓘ for rules); "Tu día" (ring + macros), Comidas, Entreno, Racha; Gym: Esta semana, Tu mes, Historial. PR #31 |
+| 9.16 | Profile photo | 🟡 | Google/Facebook `picture` imported once into `profile-photos/` (verified on sandbox 2026-12-26); upload/replace/remove and the photo in Inicio. PR #32. Upload from a phone not tested yet |
 
 ---
 
@@ -172,5 +176,5 @@ Legend: ⬜ Pending | 🟡 In Progress | ✅ Completed | ❌ Blocked
 | Phase 6: Body Tracking | 6 | 6 | 100% |
 | Phase 7: Diet Adjustment | 5 | 0 | 0% |
 | Phase 8: Social | 3 | 0 | 0% |
-| Phase 9: Polish | 12 | 4 | 33% |
-| **Total** | **83** | **55** | **66%** |
+| Phase 9: Polish | 16 | 8 | 50% |
+| **Total** | **87** | **65** | **75%** |

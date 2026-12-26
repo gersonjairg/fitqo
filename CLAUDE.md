@@ -54,26 +54,36 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 - Before connecting `main`: promote `develop` → `main` first (main lacks the Lambda memory clamp, `amplify.yml` and the jest-dom fix, so its build would fail).
 - Each environment has its own Cognito user pool: sandbox users don't exist in staging.
 
-## Current State (as of 2026-12-22, end of day)
+## Current State (as of 2026-12-26)
 
 ### What's done
 - Phase 0: Planning & specs (100%) — all docs in `docs/`
 - Phase 1: Project setup (78%) — Next.js, Tailwind, shadcn, PWA, Amplify config, sandbox + staging (`develop`) deployed via Amplify Hosting
-- Phase 2: Onboarding & auth (100%) — landing; passwordless email code, Google, Facebook and passkeys (Face ID/fingerprint), one Cognito user per email; Duolingo-style onboarding (name asked here, not at sign-up); TDEE calc; profile in DynamoDB; profile screen + edit + sign out
-- Phase 3: Dashboard + meals (75%) — dashboard on real data; log meals by photo (AI), text (AI), nutrition label photo (AI, amounts in units), saved products, frequent foods, repeat a meal or by hand; view/correct/delete saved meals (`/meals/[id]`); "Mis productos"; 25 AI requests/user/day
-- Marketing landing (`src/app/(marketing)/`, static, mobile + desktop), `/privacidad`, PWA icons, and the app on desktop (sidebar, multi-column screens)
-- PRs #11-#15 merged into `develop` (2026-12-22); staging deployed
+- Phase 2: Onboarding & auth (100%) — landing; passwordless email code, Google, Facebook and passkeys (Face ID/fingerprint), one Cognito user per email; Duolingo-style onboarding (metabolic profile step, gender-neutral copy); TDEE calc; profile in DynamoDB
+- Phase 3: Dashboard + meals (75%) — log meals by photo (AI), text (AI), nutrition label photo (AI), saved products, frequent foods, repeat a meal or by hand; view/correct/delete saved meals; 25 AI requests/user/day
+- Phase 4: Workouts (100%), Phase 5: Streaks (100%) and Phase 6: Body tracking (100%: weight, measurements, 4-angle photos, charts with trend, before/after comparator, plan update from the latest weight; PR #34)
+- Phase 9 polish (50%): Fluent Emoji 3D artwork + SVG muscle map (#29), profile redesign + Ajustes (#30), Inicio/Gym in titled sections (#31), profile photo imported from Google/Facebook or uploaded (#32), marketing landing, `/privacidad`, desktop layout
+- PRs #26-#32 merged into `develop` (2026-12-26); sandbox deployed. **Staging NOT deployed since job 19 (2026-12-23)**
 
 ### What's in progress
-- Nothing open. Pending manual checks on staging: label photo → save product → edit/delete in Mis productos; manual entry and "Registrar de nuevo hoy" end to end.
+- Nothing open. Next: Phase 7 (needs decisions: review interval, automatic vs approved adjustment).
+- Pending manual checks: profile photo upload/replace/remove and progress photos from a phone camera; manual entry and "Registrar de nuevo hoy" end to end (3.9, 3.10, 3.12).
 
 ### What's next (priority order)
+<<<<<<< HEAD
 1. **Verify auth on staging** after merging (email code, Google, Facebook, Face ID on iPhone) and re-test the account linking there
 2. **Promote `develop` → `main`**, connect `main` as production in Amplify, then add the GitHub Actions build check (1.9). Later: custom domains for production and staging (9.8, approach TBD)
 3. **Phase 4: workouts** (the landing already advertises them; Gym tab is empty). Phase 3 leftovers: 3.12 test, 3.14 barcode (optional)
 4. **Before launch**: contact email in `/privacidad`, Gemini billing + budget alert, SES for Cognito emails, publish the Facebook app (privacy URL is ready)
 5. **Phase 5-8** — streaks, body tracking, diet, social
 - Data note: never use plain `Model.list()` for user data: it scans every user's rows. Query the per-user indexes with `getOwnerId()` (`src/lib/data/profile.ts`, owner = `"<sub>::<username>"`): `listMealsByOwnerAndDate` / `listWorkoutsByOwnerAndDate` (owner + `date`), `listProfilesByOwner`, `listProductsByOwner`, `listBodyRecordsByOwnerAndDate`. Add the same kind of index to any new owner model that gets listed. `getMyProfile()` is cached per page load (`setCachedProfile` after writes).
+=======
+1. **Phase 7** (weekly diet adjustment, uses the body records) and **Phase 8** (share card)
+2. **Deploy staging** and verify auth (email code, Google, Facebook, Face ID on iPhone), the new profile and the photo import there
+3. **Promote `develop` → `main`**, connect `main` as production in Amplify, then the GitHub Actions build check (1.9). Later: custom domains (9.8)
+4. **Before launch**: contact email in `/privacidad`, Gemini billing + budget alert, SES for Cognito emails, publish the Facebook app, enforce the CSP
+- Data note: never use plain `Model.list()` for user data: it scans every user's rows. Query the per-user indexes with `getOwnerId()` (`src/lib/data/profile.ts`, owner = `"<sub>::<username>"`): `listMealsByOwnerAndDate` / `listWorkoutsByOwnerAndDate` (owner + `date`), `listProfilesByOwner`, `listProductsByOwner`. Add the same kind of index to any new owner model that gets listed. `getMyProfile()` is cached per page load (`setCachedProfile` after writes).
+>>>>>>> origin/docs/checkpoint-2026-12-26
 
 ### Known issues & environment notes
 - **Local DNS is flaky**: the router (192.168.40.1) intermittently fails to resolve regional AWS endpoints (ENOTFOUND on cloudformation/ssm/lambda/appsync…). `scripts/dns-fallback.cjs` retries failed lookups via 1.1.1.1/8.8.8.8 for Node processes only. The `aws` CLI (Python) and `curl` are not covered (it also hits `*.amplifyapp.com`) — retry, or use Node with `NODE_OPTIONS='--require ./scripts/dns-fallback.cjs'`.
@@ -85,6 +95,7 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 - **`ampx` needs Node 22**: under Node 25 it crashes (`localStorage.getItem is not a function`). Run `npm test` under Node 22 too: under Node 25 the passkey tests fail (its global `localStorage` shadows jsdom's).
 - **AI meal analysis**: `amplify/functions/analyze-meal/` serves three queries, `analyzeMeal` (photo), `estimateFoods` (text) and `readNutritionLabel` (label photo → one serving), picked by the event's `fieldName` (top level in Amplify's resolver, not `info.fieldName`) (handler + `providers/`; switch provider via `AI_PROVIDER`/`AI_MODEL` in `resource.ts`, `AI_MODEL` is a comma-separated fallback chain). Secret `GEMINI_API_KEY` (sandbox: `npx ampx sandbox secret set GEMINI_API_KEY`; branches: Amplify console → Secrets). Free tier by choice: often overloaded (503/timeouts) and photos may be used by Google for training; enable billing with a budget alert before real users. The photo goes base64 in the query (client resizes to ~200 KB), so the Lambda needs no S3 access. When analysis fails, read the Lambda logs first (`aws logs tail /aws/lambda/<analyzemeal function>`).
 - **AI daily cap**: 25 AI requests per user/day (`amplify/functions/analyze-meal/usage.ts`), stored in the `AiUsage` table. The Lambda updates that table directly with an atomic conditional `UpdateItem` (`usage-store.ts`; parallel requests can't pass the cap, verified on sandbox), with `dynamodb:UpdateItem` on that table only (`backend.ts`) and no data-API access; `resourceGroupName: "data"` avoids a circular stack dependency. `@aws-sdk/*` is NOT external in Amplify's bundling: don't import SDK clients that aren't installed.
+- **Stale Amplify config after a backend deploy**: a tab opened before `sandbox` redeploys keeps the old `amplify_outputs.json` (Fast Refresh doesn't reconfigure Amplify), so new queries fail ("No pudimos cargar…"). Reload the page.
 - **Profile photo** (`src/lib/profile/photo.ts`): Cognito maps Google/Facebook `picture` (Facebook's arrives as Graph JSON and its URL expires); the first profile visit copies it once (`photoImported` stops re-imports after a change or removal). Uploads and copies are cropped and resized on the client to a 256 px JPEG in `profile-photos/{identityId}/` (only the owner can read it), shown through signed URLs. The `picture` attribute only appears after the next Google/Facebook sign-in.
 - **Privacy**: `/privacidad` describes data and the Gemini free-tier caveat; update it (and its date) when data handling changes. Contact is still the GitHub profile: replace with an email before launch.
 - **Costs**: no SMS/phone sign-in (it is paid). Cognito Essentials and social sign-in are free up to 10,000 MAU; the default Cognito email sender is free but capped at 50 emails/day (use SES before launch).
@@ -115,7 +126,7 @@ All specs are in `docs/`:
 - `03-architecture.md` — Stack, architecture diagram, project structure
 - `04-data-models.md` — data models (spec; source of truth is `amplify/data/resource.ts`)
 - `05-user-flows.md` — 7 user flows with wireframes
-- `06-task-tracker.md` — All tasks organized in 10 phases (49% complete)
+- `06-task-tracker.md` — All tasks organized in 10 phases (75% complete)
 
 ## Development Guidelines
 
