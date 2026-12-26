@@ -123,6 +123,8 @@ All specs are in `docs/`:
 - **URLs**: public, shareable URLs (landing anchors like `#como-funciona`, future pages like `/precios`, `/privacidad`) in Spanish, lowercase, hyphenated, without accents or ñ. Internal app routes (`/dashboard`, `/meals`…) stay in English. If English is added later, use a locale prefix (`/en/`) with `hreflang`.
 - Mobile-first design — this is a PWA that should feel like a native iOS app
 - iOS-style: rounded-3xl cards, rounded-2xl inputs/buttons, subtle shadows, Montserrat font
+- **Emojis**: never render a raw emoji in UI. Use `<Emoji emoji="🔥" />` or `<EmojiText text="… 🔥" />` (`src/components/shared/Emoji.tsx`), which draw Microsoft's Fluent Emoji 3D artwork (MIT, license in `public/emoji/LICENSE.txt`) from `public/emoji/*.webp` (128 px). To add one: take its 3D PNG (default skin tone) from github.com/microsoft/fluentui-emoji, convert to 128 px WebP with `sharp`, add it to `src/lib/emoji.ts`. Pick artwork by idea, not literal emoji, and prefer objects over people: full-body figures become blobs below ~32 px. Muscle groups have no emoji: they use the SVG muscle map `MuscleIcon` (`src/components/workouts/MuscleIcon.tsx`). Plain UI symbols (✓, ✕, arrows) stay as text or Lucide icons.
+- **Inclusive copy**: user-facing Spanish is gender-neutral ("¡Hola, X!", "Ya casi terminamos", "a mano"); no "Encantado/a", "listo/a", "tú mismo/a", "sentado/a".
 - Performance is critical: optimistic updates, skeleton loaders, 60fps animations
 - Keep the task tracker (`docs/06-task-tracker.md`) updated as work progresses
 - Use Opus for architecture decisions, Sonnet agents for writing code, Haiku for codebase exploration

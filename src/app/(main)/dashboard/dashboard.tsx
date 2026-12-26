@@ -15,6 +15,7 @@ import { StreakSummary } from "@/components/streaks/StreakSummary";
 import { loadStreaks } from "@/lib/data/streaks";
 import { type Streaks, formatCount } from "@/lib/streaks/streaks";
 import { formatDuration, workoutGroups, workoutTitle } from "@/lib/workouts/workout-types";
+import { Emoji } from "@/components/shared/Emoji";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -184,7 +185,9 @@ function MealRow({
       href={href}
       className="flex items-center gap-3 bg-zinc-900/60 border border-zinc-800/60 rounded-2xl px-4 py-3 hover:bg-zinc-900 hover:border-zinc-700 active:scale-[0.99] transition-all"
     >
-      <span className="text-2xl">{emoji}</span>
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-zinc-800/80" aria-hidden>
+        <Emoji emoji={emoji} size={26} />
+      </span>
       <span className="flex-1 min-w-0">
         <span className="block text-sm font-semibold text-zinc-200">{label}</span>
         {detail && <span className="block text-xs text-zinc-500 truncate">{detail}</span>}
@@ -295,7 +298,7 @@ export default function DashboardPage() {
     <section key="header" className="pt-4 lg:pt-10 pb-2 flex items-start justify-between">
       <div>
         <h1 className="text-2xl font-bold text-zinc-50">
-          Hola, {profile.name} 👋
+          Hola, {profile.name} <Emoji emoji="👋" size="1em" />
         </h1>
         <p className="text-sm text-zinc-400 mt-0.5">{todayLabel}</p>
       </div>
@@ -306,9 +309,7 @@ export default function DashboardPage() {
           className="flex items-center gap-1.5 bg-zinc-900 border border-zinc-800 rounded-full px-3 py-1.5 mt-1 hover:border-zinc-700"
           aria-label={`Racha de nutrición: ${formatCount(streaks.nutrition.current.count, "day")}`}
         >
-          <span className={`text-base ${streaks.nutrition.today === "done" ? "" : "grayscale opacity-60"}`} aria-hidden>
-            🔥
-          </span>
+          <Emoji emoji="🔥" size={18} className={streaks.nutrition.today === "done" ? "" : "grayscale opacity-60"} />
           <span className="text-sm font-bold text-zinc-50 tabular-nums">{streaks.nutrition.current.count}</span>
         </a>
       ) : (

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { type StreakAlert, streakAlert } from "@/lib/streaks/messages";
 import type { Streaks } from "@/lib/streaks/streaks";
 import { localDateString } from "@/lib/utils/date";
+import { Emoji, EmojiText } from "@/components/shared/Emoji";
 
 const DISMISSED_PREFIX = "fitqo:streakAlert:";
 
@@ -49,12 +50,12 @@ export function StreakBanner({ streaks }: { streaks: Streaks | null }) {
           role="status"
           className={`flex items-start gap-3 rounded-3xl border px-4 py-3.5 ${TONE[visible.tone]}`}
         >
-          <span className="text-2xl leading-none" aria-hidden>
-            {visible.emoji}
-          </span>
+          <Emoji emoji={visible.emoji} size={28} />
           <span className="flex-1 text-sm leading-snug">
             <span className="block font-bold">{visible.title}</span>
-            <span className="opacity-80">{visible.body}</span>
+            <span className="opacity-80">
+              <EmojiText text={visible.body} />
+            </span>
           </span>
           <button
             type="button"

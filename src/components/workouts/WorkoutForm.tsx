@@ -18,6 +18,7 @@ import {
   type MuscleGroup,
   formatDuration,
 } from "@/lib/workouts/workout-types";
+import { MuscleIcon } from "./MuscleIcon";
 
 const DURATION_PRESETS = [30, 45, 60, 90];
 const NOTES_MAX = 500;
@@ -127,9 +128,7 @@ export function WorkoutForm({
                     : "border-zinc-800/60 bg-zinc-900/60 hover:border-zinc-700",
                 ].join(" ")}
               >
-                <span className="text-2xl leading-none" aria-hidden>
-                  {info.emoji}
-                </span>
+                <MuscleIcon group={group} size={46} />
                 <span className={`text-xs font-semibold text-center ${active ? "text-emerald-300" : "text-zinc-300"}`}>
                   {info.label}
                 </span>

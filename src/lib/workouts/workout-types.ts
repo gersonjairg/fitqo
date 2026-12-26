@@ -18,16 +18,16 @@ export const MUSCLE_GROUPS: readonly MuscleGroup[] = [
   "other",
 ];
 
-export const MUSCLE_GROUP_INFO: Record<MuscleGroup, { label: string; emoji: string }> = {
-  chest: { label: "Pecho", emoji: "🏋️" },
-  back: { label: "Espalda", emoji: "🚣" },
-  legs: { label: "Piernas", emoji: "🦵" },
-  shoulders: { label: "Hombros", emoji: "🙌" },
-  arms: { label: "Brazos", emoji: "💪" },
-  core: { label: "Abdomen", emoji: "🧘" },
-  cardio: { label: "Cardio", emoji: "🏃" },
-  full_body: { label: "Cuerpo completo", emoji: "🤸" },
-  other: { label: "Otro", emoji: "⚡" },
+export const MUSCLE_GROUP_INFO: Record<MuscleGroup, { label: string }> = {
+  chest: { label: "Pecho" },
+  back: { label: "Espalda" },
+  legs: { label: "Piernas" },
+  shoulders: { label: "Hombros" },
+  arms: { label: "Brazos" },
+  core: { label: "Abdomen" },
+  cardio: { label: "Cardio" },
+  full_body: { label: "Cuerpo completo" },
+  other: { label: "Otro" },
 };
 
 const WORKOUT_TYPES: readonly WorkoutType[] = [

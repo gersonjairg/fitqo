@@ -9,6 +9,7 @@ import { ProgressDots } from "@/components/streaks/StreakSummary";
 import { goalForWeek, pendingGoal } from "@/lib/streaks/goals";
 import { formatCount, workoutStreak } from "@/lib/streaks/streaks";
 import { localDateString } from "@/lib/utils/date";
+import { Emoji } from "@/components/shared/Emoji";
 
 type Loaded = { version: number; profile: UserProfile; dates: string[] } | { version: number; error: true };
 
@@ -62,14 +63,14 @@ export function WeeklyGoalCard() {
         <div className="flex flex-col gap-1">
           <span className="text-xs font-medium uppercase tracking-wider text-zinc-500">Esta semana</span>
           <span className="text-lg font-bold text-zinc-100 tabular-nums">
-            {done} de {goal} entrenos {met && "✅"}
+            {done} de {goal} entrenos {met && <Emoji emoji="✅" size="1em" />}
           </span>
           <ProgressDots done={Math.min(done, goal)} goal={goal} />
         </div>
         <div className="flex flex-col items-end gap-1 text-right">
           <span className="text-xs font-medium uppercase tracking-wider text-zinc-500">Racha</span>
           <span className="text-lg font-bold text-emerald-400 tabular-nums">
-            {formatCount(streak.current.count, "week")} 🔥
+            {formatCount(streak.current.count, "week")} <Emoji emoji="🔥" size="1em" />
           </span>
           {streak.best.count > streak.current.count && (
             <span className="text-[11px] text-zinc-600">Mejor: {formatCount(streak.best.count, "week")}</span>

@@ -20,6 +20,7 @@ import { PhoneMockup } from "@/components/landing/PhoneMockup";
 import { InstallQr } from "@/components/landing/InstallQr";
 import { Reveal } from "@/components/landing/Reveal";
 import { StandaloneRedirect } from "@/components/landing/StandaloneRedirect";
+import { Emoji } from "@/components/shared/Emoji";
 
 export const metadata: Metadata = {
   title: "Fitqo: cuenta calorías y macros con una foto",
@@ -252,7 +253,11 @@ export default function LandingPage() {
           <Reveal className="order-2 lg:order-1">
             <div className="relative mx-auto max-w-md rounded-3xl border border-zinc-800 bg-zinc-950 p-5 shadow-xl">
               <div className="relative flex h-48 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-200/20 via-orange-300/10 to-emerald-400/20 text-7xl">
-                <span aria-hidden>🥑🍳🍞</span>
+                <span className="flex gap-1" aria-hidden>
+                  <Emoji emoji="🥑" size={72} />
+                  <Emoji emoji="🍳" size={72} />
+                  <Emoji emoji="🍞" size={72} />
+                </span>
                 <ScanLine
                   aria-hidden
                   className="absolute inset-0 m-auto h-40 w-40 text-emerald-400/60"
