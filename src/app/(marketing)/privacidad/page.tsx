@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacidad" },
 };
 
-const UPDATED = "22 de diciembre de 2026";
+const UPDATED = "26 de diciembre de 2026";
 const CONTACT_URL = "https://github.com/gersonjairg";
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -47,12 +47,16 @@ export default function PrivacyPage() {
           <ul className="list-disc space-y-2 pl-5">
             <li>
               <strong>Tu cuenta:</strong> correo electrónico y nombre. Si entras con Google o Facebook,
-              recibimos tu correo y nombre de ese servicio. Si activas Face ID o huella, tu dispositivo
+              recibimos tu correo, tu nombre y tu foto de ese servicio. Si activas Face ID o huella, tu dispositivo
               guarda la llave; nosotros solo guardamos su parte pública.
             </li>
             <li>
               <strong>Tu perfil:</strong> edad, perfil metabólico (masculino o femenino), peso, altura, nivel de actividad, tipo de trabajo y
               objetivo, para calcular tus calorías y macros.
+            </li>
+            <li>
+              <strong>Tu foto de perfil:</strong> la que subas o, si entras con Google o Facebook, una copia
+              de la foto de esa cuenta. La guardamos reducida (256 × 256 px) y no se envía a la IA.
             </li>
             <li>
               <strong>Lo que registras:</strong> comidas (alimentos, cantidades, calorías y macros), las
@@ -94,7 +98,7 @@ export default function PrivacyPage() {
           <ul className="list-disc space-y-2 pl-5">
             <li>
               <strong>Corregir o eliminar</strong> cualquier comida (con su foto) y tus productos desde la
-              app.
+              app, y cambiar o quitar tu foto de perfil.
             </li>
             <li>
               <strong>Registrar sin foto</strong>, escribiendo o a mano, si prefieres no enviar imágenes a
