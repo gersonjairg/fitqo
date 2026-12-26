@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import type { TDEEResult } from "@/lib/types";
 import { macroStyle } from "@/components/meals/Macros";
+import { EmojiText } from "@/components/shared/Emoji";
 
 interface ResultsScreenProps {
   result: TDEEResult;
@@ -170,7 +171,7 @@ export default function ResultsScreen({ result, onStart, saving = false, error =
         disabled={saving}
         className="w-full rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 disabled:opacity-60 text-white font-bold text-base py-4 transition-colors shadow-sm"
       >
-        {saving ? "Guardando..." : "¡Empezar! 🚀"}
+        {saving ? "Guardando..." : <EmojiText text="¡Empezar! 🚀" />}
       </motion.button>
     </div>
   );

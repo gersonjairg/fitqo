@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Mars, Venus } from "lucide-react";
 import type { Sex } from "@/lib/types";
 import ChoiceStep from "./ChoiceStep";
 import type { Option } from "./options";
@@ -13,8 +12,8 @@ import type { Option } from "./options";
  * constants. The "¿Cuál elijo?" help explains which one to pick.
  */
 const PROFILE_OPTIONS: Option<Sex>[] = [
-  { value: "male", label: "Masculino", description: "", emoji: "♂️", icon: Mars, tone: "sky" },
-  { value: "female", label: "Femenino", description: "", emoji: "♀️", icon: Venus, tone: "rose" },
+  { value: "male", label: "Masculino", description: "", emoji: "♂️" },
+  { value: "female", label: "Femenino", description: "", emoji: "♀️" },
 ];
 
 interface SexStepProps {

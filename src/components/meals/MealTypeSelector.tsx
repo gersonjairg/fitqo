@@ -2,7 +2,7 @@
 
 import { MealType } from "@/lib/types";
 import { mealTypeInfo } from "@/lib/meals/meal-types";
-import { IconTile } from "@/components/shared/IconTile";
+import { Emoji } from "@/components/shared/Emoji";
 
 const MEAL_TYPE_ORDER: MealType[] = ["breakfast", "lunch", "dinner", "snack"];
 
@@ -31,7 +31,7 @@ export function MealTypeSelector({ selected, onChange }: MealTypeSelectorProps) 
                 : "border-zinc-800/60 bg-zinc-900 text-zinc-400",
             ].join(" ")}
           >
-            <IconTile icon={info.icon} tone={isSelected ? "brand" : info.tone} size="sm" />
+            <Emoji emoji={info.emoji} size={30} />
             {info.label}
           </button>
         );

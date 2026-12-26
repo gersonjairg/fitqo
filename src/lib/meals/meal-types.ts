@@ -1,17 +1,12 @@
-import { Apple, Coffee, type LucideIcon, Moon, Salad, Utensils } from "lucide-react";
-import type { Tone } from "@/components/shared/IconTile";
-
-type MealTypeDisplay = { label: string; icon: LucideIcon; tone: Tone };
-
-/** Spanish label, icon and color for each meal type (selector, dashboard rows, meal detail). */
-export const MEAL_TYPE_INFO: Record<string, MealTypeDisplay> = {
-  breakfast: { label: "Desayuno", icon: Coffee, tone: "amber" },
-  lunch: { label: "Almuerzo", icon: Salad, tone: "lime" },
-  dinner: { label: "Cena", icon: Moon, tone: "indigo" },
-  snack: { label: "Snack", icon: Apple, tone: "rose" },
+/** Spanish label and emoji for each meal type (dashboard rows, meal detail). */
+export const MEAL_TYPE_INFO: Record<string, { label: string; emoji: string }> = {
+  breakfast: { label: "Desayuno", emoji: "🍳" },
+  lunch: { label: "Almuerzo", emoji: "🥗" },
+  dinner: { label: "Cena", emoji: "🍽️" },
+  snack: { label: "Snack", emoji: "🍌" },
 };
 
-const FALLBACK: MealTypeDisplay = { label: "Comida", icon: Utensils, tone: "zinc" };
+const FALLBACK = { label: "Comida", emoji: "🍽️" };
 
 export function mealTypeInfo(type: string | null | undefined) {
   return MEAL_TYPE_INFO[type ?? ""] ?? FALLBACK;

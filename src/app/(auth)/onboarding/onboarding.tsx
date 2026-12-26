@@ -36,6 +36,7 @@ import {
   SURPLUS_LEVEL_OPTIONS,
   WORKOUT_GOAL_OPTIONS,
 } from "@/components/onboarding/options";
+import { Emoji, EmojiText } from "@/components/shared/Emoji";
 
 const AUTO_ADVANCE_MS = 350;
 
@@ -444,7 +445,7 @@ export default function OnboardingPage() {
               {showResults && result ? (
                 <>
                   <div className="flex flex-col items-center gap-1 pb-2">
-                    <span className="text-4xl">🎯</span>
+                    <Emoji emoji="🎯" size={48} />
                     <h1 className="text-xl font-bold text-white">Tu plan está listo</h1>
                   </div>
                   <ResultsScreen
@@ -458,9 +459,11 @@ export default function OnboardingPage() {
                 <div className="flex flex-col gap-6 pt-2">
                   <div>
                     <h1 className="mb-2 whitespace-pre-line text-3xl font-bold leading-tight text-white">
-                      {copy.title}
+                      <EmojiText text={copy.title} />
                     </h1>
-                    <p className="text-sm text-zinc-400">{copy.helper}</p>
+                    <p className="text-sm text-zinc-400">
+                      <EmojiText text={copy.helper} />
+                    </p>
                   </div>
                   {renderInput()}
                 </div>

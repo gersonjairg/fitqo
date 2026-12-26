@@ -32,6 +32,7 @@ import {
   workoutGroups,
   workoutTitle,
 } from "@/lib/workouts/workout-types";
+import { Emoji } from "@/components/shared/Emoji";
 
 type MonthState = { status: "loading" } | { status: "error" } | { status: "ready"; workouts: Workout[] };
 
@@ -168,7 +169,8 @@ export default function WorkoutsPage() {
               </FilterChip>
               {monthGroups.map((g) => (
                 <FilterChip key={g} active={filter === g} onClick={() => setFilter(filter === g ? null : g)}>
-                  {MUSCLE_GROUP_INFO[g].emoji} {MUSCLE_GROUP_INFO[g].label}
+                  <Emoji emoji={MUSCLE_GROUP_INFO[g].emoji} size={16} className="mr-1" />
+                  {MUSCLE_GROUP_INFO[g].label}
                 </FilterChip>
               ))}
             </div>
@@ -205,9 +207,7 @@ export default function WorkoutsPage() {
             </div>
           ) : visibleDays.length === 0 ? (
             <div className={`${card} p-6 flex flex-col items-center gap-3 text-center`}>
-              <span className="text-4xl" aria-hidden>
-                🏋️
-              </span>
+              <Emoji emoji="🏋️" size={48} />
               <p className="text-sm text-zinc-400">
                 {sameMonth(month, thisMonth)
                   ? "Aún no registras entrenos este mes."
@@ -285,8 +285,8 @@ function WorkoutRow({ workout }: { workout: Workout }) {
       href={`/workouts/${workout.id}`}
       className={`${card} flex items-center gap-3 px-4 py-3 hover:border-zinc-700 active:scale-[0.99] transition-all`}
     >
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-zinc-800 text-xl" aria-hidden>
-        {MUSCLE_GROUP_INFO[groups[0]].emoji}
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-zinc-800" aria-hidden>
+        <Emoji emoji={MUSCLE_GROUP_INFO[groups[0]].emoji} size={26} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold text-zinc-100">{workoutTitle(groups)}</span>

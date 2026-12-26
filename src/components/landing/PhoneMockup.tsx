@@ -1,4 +1,5 @@
 import { Flame, Sparkles } from "lucide-react";
+import { Emoji } from "@/components/shared/Emoji";
 
 const detected = [
   { name: "Pechuga de pollo", grams: 150, kcal: 248 },
@@ -31,10 +32,10 @@ export function PhoneMockup() {
 
           {/* Meal photo */}
           <div className="relative h-44 bg-gradient-to-br from-amber-200/30 via-orange-300/20 to-emerald-400/30">
-            <div className="absolute inset-0 flex items-center justify-center gap-1 text-6xl">
-              <span>🍗</span>
-              <span>🍚</span>
-              <span>🥗</span>
+            <div className="absolute inset-0 flex items-center justify-center gap-1" aria-hidden>
+              <Emoji emoji="🍗" size={60} />
+              <Emoji emoji="🍚" size={60} />
+              <Emoji emoji="🥗" size={60} />
             </div>
             <div className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-zinc-950/80 px-3 py-1 text-[11px] font-semibold text-emerald-400 backdrop-blur">
               <Sparkles className="h-3 w-3" />
