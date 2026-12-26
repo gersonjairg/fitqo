@@ -70,20 +70,11 @@ Each connected branch gets its own full stack (Cognito, AppSync/DynamoDB, S3) an
 - Pending manual checks: profile photo upload/replace/remove and progress photos from a phone camera; manual entry and "Registrar de nuevo hoy" end to end (3.9, 3.10, 3.12).
 
 ### What's next (priority order)
-<<<<<<< HEAD
-1. **Verify auth on staging** after merging (email code, Google, Facebook, Face ID on iPhone) and re-test the account linking there
-2. **Promote `develop` → `main`**, connect `main` as production in Amplify, then add the GitHub Actions build check (1.9). Later: custom domains for production and staging (9.8, approach TBD)
-3. **Phase 4: workouts** (the landing already advertises them; Gym tab is empty). Phase 3 leftovers: 3.12 test, 3.14 barcode (optional)
-4. **Before launch**: contact email in `/privacidad`, Gemini billing + budget alert, SES for Cognito emails, publish the Facebook app (privacy URL is ready)
-5. **Phase 5-8** — streaks, body tracking, diet, social
-- Data note: never use plain `Model.list()` for user data: it scans every user's rows. Query the per-user indexes with `getOwnerId()` (`src/lib/data/profile.ts`, owner = `"<sub>::<username>"`): `listMealsByOwnerAndDate` / `listWorkoutsByOwnerAndDate` (owner + `date`), `listProfilesByOwner`, `listProductsByOwner`, `listBodyRecordsByOwnerAndDate`. Add the same kind of index to any new owner model that gets listed. `getMyProfile()` is cached per page load (`setCachedProfile` after writes).
-=======
 1. **Phase 7** (weekly diet adjustment, uses the body records) and **Phase 8** (share card)
 2. **Deploy staging** and verify auth (email code, Google, Facebook, Face ID on iPhone), the new profile and the photo import there
 3. **Promote `develop` → `main`**, connect `main` as production in Amplify, then the GitHub Actions build check (1.9). Later: custom domains (9.8)
 4. **Before launch**: contact email in `/privacidad`, Gemini billing + budget alert, SES for Cognito emails, publish the Facebook app, enforce the CSP
-- Data note: never use plain `Model.list()` for user data: it scans every user's rows. Query the per-user indexes with `getOwnerId()` (`src/lib/data/profile.ts`, owner = `"<sub>::<username>"`): `listMealsByOwnerAndDate` / `listWorkoutsByOwnerAndDate` (owner + `date`), `listProfilesByOwner`, `listProductsByOwner`. Add the same kind of index to any new owner model that gets listed. `getMyProfile()` is cached per page load (`setCachedProfile` after writes).
->>>>>>> origin/docs/checkpoint-2026-12-26
+- Data note: never use plain `Model.list()` for user data: it scans every user's rows. Query the per-user indexes with `getOwnerId()` (`src/lib/data/profile.ts`, owner = `"<sub>::<username>"`): `listMealsByOwnerAndDate` / `listWorkoutsByOwnerAndDate` (owner + `date`), `listProfilesByOwner`, `listProductsByOwner`, `listBodyRecordsByOwnerAndDate`. Add the same kind of index to any new owner model that gets listed. `getMyProfile()` is cached per page load (`setCachedProfile` after writes).
 
 ### Known issues & environment notes
 - **Local DNS is flaky**: the router (192.168.40.1) intermittently fails to resolve regional AWS endpoints (ENOTFOUND on cloudformation/ssm/lambda/appsync…). `scripts/dns-fallback.cjs` retries failed lookups via 1.1.1.1/8.8.8.8 for Node processes only. The `aws` CLI (Python) and `curl` are not covered (it also hits `*.amplifyapp.com`) — retry, or use Node with `NODE_OPTIONS='--require ./scripts/dns-fallback.cjs'`.
