@@ -81,7 +81,7 @@ function EditSheet({
   const current = { ...profile, ...draft };
 
   return (
-    <PickerPanel open onClose={onClose} id={`edit-${field}`} label="Editar dato">
+    <PickerPanel open centered onClose={onClose} id={`edit-${field}`} label="Editar dato">
       <div className="flex flex-col gap-4">
         {field === "weight" && (
           <NumberField variant="compact" autoFocus label="Peso" unit="kg" value={number} onChange={setNumber} range={RANGES.weight} decimal step={0.5} hint="Ingresa un peso entre 30 y 300 kg" onEnter={save} />
