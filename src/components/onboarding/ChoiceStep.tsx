@@ -7,7 +7,7 @@ interface ChoiceStepProps<T extends string> {
   options: Option<T>[];
   value: T | "";
   onSelect: (value: T) => void;
-  /** Two-column grid with large emoji (for short lists like sex). An odd last option spans the full width. */
+  /** Two-column grid with large emoji (for short lists like sex). */
   grid?: boolean;
 }
 
@@ -20,9 +20,8 @@ export default function ChoiceStep<T extends string>({
 }: ChoiceStepProps<T>) {
   return (
     <div className={grid ? "grid grid-cols-2 gap-3" : "flex flex-col gap-3"} role="radiogroup">
-      {options.map((opt, index) => {
+      {options.map((opt) => {
         const selected = value === opt.value;
-        const wide = grid && options.length % 2 === 1 && index === options.length - 1;
         return (
           <motion.button
             key={opt.value}
@@ -34,19 +33,17 @@ export default function ChoiceStep<T extends string>({
             animate={selected ? { scale: [1, 1.05, 1] } : { scale: 1 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
             className={`rounded-3xl border text-left transition-colors ${
-              wide
-                ? "col-span-2 flex items-center justify-center gap-3 px-5 py-4"
-                : grid
-                  ? "flex flex-col items-center justify-center gap-2 py-8"
-                  : "flex items-center gap-4 px-5 py-4"
+              grid
+                ? "flex flex-col items-center justify-center gap-2 py-8"
+                : "flex items-center gap-4 px-5 py-4"
             } ${
               selected
                 ? "border-emerald-500 bg-emerald-500/10"
                 : "border-zinc-800/60 bg-zinc-900 active:bg-zinc-800"
             }`}
           >
-            <span className={grid && !wide ? "text-5xl" : "text-3xl"}>{opt.emoji}</span>
-            <div className={`flex flex-col ${grid && !wide ? "items-center" : ""}`}>
+            <span className={grid ? "text-5xl" : "text-3xl"}>{opt.emoji}</span>
+            <div className={`flex flex-col ${grid ? "items-center" : "flex-1"}`}>
               <span
                 className={`text-base font-bold ${selected ? "text-emerald-400" : "text-white"}`}
               >

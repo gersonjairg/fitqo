@@ -25,6 +25,7 @@ import NumberField from "@/components/onboarding/NumberField";
 import NameStep from "@/components/onboarding/NameStep";
 import ChoiceStep from "@/components/onboarding/ChoiceStep";
 import ResultsScreen from "@/components/onboarding/ResultsScreen";
+import SexStep from "@/components/onboarding/SexStep";
 import { normalizeName } from "@/lib/utils/names";
 import type { Sex } from "@/lib/types";
 import {
@@ -32,18 +33,11 @@ import {
   DEFICIT_LEVEL_OPTIONS,
   GOAL_OPTIONS,
   JOB_OPTIONS,
-  type Option,
   SURPLUS_LEVEL_OPTIONS,
   WORKOUT_GOAL_OPTIONS,
 } from "@/components/onboarding/options";
 
 const AUTO_ADVANCE_MS = 350;
-
-const SEX_OPTIONS: Option<Sex>[] = [
-  { value: "male", label: "Hombre", description: "", emoji: "👨" },
-  { value: "female", label: "Mujer", description: "", emoji: "👩" },
-  { value: "unspecified", label: "Prefiero no decirlo", description: "Usamos un promedio de ambos", emoji: "🙂" },
-];
 
 function firstName(name: string): string {
   return name.trim().split(/\s+/)[0] ?? "";
@@ -59,16 +53,16 @@ function getCopy(
       return { title: "¿Cómo te llamas?", helper: "Así te saludaremos en la app." };
     case "sex":
       return {
-        title: `Encantado, ${firstName(data.name)} 👋\n¿Qué sexo usamos para tu cálculo?`,
-        helper:
-          "Solo sirve para estimar tu metabolismo. Si sigues una terapia hormonal, elige el que corresponda a tus hormonas actuales.",
+        // Gender-neutral greeting ("Encantado/a" is gendered in Spanish).
+        title: `¡Hola, ${firstName(data.name)}! 👋\n¿Qué perfil usamos para calcular tu metabolismo?`,
+        helper: "Depende de tus hormonas, no de cómo te identificas.",
       };
     case "age":
       return { title: "¿Cuántos años tienes?", helper: "La edad influye en cuántas calorías quemas." };
     case "height":
       return { title: "¿Cuánto mides?", helper: "Puedes ajustarlo con los botones + y −." };
     case "weight":
-      return { title: "¿Cuánto pesas?", helper: "Casi listo, solo faltan tus hábitos. 💪" };
+      return { title: "¿Cuánto pesas?", helper: "Ya casi terminamos, solo faltan tus hábitos. 💪" };
     case "activity":
       return {
         title: "¿Cuánto entrenas?",
@@ -299,12 +293,7 @@ export default function OnboardingPage() {
         );
       case "sex":
         return (
-          <ChoiceStep
-            grid
-            options={SEX_OPTIONS}
-            value={formData.sex}
-            onSelect={(sex) => handleChoice({ sex })}
-          />
+          <SexStep value={formData.sex} onSelect={(sex) => handleChoice({ sex })} />
         );
       case "age":
         return (
