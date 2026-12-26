@@ -8,7 +8,6 @@ describe("fluentEmojiSrc", () => {
     expect(fluentEmojiSrc("🔥")).toBe("/emoji/fire.webp");
     expect(fluentEmojiSrc("⚖️")).toBe("/emoji/balance-scale.webp");
     expect(fluentEmojiSrc("⚖")).toBe("/emoji/balance-scale.webp");
-    expect(fluentEmojiSrc("❤️‍🔥")).toBe("/emoji/heart-on-fire.webp");
   });
 
   it("returns null for emojis without artwork", () => {

@@ -33,6 +33,7 @@ import {
   workoutTitle,
 } from "@/lib/workouts/workout-types";
 import { Emoji } from "@/components/shared/Emoji";
+import { MuscleIcon } from "@/components/workouts/MuscleIcon";
 
 type MonthState = { status: "loading" } | { status: "error" } | { status: "ready"; workouts: Workout[] };
 
@@ -169,7 +170,6 @@ export default function WorkoutsPage() {
               </FilterChip>
               {monthGroups.map((g) => (
                 <FilterChip key={g} active={filter === g} onClick={() => setFilter(filter === g ? null : g)}>
-                  <Emoji emoji={MUSCLE_GROUP_INFO[g].emoji} size={16} className="mr-1" />
                   {MUSCLE_GROUP_INFO[g].label}
                 </FilterChip>
               ))}
@@ -286,7 +286,7 @@ function WorkoutRow({ workout }: { workout: Workout }) {
       className={`${card} flex items-center gap-3 px-4 py-3 hover:border-zinc-700 active:scale-[0.99] transition-all`}
     >
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-zinc-800" aria-hidden>
-        <Emoji emoji={MUSCLE_GROUP_INFO[groups[0]].emoji} size={26} />
+        <MuscleIcon group={groups[0]} size={34} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold text-zinc-100">{workoutTitle(groups)}</span>

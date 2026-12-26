@@ -19,10 +19,8 @@ const FLUENT_EMOJI: Record<string, string> = {
   "🍳": "cooking",
   "🌱": "seedling",
   "⚡": "high-voltage",
-  "🦵": "leg",
   "🥑": "avocado",
   "🛋️": "couch-and-lamp",
-  "🙌": "raising-hands",
   "🔄": "counterclockwise-arrows-button",
   "📈": "chart-increasing",
   "💻": "laptop",
@@ -43,11 +41,6 @@ const FLUENT_EMOJI: Record<string, string> = {
   "🍎": "red-apple",
   "👟": "running-shoe",
   "🚲": "bicycle",
-  "🫁": "lungs",
-  "🎒": "backpack",
-  "🥊": "boxing-glove",
-  "❤️‍🔥": "heart-on-fire",
-  "🌟": "glowing-star",
 };
 
 /** Strip the variation selector so "⚖️" and "⚖" match. */
