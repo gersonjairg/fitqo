@@ -16,9 +16,8 @@ const schema = a.schema({
       name: a.string().required(),
       email: a.string().required(),
       age: a.integer().required(),
-      // Used only for the metabolism formula; "unspecified" uses the midpoint
-      // of the two constants (see src/lib/utils/tdee.ts).
-      sex: a.enum(["male", "female", "unspecified"]),
+      // Metabolic profile for the calorie formula, not gender identity.
+      sex: a.enum(["male", "female"]),
       weight: a.float().required(),
       height: a.float().required(),
       activityLevel: a.enum([

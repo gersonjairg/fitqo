@@ -26,15 +26,10 @@ function getGoalAdjustment(input: TDEEInput): number {
   return 0; // maintenance
 }
 
-/**
- * Mifflin-St Jeor's sex constant. There is no validated constant beyond male
- * and female, so "prefer not to say" uses their midpoint; the weekly adaptive
- * adjustment corrects any remaining error from real data.
- */
+/** Mifflin-St Jeor's sex constant. */
 const SEX_CONSTANT: Record<TDEEInput["sex"], number> = {
   male: 5,
   female: -161,
-  unspecified: -78,
 };
 
 export function calculateTDEE(input: TDEEInput): TDEEResult {

@@ -36,11 +36,6 @@ describe("calculateTDEE", () => {
       expect(result.bmr).toBe(1330);
     });
 
-    it("uses the midpoint constant when the user prefers not to say", () => {
-      const result = calculateTDEE({ ...baseMaleInput, sex: "unspecified" });
-      // (10 × 80) + (6.25 × 180) - (5 × 25) - 78 = 1722, halfway between male (1805) and female (1639)
-      expect(result.bmr).toBe(1722);
-    });
   });
 
   describe("TDEE with activity multiplier", () => {

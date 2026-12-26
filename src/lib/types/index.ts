@@ -1,8 +1,8 @@
 /**
- * Sex for the metabolism formula only (not gender identity). "unspecified":
- * the user preferred not to say; the formula uses the midpoint.
+ * Metabolic profile for the calorie formula (Mifflin-St Jeor has only these
+ * two constants), not gender identity.
  */
-export type Sex = 'male' | 'female' | 'unspecified';
+export type Sex = 'male' | 'female';
 
 // User Profile
 export interface UserProfile {

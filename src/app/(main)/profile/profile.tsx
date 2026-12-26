@@ -20,7 +20,7 @@ import { LinkedAccountsCard } from "@/components/profile/LinkedAccountsCard";
 import { type MacroKey, macroStyle } from "@/components/meals/Macros";
 import { signOutAndReset } from "@/lib/auth/sign-out";
 
-const SEX_LABEL: Record<string, string> = { male: "Hombre", female: "Mujer", unspecified: "Prefiero no decirlo" };
+const SEX_LABEL: Record<string, string> = { male: "Masculino", female: "Femenino" };
 const LEVEL_LABEL: Record<string, string> = { light: "Ligero", moderate: "Moderado" };
 
 function colorsOf(key: MacroKey): { color: string; dot: string } {
@@ -328,7 +328,7 @@ export default function ProfilePage() {
         <motion.section {...fadeUp(0.1)} className="rounded-3xl bg-zinc-900 border border-zinc-800/60 px-5 py-3 shadow-sm">
           <h2 className="text-base font-bold text-white pt-2 pb-1">Tus datos</h2>
           <Row label="Edad" value={`${profile.age} años`} />
-          <Row label="Sexo" value={SEX_LABEL[profile.sex ?? ""] ?? "—"} />
+          <Row label="Perfil metabólico" value={SEX_LABEL[profile.sex ?? ""] ?? "—"} />
           <Row label="Peso" value={`${profile.weight} kg`} />
           <Row label="Altura" value={`${profile.height} cm`} />
           <Row label="Actividad" value={labelFor(ACTIVITY_OPTIONS, profile.activityLevel)} />

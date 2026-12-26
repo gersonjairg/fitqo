@@ -181,7 +181,7 @@ export default function MealResultPage() {
           {phase === "notFood" && (
             <MessageCard
               title="No encontramos comida en la foto"
-              description="Prueba con otra foto donde se vea bien el plato, o agrega los alimentos tú mismo."
+              description="Prueba con otra foto donde se vea bien el plato, o agrega los alimentos a mano."
             >
               <button type="button" className={primaryButton} onClick={() => leave("/meals")}>
                 Tomar otra foto
@@ -195,7 +195,7 @@ export default function MealResultPage() {
           {phase === "busy" && (
             <MessageCard
               title="La IA está saturada en este momento"
-              description="Recibimos muchas fotos a la vez. Intenta de nuevo en unos minutos o agrega los alimentos tú mismo."
+              description="Recibimos muchas fotos a la vez. Intenta de nuevo en unos minutos o agrega los alimentos a mano."
             >
               <button type="button" className={primaryButton} onClick={retryAnalysis}>
                 Reintentar
@@ -220,7 +220,7 @@ export default function MealResultPage() {
           {phase === "error" && (
             <MessageCard
               title="No pudimos analizar la foto"
-              description="Puede ser un problema de conexión. Intenta de nuevo o agrega los alimentos tú mismo."
+              description="Puede ser un problema de conexión. Intenta de nuevo o agrega los alimentos a mano."
             >
               <button type="button" className={primaryButton} onClick={retryAnalysis}>
                 Reintentar
