@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { IconTile } from "@/components/shared/IconTile";
 import type { Option } from "./options";
 
 interface ChoiceStepProps<T extends string> {
@@ -42,7 +43,11 @@ export default function ChoiceStep<T extends string>({
                 : "border-zinc-800/60 bg-zinc-900 active:bg-zinc-800"
             }`}
           >
-            <span className={grid ? "text-5xl" : "text-3xl"}>{opt.emoji}</span>
+            {opt.icon ? (
+              <IconTile icon={opt.icon} tone={selected ? "brand" : opt.tone} size={grid ? "lg" : "md"} />
+            ) : (
+              <span className={grid ? "text-5xl" : "text-3xl"}>{opt.emoji}</span>
+            )}
             <div className={`flex flex-col ${grid ? "items-center" : "flex-1"}`}>
               <span
                 className={`text-base font-bold ${selected ? "text-emerald-400" : "text-white"}`}

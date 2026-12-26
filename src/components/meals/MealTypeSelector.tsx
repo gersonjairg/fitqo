@@ -1,14 +1,8 @@
 "use client";
 
 import { MealType } from "@/lib/types";
-
-// Spanish labels for each meal type
-const MEAL_TYPE_LABELS: Record<MealType, string> = {
-  breakfast: "Desayuno",
-  lunch: "Almuerzo",
-  dinner: "Cena",
-  snack: "Snack",
-};
+import { mealTypeInfo } from "@/lib/meals/meal-types";
+import { IconTile } from "@/components/shared/IconTile";
 
 const MEAL_TYPE_ORDER: MealType[] = ["breakfast", "lunch", "dinner", "snack"];
 
@@ -19,13 +13,11 @@ interface MealTypeSelectorProps {
 
 export function MealTypeSelector({ selected, onChange }: MealTypeSelectorProps) {
   return (
-    <div
-      className="flex gap-2 overflow-x-auto scrollbar-none px-1 py-1"
-      role="group"
-      aria-label="Tipo de comida"
-    >
+    // Four fixed columns: every type fits on a phone without scrolling.
+    <div className="grid grid-cols-4 gap-2" role="group" aria-label="Tipo de comida">
       {MEAL_TYPE_ORDER.map((type) => {
         const isSelected = selected === type;
+        const info = mealTypeInfo(type);
         return (
           <button
             key={type}
@@ -33,13 +25,14 @@ export function MealTypeSelector({ selected, onChange }: MealTypeSelectorProps) 
             onClick={() => onChange(type)}
             aria-pressed={isSelected}
             className={[
-              "flex-shrink-0 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 active:scale-95",
+              "flex flex-col items-center gap-1.5 rounded-2xl border py-2.5 text-xs font-semibold transition-all duration-200 active:scale-95",
               isSelected
-                ? "bg-emerald-500 text-zinc-950"
-                : "bg-zinc-900 text-zinc-400 border border-zinc-800/60",
+                ? "border-emerald-500 bg-emerald-500/10 text-emerald-400"
+                : "border-zinc-800/60 bg-zinc-900 text-zinc-400",
             ].join(" ")}
           >
-            {MEAL_TYPE_LABELS[type]}
+            <IconTile icon={info.icon} tone={isSelected ? "brand" : info.tone} size="sm" />
+            {info.label}
           </button>
         );
       })}

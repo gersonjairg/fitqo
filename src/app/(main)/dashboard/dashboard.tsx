@@ -8,6 +8,8 @@ import { getMyProfile, type UserProfile } from "@/lib/data/profile";
 import { listMealsForDate, listWorkoutsForDate, type Meal, type Workout } from "@/lib/data/today";
 import { localDateString } from "@/lib/utils/date";
 import { mealTypeInfo, shortTime } from "@/lib/meals/meal-types";
+import type { LucideIcon } from "lucide-react";
+import { IconTile, type Tone } from "@/components/shared/IconTile";
 import { parseFoods } from "@/lib/meals/foods";
 import { PasskeyPrompt } from "@/components/shared/PasskeyPrompt";
 import { StreakBanner } from "@/components/streaks/StreakBanner";
@@ -168,13 +170,15 @@ function MacroCard({
 /** Single meal list row: opens the meal to view, correct or delete it. */
 function MealRow({
   href,
-  emoji,
+  icon,
+  tone,
   label,
   detail,
   calories,
 }: {
   href: string;
-  emoji: string;
+  icon: LucideIcon;
+  tone: Tone;
   label: string;
   detail: string;
   calories: number;
@@ -184,7 +188,7 @@ function MealRow({
       href={href}
       className="flex items-center gap-3 bg-zinc-900/60 border border-zinc-800/60 rounded-2xl px-4 py-3 hover:bg-zinc-900 hover:border-zinc-700 active:scale-[0.99] transition-all"
     >
-      <span className="text-2xl">{emoji}</span>
+      <IconTile icon={icon} tone={tone} />
       <span className="flex-1 min-w-0">
         <span className="block text-sm font-semibold text-zinc-200">{label}</span>
         {detail && <span className="block text-xs text-zinc-500 truncate">{detail}</span>}
@@ -365,7 +369,8 @@ export default function DashboardPage() {
               <MealRow
                 key={meal.id}
                 href={`/meals/${meal.id}`}
-                emoji={info.emoji}
+                icon={info.icon}
+                tone={info.tone}
                 label={info.label}
                 detail={detail}
                 calories={Math.round(meal.finalCalories ?? meal.totalCalories ?? 0)}
